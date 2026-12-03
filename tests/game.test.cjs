@@ -147,7 +147,7 @@ test('Le générateur est déterministe pour une même graine', () => {
 
 test('Les salles ont des coordonnées distinctes et un passage depuis la précédente', () => {
   const { run } = boot();
-  for(let seed=1;seed<=25;seed++){
+  for(let seed=1;seed<=500;seed++){
     const rooms=JSON.parse(run('JSON.stringify(dungeonGenerator('+seed+'))'));
     assert.equal(new Set(rooms.map(r=>r.x+','+r.y)).size,rooms.length);
     for(let i=1;i<rooms.length;i++){
