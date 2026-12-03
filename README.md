@@ -4,7 +4,7 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.2 (prototype graphique)
+## Version actuelle : V0.3 (premier donjon jouable)
 
 - Combats en temps réel avec épée et hache
 - Jauge de puissance et attaques chargées
@@ -15,6 +15,18 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 - Impacts et particules lors des coups réussis
 
 Les dessins sont des **sprites procéduraux provisoires** (Canvas), et non des fichiers d'assets définitifs.
+
+## Donjon procédural V0.3
+
+- Depuis l'arène, appuyer sur **Donjon** pour démarrer une exploration.
+- Parcourir **7 à 9 salles** assemblées aléatoirement, dont une entrée, plusieurs combats, une salle au trésor et un boss final.
+- Les portes sont accessibles une fois les ennemis éliminés ; le bouton **Salle suivante** apparaît.
+- Ouvrir le coffre pour récupérer de l'or, puis continuer.
+- Battre le gardien pour terminer le donjon et retourner au village (retour matérialisé par l'arène provisoire).
+- En cas de défaite, le retour au village se fait sans pénalité.
+- Un bouton **Village** permet aussi de quitter volontairement le donjon.
+
+Il s'agit d'une première exploration linéaire procédurale : les salles changent d'agencement et de composition d'une partie à l'autre. Le véritable plan multidirectionnel, les embranchements et le village graphique viendront ensuite.
 
 ## Tester
 
@@ -27,7 +39,7 @@ Sur mobile : joystick à gauche, attaque et esquive à droite. Sur ordinateur : 
 
 ![Tests Brumelande](https://github.com/Orkham/brumelande/actions/workflows/tests.yml/badge.svg)
 
-Les **11 tests** du prototype sont écrits avec le module `node:test` inclus dans Node.js. Ils ne nécessitent aucune bibliothèque externe.
+Les **22 tests** du prototype sont écrits avec le module `node:test` inclus dans Node.js. Ils ne nécessitent aucune bibliothèque externe.
 
 Pour lancer les tests localement (Node.js 22) :
 
@@ -37,13 +49,13 @@ node --test tests/*.test.cjs
 
 GitHub Actions les lance automatiquement à chaque mise à jour de la branche `main`, à chaque pull request visant `main` et manuellement depuis l'onglet Actions.
 
-Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, combat, dégâts, armes, charge, progression, victoire, défaite, pause et commandes. **Ces tests ne remplacent pas un test graphique réel dans Safari sur iPhone.**
+Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, combat, dégâts, armes, charge, progression, victoire, défaite, pause, commandes et génération de donjons (500 graines contrôlées), portes, coffre et boss. **Ces tests ne remplacent pas un test graphique réel dans Safari sur iPhone.**
 
 ## Prochaines étapes
 
 - Vérifier le confort et les performances de la V0.2 sur iPhone.
 - Ajouter des frames d'animation plus riches et des effets sonores.
-- Préparer la génération des salles et les premiers coffres.
+- Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
 ## Développement
