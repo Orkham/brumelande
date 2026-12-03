@@ -129,3 +129,101 @@ test('Les commandes principales sont connectées', () => {
   element('restart').onclick();
   assert.equal(run('p.hp'), 100);
 });
+
+
+test('Le générateur crée entre 7 et 9 salles avec un boss final', () => {
+  const { run } = boot();
+  const data = JSON.parse(run('JSON.stringify(dungeonGenerator(12345))'));
+  assert.ok(data.length>=7&&data.length<=9);
+  assert.equal(data[0].type,'entrance');
+  assert.equal(data.at(-1).type,'boss');
+  assert.equal(data.filter(r=>r.type==='treasure').length,1);
+});
+
+test('Le générateur est déterministe pour une même graine', () => {
+  const { run } = boot();
+  assert.equal(run('JSON.stringify(dungeonGenerator(19))'),run('JSON.stringify(dungeonGenerator(19))'));
+});
+
+test('Les salles ont des coordonnées distinctes et un passage depuis la précédente', () => {
+  const { run } = boot();
+  for(let seed=1;seed<=25;seed++){
+    const rooms=JSON.parse(run('JSON.stringify(dungeonGenerator('+seed+'))'));
+    assert.equal(new Set(rooms.map(r=>r.x+','+r.y)).size,rooms.length);
+    for(let i=1;i<rooms.length;i++){
+      const a=rooms[i-1],b=rooms[i];
+      assert.equal(Math.abs(a.x-b.x)+Math.abs(a.y-b.y),1,'Les salles consécutives doivent être voisines');
+    }
+  }
+});
+
+test('Le donjon démarre à son entrée, vide et accessible', () => {
+  const { run } = boot();
+  run('enterDungeon(123)');
+  assert.equal(run('dungeon.active'),true);
+  assert.equal(run('dungeon.index'),0);
+  assert.equal(run('dungeon.cleared'),true);
+  assert.equal(run('es.length'),0);
+});
+
+test('Une porte ne peut pas être franchie si des ennemis restent vivants', () => {
+  const { run } = boot();
+  run('enterDungeon(123);dungeonDoor()');
+  assert.equal(run('dungeon.index'),1);
+  assert.ok(run('es.length')>0);
+  assert.equal(run('dungeonDoor()'),false);
+  assert.equal(run('dungeon.index'),1);
+});
+
+test('Une salle de combat est terminée lorsque tous les ennemis sont éliminés', () => {
+  const { run } = boot();
+  run('enterDungeon(123);dungeonDoor();p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:1,max:1,wind:0,cd:5,k:0}];dungeon.cleared=false;charge=100;slash=0;attack()');
+  assert.equal(run('es.length'),0);
+  assert.equal(run('dungeon.cleared'),true);
+  assert.equal(run('ended'),'');
+  assert.equal(run('dungeonDoor()'),true);
+  assert.equal(run('dungeon.index'),2);
+});
+
+test('Le coffre est ouvert une seule fois et rapporte de l’or', () => {
+  const { run } = boot();
+  run('enterDungeon(123);dungeon.index=dungeon.rooms.findIndex(r=>r.type==="treasure");loadDungeonRoom(dungeon.index)');
+  assert.equal(run('dungeon.coins'),0);
+  assert.equal(run('dungeonDoor()'),true);
+  assert.ok(run('dungeon.coins')>0);
+  const gold=run('dungeon.coins');
+  assert.equal(run('dungeonDoor()'),true);
+  assert.equal(run('dungeon.coins'),gold);
+});
+
+test('Le boss possède plus de points de vie qu’un ennemi classique', () => {
+  const { run } = boot();
+  run('enterDungeon(123);loadDungeonRoom(dungeon.rooms.length-1)');
+  assert.equal(run('dungeonRoom().type'),'boss');
+  assert.equal(run('es[0].k'),2);
+  assert.equal(run('es[0].hp'),160);
+});
+
+test('La victoire contre le boss permet le retour au village', () => {
+  const { run } = boot();
+  run('enterDungeon(123);loadDungeonRoom(dungeon.rooms.length-1);es=[];dungeon.cleared=true;dungeonDoor()');
+  assert.equal(run('dungeon.active'),false);
+  assert.equal(run('dungeon.finished'),true);
+  assert.match(run('dungeon.notice'),/Donjon terminé/);
+});
+
+test('La défaite dans le donjon renvoie au village sans pénalité', () => {
+  const { run } = boot();
+  run('enterDungeon(123);p.hp=0;update(0.016)');
+  assert.equal(run('dungeon.active'),false);
+  assert.equal(run('p.hp'),100);
+  assert.match(run('dungeon.notice'),/sans pénalité/);
+});
+
+test('Le donjon et son HUD se dessinent sans erreur', () => {
+  const { run } = boot();
+  run('enterDungeon(456);dungeonDoor()');
+  assert.doesNotThrow(()=>run('update(0.016);draw()'));
+  run('loadDungeonRoom(dungeon.rooms.length-1)');
+  assert.doesNotThrow(()=>run('draw()'));
+});
