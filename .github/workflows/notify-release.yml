@@ -3,7 +3,9 @@ name: Notifier les nouvelles versions jouables
 on:
   workflow_run:
     workflows:
-      - pages build and deployment
+      - Tests automatiques Brumelande
+    branches:
+      - main
     types:
       - completed
   workflow_dispatch:
@@ -19,7 +21,7 @@ concurrency:
 
 jobs:
   verifier-et-notifier:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,15 +35,15 @@ jobs:
             const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
             const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
             const page = `https://${owner.toLowerCase()}.github.io/${repo}/`;
-            const latest = await github.rest.repos.getContent({ owner, repo, path: 'index.html', ref: 'main' });
+            const head = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
+            const headSha = head.data.commit.sha;
+            const latest = await github.rest.repos.getContent({ owner, repo, path: 'index.html', ref: headSha });
             if (Array.isArray(latest.data) || !latest.data.content) {
               core.setFailed('index.html est introuvable sur main');
               return;
             }
             const gameSha = latest.data.sha;
             const sourceHash = hash(Buffer.from(latest.data.content.replace(/\s/g, ''), 'base64'));
-            const head = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
-            const headSha = head.data.commit.sha;
             let published = false;
             let testSucceeded = false;
             let testPending = true;
