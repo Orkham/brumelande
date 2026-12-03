@@ -49,3 +49,18 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Développement
 
 Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépendances. Les graphismes proviennent de primitives Canvas originales, créées pour le projet.
+
+## Notification des nouvelles versions
+
+Le workflow [Notifier les nouvelles versions jouables](.github/workflows/notify-release.yml) se déclenche lorsqu'un déploiement GitHub Pages se termine avec succès sur `main`.
+
+Avant de signaler la version, il :
+1. Compare les octets de `index.html` dans `main` avec ceux reçus sur https://orkham.github.io/brumelande/ (sans se contenter du statut du déploiement).
+2. Attend le succès des [tests automatiques](.github/workflows/tests.yml) correspondant au dernier commit `main`.
+3. Vérifie que cette version du jeu n'a pas déjà été annoncée.
+4. Crée une **issue GitHub** avec un lien de jeu et une mention `@Orkham`.
+
+Pour recevoir les annonces sur iPhone, activer les notifications GitHub pour les **mentions**, et les notifications push ou e-mail dans les paramètres GitHub (ou dans l'application GitHub). Sur GitHub, le paramètre `Watch → Custom → Issues` peut aussi être utile, mais il abonne à toutes les issues du dépôt.
+
+La tâche ChatGPT horaire a été désactivée. Le contrôle GitHub est événementiel, pas un sondage toutes les minutes. Le workflow peut être lancé manuellement depuis l'onglet Actions avec `Run workflow`.
+
