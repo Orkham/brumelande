@@ -124,7 +124,7 @@ function dungeonGenerator(seed){
     let chosen;
     for(let k=dirs.length-1;k>0;k--){const j=Math.floor(rand()*(k+1));[dirs[k],dirs[j]]=[dirs[j],dirs[k]]}
     for(const [dx,dy] of dirs){const key=(prev.x+dx)+','+(prev.y+dy);if(!taken.has(key)){chosen=[prev.x+dx,prev.y+dy];break}}
-    if(!chosen){chosen=[prev.x+i+1,prev.y]}
+    if(!chosen)return dungeonGenerator((Math.trunc(seed)+1)>>>0)
     const [x,y]=chosen;taken.add(x+','+y);
     rooms.push({id:i,x,y,type:i===length-1?'boss':(i===Math.floor(length/2)?'treasure':'combat'),
       enemies:i===length-1?1:1+Math.floor(rand()*Math.min(3,1+Math.floor(i/2))),
