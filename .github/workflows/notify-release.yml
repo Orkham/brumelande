@@ -1,0 +1,114 @@
+name: Notifier les nouvelles versions jouables
+
+on:
+  workflow_run:
+    workflows:
+      - pages build and deployment
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: brumelande-release-notifications
+  cancel-in-progress: false
+
+jobs:
+  verifier-et-notifier:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Vérifier la version publiée et prévenir sur GitHub
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { createHash } = require('node:crypto');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+            const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+            const page = `https://${owner.toLowerCase()}.github.io/${repo}/`;
+            const latest = await github.rest.repos.getContent({ owner, repo, path: 'index.html', ref: 'main' });
+            if (Array.isArray(latest.data) || !latest.data.content) {
+              core.setFailed('index.html est introuvable sur main');
+              return;
+            }
+            const gameSha = latest.data.sha;
+            const sourceHash = hash(Buffer.from(latest.data.content.replace(/\s/g, ''), 'base64'));
+            const head = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
+            const headSha = head.data.commit.sha;
+            let published = false;
+            let testSucceeded = false;
+            let testPending = true;
+            for (let attempt = 0; attempt < 24; attempt++) {
+              try {
+                const response = await fetch(page + '?verify=' + gameSha + '-' + Date.now(), {
+                  headers: { 'Cache-Control': 'no-cache' },
+                  signal: AbortSignal.timeout(12000)
+                });
+                if (response.ok && hash(Buffer.from(await response.arrayBuffer())) === sourceHash) {
+                  published = true;
+                }
+              } catch (error) {
+                core.info('Page pas encore accessible : ' + error.message);
+              }
+              const runs = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: 'tests.yml', branch: 'main', per_page: 30
+              });
+              const testRun = runs.data.workflow_runs.find(run => run.head_sha === headSha && run.event === 'push');
+              testPending = !testRun || testRun.status !== 'completed';
+              testSucceeded = Boolean(testRun && testRun.conclusion === 'success');
+              if (!testPending && !testSucceeded) {
+                core.setFailed('Les tests automatiques de main ont échoué : aucune notification de version prête.');
+                return;
+              }
+              if (published && testSucceeded) break;
+              core.info(`Tentative ${attempt + 1}/24 : publié=${published}, testsOK=${testSucceeded}`);
+              await pause(12000);
+            }
+            if (!published || !testSucceeded) {
+              core.setFailed('La version en ligne ne correspond pas encore à main ou les tests ne sont pas validés.');
+              return;
+            }
+            const label = 'notification-version';
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.issues.createLabel({
+                owner, repo, name: label, color: '2da44e',
+                description: 'Versions de Brumelande disponibles en ligne'
+              });
+            }
+            const existing = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, labels: label, state: 'all', per_page: 100
+            });
+            const marker = `[${gameSha.slice(0,12)}]`;
+            if (existing.some(issue => issue.title.includes(marker))) {
+              core.info('Cette version du jeu a déjà été annoncée : ' + marker);
+              return;
+            }
+            const message = [
+              `@**${owner}** 🎮 La dernière version de **Brumelande** est disponible !`,
+              '',
+              `- Jouer : ${page}?v=${gameSha.slice(0,12)}`,
+              `- Version du fichier index.html : \`${gameSha}\``,
+              `- Tests automatiques : ✅ réussis`,
+              `- Vérification : le contenu HTML servi par GitHub Pages correspond exactement à celui de la branche main`,
+              '',
+              'Ouvre le jeu sur iPhone dans Safari (mode paysage).',
+              '',
+              '_Notification automatique envoyée après déploiement et validation des tests._'
+            ].join('\n').replace(`@**${owner}**`, '@' + owner);
+            const issue = await github.rest.issues.create({
+              owner, repo,
+              title: `🎮 Brumelande disponible ${marker}`,
+              body: message,
+              labels: [label]
+            });
+            core.notice(`Nouvelle version annoncée : ${issue.data.html_url}`);
