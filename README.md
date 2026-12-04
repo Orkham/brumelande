@@ -4,25 +4,25 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.5.5 (optimisation mobile)
+## Version actuelle : V0.6 (premier village)
 
-- Planches du héros et des monstres allégées ; leur transparence et leurs dimensions sont conservées.
-- Rendu limité à environ 60 images/s sur les écrans rapides, indépendamment de la simulation. La scène ne se redessine plus en permanence quand le jeu est en pause ou que le sac est ouvert.
-- Les effets décoratifs respectent le réglage de réduction des animations de l’appareil ; les signaux d’attaque sont toujours affichés.
-- Le sac respecte les marges réservées de l’écran en paysage. Commandes, combats, zones tactiles et sauvegardes inchangés.
-- Héros et monstres animés, décor de ruines végétalisées, jauges et comparaison des armes de la série V0.5.
+- Le jeu démarre dans un village paisible, avec un nouveau décor forestier en pixel art.
+- Déplace-toi dans la place avec le joystick ou les flèches. **Donjon** lance une expédition et **Arène** conserve le mode d’entraînement. Le **Sac** permet de préparer les armes.
+- Le bouton **Village**, une victoire ou une défaite te ramènent au village depuis le donjon. Les armes et l’arme équipée restent conservées sur l’appareil.
+- Aucun marchand, forgeron, achat ou système de monnaie persistant n’est ajouté dans ce lot. Le butin et les règles des combats restent identiques.
+- Le nouveau décor est embarqué dans la page, avec une place de secours si l’image n’est pas décodée. Les optimisations mobiles de la V0.5.5 sont conservées.
 
 ## Donjon procédural V0.3
 
-- Depuis l'arène, appuyer sur **Donjon** pour démarrer une exploration.
+- Depuis le village ou l’arène, appuyer sur **Donjon** pour démarrer une exploration.
 - Parcourir **7 à 9 salles** assemblées aléatoirement, dont une entrée, plusieurs combats, une salle au trésor et un boss final.
 - Les portes sont accessibles une fois les ennemis éliminés ; le bouton **Salle suivante** apparaît.
 - Ouvrir le coffre pour récupérer de l'or, puis continuer.
-- Battre le gardien pour terminer le donjon et retourner au village (retour matérialisé par l'arène provisoire).
+- Battre le gardien pour terminer le donjon et retourner au village.
 - En cas de défaite, le retour au village se fait sans pénalité.
 - Un bouton **Village** permet aussi de quitter volontairement le donjon.
 
-Il s'agit d'une première exploration linéaire procédurale : les salles changent d'agencement et de composition d'une partie à l'autre. Le véritable plan multidirectionnel, les embranchements et le village graphique viendront ensuite.
+Il s'agit d'une première exploration linéaire procédurale : les salles changent d'agencement et de composition d'une partie à l'autre. Le véritable plan multidirectionnel et les embranchements viendront ensuite.
 
 ## Tester
 

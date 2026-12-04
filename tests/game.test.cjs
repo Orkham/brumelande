@@ -8,7 +8,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
-function boot(storage = new Map(), SpriteImage, motionMedia) {
+function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = false) {
   const drawCalls=[];
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
@@ -56,6 +56,7 @@ function boot(storage = new Map(), SpriteImage, motionMedia) {
     Math, console, alert() {}
   });
   vm.runInContext(script, ctx, { filename: 'index.html', timeout: 2000 });
+  if(!startInVillage)vm.runInContext('enterArena()',ctx);
   const run = (expression) => vm.runInContext(expression, ctx, { timeout: 2000 });
   return { run, element, ctx, drawCalls, worldDraws:()=>drawCalls.filter(a=>!(a.length===9&&a[3]===34&&a[4]===26)) };
 }
@@ -629,4 +630,88 @@ test('Les deux planches à palette réduite restent sous le budget mobile', () =
   assert.ok(bytes.length<max);
   assert.equal(bytes[25],3,'PNG à palette indexée');
  }
+});
+
+test('Le village est la scène d’accueil réelle et ne peut pas déclencher de combat', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('dungeon.active'),false);
+ assert.equal(run('es.length'),0);
+ assert.equal(element('training').hidden,false);
+ assert.equal(element('attack').disabled,true);
+ run('attack();dodge();update(.1)');
+ assert.equal(run('slash'),0);
+ assert.equal(run('roll'),0);
+ assert.equal(run('p.hp'),100);
+});
+
+test('Le joystick déplace le héros dans la place sans dépasser ses bords, le sac arrête la marche', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ const initial=run('p.x');
+ run('jx=1;update(.1)');
+ assert.ok(run('p.x')>initial);
+ run('p.x=600;p.y=154;jx=1;jy=-1;update(.2)');
+ assert.equal(run('p.x'),608);
+ assert.equal(run('p.y'),153);
+ run('openBag();jx=-1;update(.4)');
+ assert.equal(run('p.x'),608);
+});
+
+test('On peut partir en donjon et retourner manuellement au village, y compris depuis l’arène', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run('enterDungeon(53)'),true);
+ assert.equal(run('villageState.active'),false);
+ assert.equal(run('dungeon.index'),0);
+ assert.equal(element('attack').disabled,false);
+ element('village').onclick();
+ assert.equal(run('villageState.active'),true);
+ element('training').onclick();
+ assert.equal(run('villageState.active'),false);
+ assert.equal(run('es.length'),2);
+ element('village').onclick();
+ assert.equal(run('villageState.active'),true);
+});
+
+test('Une défaite rentre au village et ne fait perdre ni équipement ni arme sauvegardée', () => {
+ const store=new Map();
+ const {run,element}=boot(store,undefined,undefined,true);
+ run('equipItem(1);grantLoot();enterDungeon(90);dungeonDoor();p.hp=0;update(.016);');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('es.length'),0);
+ assert.equal(run('weapon'),1);
+ assert.equal(run('ws.length'),3);
+ assert.equal(JSON.parse(store.get('brumelande.inventory.v1')).equipped,1);
+ assert.match(element('dungeonInfo').textContent,/sans pénalité/);
+});
+
+test('Le retour victorieux au village garde une seule récompense de boss', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ run('enterDungeon(90);loadDungeonRoom(dungeon.rooms.length-1);dungeon.cleared=true;es=[];dungeon.coins=40');
+ assert.equal(run('dungeonDoor()'),true);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('dungeon.finished'),true);
+ assert.equal(run('ws.length'),3);
+ assert.equal(run('dungeonDoor()'),false);
+ assert.equal(run('ws.length'),3);
+ assert.match(element('dungeonInfo').textContent,/Donjon terminé ! \+40 or/);
+});
+
+test('Le décor du village est embarqué et s’affiche derrière le héros en mode accueil', () => {
+ const path=html.match(/villageBackdropSource='data:image\/webp;base64,([A-Za-z0-9+/=]+)'/);
+ assert.ok(path);
+ const data=Buffer.from(path[1],'base64');
+ assert.equal(data.toString('ascii',8,12),'WEBP');
+ assert.ok(data.length<120000);
+ class Artwork {
+  set src(value){
+   this.complete=true;
+   this.naturalWidth=value.startsWith('data:image/webp')?640:270;
+   this.naturalHeight=this.naturalWidth===640?320:224;
+  }
+ }
+ const {run,worldDraws}=boot(new Map(),Artwork,undefined,true);
+ run('draw()');
+ assert.equal(worldDraws().length,2);
+ assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
+ assert.equal(worldDraws()[1].length,9);
 });
