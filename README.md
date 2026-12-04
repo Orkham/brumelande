@@ -4,7 +4,11 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.9 (Forêt des Brumes)
+## Version actuelle : V0.9.1 (nouveau visuel de la Doyenne)
+
+- La Doyenne a une silhouette redessinée en pixel art dans le village et un portrait dans son dialogue : cheveux argentés, manteau vert et bâton noueux. La quête et sa récompense sont inchangées.
+
+## V0.9 : Forêt des Brumes
 
 - Prends le passage **Forêt** en bas du village. Traverse la **Lisière**, le **Sous-bois** puis la **Clairière** au joystick ou avec les flèches. Les panneaux indiquent la direction des passages.
 - Pour rentrer, reviens sur tes pas jusqu’au passage **Village**. Le retour te dépose devant l’entrée de la forêt.

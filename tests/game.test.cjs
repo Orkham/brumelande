@@ -731,9 +731,10 @@ test('Le décor du village est embarqué et s’affiche derrière le héros en m
  }
  const {run,worldDraws}=boot(new Map(),Artwork,undefined,true);
  run('draw()');
- assert.equal(worldDraws().length,2);
+ assert.equal(worldDraws().length,3);
  assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
- assert.equal(worldDraws()[1].length,9);
+ assert.deepEqual(worldDraws()[1].slice(1),[304,146]);
+ assert.equal(worldDraws()[2].length,9);
 });
 
 test('L’or du coffre est sauvegardé immédiatement, une seule fois, et survit à la défaite et au rechargement', () => {
@@ -1508,4 +1509,35 @@ test('Les trois décors sont distincts et mis en cache sans recréer les images 
  run('loadForestRoom(1);draw();loadForestRoom(2);draw();loadForestRoom(0);draw()');
  assert.equal(run('forestBackdrops.size'),3);
  assert.equal(run('new Set(forestBackdrops.values()).size'),3);
+});
+
+test('Le sprite de la Doyenne conserve une palette commune avec le portrait et est mis en cache', () => {
+ const {run,drawCalls}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run('elderSprite'),null);
+ run('draw();draw()');
+ const sprites=drawCalls.filter(d=>d[0]&&d[0].width===32&&d[0].height===40);
+ assert.equal(sprites.length,2);
+ assert.equal(sprites[0][0],sprites[1][0]);
+ assert.deepEqual(sprites[0].slice(1),[304,146]);
+ const paints=JSON.parse(run(`JSON.stringify([paintElderSprite,paintElderPortrait].map(paint=>{
+  const colors=[];
+  paint({fillRect(){colors.push(this.fillStyle)}});
+  return [...new Set(colors)];
+ }))`));
+ for(const color of ['#ead094','#ebbea0','#e7e5cd','#527f79'])assert.ok(paints.every(p=>p.includes(color)));
+ assert.ok(paints.every(p=>p.length>12));
+});
+
+test('Le portrait de dialogue est accessible et se dessine une fois, sans modifier la quête', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.match(html,/id="elderPortrait" width="64" height="64" role="img" aria-label="Portrait de la Doyenne"/);
+ assert.equal(run('elderPortraitReady'),false);
+ assert.equal(run('openQuest()'),true);
+ assert.equal(run('elderPortraitReady'),true);
+ assert.equal(element('questAction').textContent,'Accepter la quête');
+ assert.equal(run('guardianQuest'),'offered');
+ run('closeQuest();openQuest()');
+ assert.equal(run('elderPortraitReady'),true);
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('advanceGuardianQuest()'),'Quête acceptée.');
 });
