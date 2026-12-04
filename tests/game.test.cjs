@@ -1268,7 +1268,7 @@ test('Le retour devant la porte ne renvoie pas dans la même zone sans un nouvea
 
 test('Les murs et les menus du village ne déclenchent pas de départ, et les services restent disponibles', () => {
  const {run,element}=boot(new Map(),undefined,undefined,true);
- walkVillageGate(run,'dungeon',false,70);
+ walkVillageGate(run,'dungeon',false,-91);
  assert.equal(run('villageState.active'),true);
  assert.equal(run('openMarket()'),true);
  walkVillageGate(run,'dungeon',true);
@@ -1290,4 +1290,35 @@ test('Les deux ouvertures du village portent les noms de leurs destinations', ()
  const {run}=boot(new Map(),undefined,undefined,true);
  run('globalThis.drawn=[];g.fillText=(label)=>drawn.push(label);draw()');
  assert.equal(run('drawn.includes("Arène")&&drawn.includes("Donjon")'),true);
+});
+
+function holdTouchJoystick(run,x,y,seconds,id=46){
+ run(`{
+  const joy=$('joy');
+  joy.onpointerdown({button:0,pointerType:'touch',pointerId:${id},clientX:50,clientY:50,currentTarget:joy});
+  joy.onpointermove({pointerId:${id},clientX:50+${x},clientY:50+${y}});
+  for(let n=0;n<Math.ceil(${seconds}/.02);n++)update(.02);
+  joy.onpointerup({pointerId:${id}});
+ }`);
+}
+test('Un geste tactile légèrement de biais depuis le centre franchit chaque passage du village', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ holdTouchJoystick(run,40,9,3);
+ assert.equal(run('dungeon.active'),true,'Une légère diagonale ne doit pas rater la porte du donjon');
+ run('enterVillage();p.x=320;p.y=246');
+ holdTouchJoystick(run,-40,-9,3);
+ assert.equal(run('villageState.active'),false,'Même tolérance pour le départ vers l’arène');
+ assert.equal(run('dungeon.active'),false);
+});
+
+test('Le rayon du héros compte dans la traversée du donjon sans rendre les murs franchissables', () => {
+ const {run}=boot();
+ run('enterDungeon(88)');
+ walkThrough(run,'dungeonRoom().next',true,70);
+ assert.equal(run('dungeon.index'),0);
+ walkThrough(run,'dungeonRoom().next',true,64);
+ assert.equal(run('dungeon.index'),1);
+ // A full-size opening remains closed until the guards are defeated.
+ walkThrough(run,'dungeonRoom().back',true,0);
+ assert.equal(run('dungeon.index'),1);
 });

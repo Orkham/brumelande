@@ -4,7 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7.5 (départ à pied du village)
+## Version actuelle : V0.7.6 (passages plus faciles au joystick)
+
+- Les ouvertures sont plus larges au village comme en donjon. Au village, avance sur les dalles éclairées : le changement de lieu se déclenche avant de buter sur le bord de l’écran, même avec une légère diagonale au joystick.
+- Les grilles restent verrouillées en combat. Aucun bouton de déplacement n’a été réintroduit.
+
+## V0.7.5 : départ à pied du village
 
 - Depuis la place du village, franchis le passage **Arène** à gauche ou **Donjon** à droite avec le joystick ou les flèches. Ces passages remplacent les deux boutons de départ depuis le village.
 - Au retour, le héros réapparaît devant le passage du lieu qu’il vient de quitter. Le marchand, le forgeron et le sac restent accessibles comme avant.
