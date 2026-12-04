@@ -4,7 +4,15 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.6.2 (forgeron du village)
+## Version actuelle : V0.7 (donjon à embranchements)
+
+- Depuis le village ou l’arène, lance un **Donjon** de **7 à 9 salles**. Après avoir nettoyé une salle, choisis un passage grâce aux boutons directionnels en bas de l’écran.
+- Le **Chemin principal** mène au gardien. Au carrefour, le **Détour risqué** mène à un combat plus difficile puis à un coffre facultatif. Il n’est pas nécessaire de l’ouvrir pour terminer le donjon.
+- Le bouton **Retour** permet de retraverser une salle nettoyée sans faire réapparaître les ennemis. Un coffre ouvert ne peut pas être récupéré une deuxième fois. La vie ne remonte pas entre les salles.
+- La **Carte**, repliable, marque la salle actuelle en doré et montre les salles visitées et leurs passages immédiats. Les passages sont verrouillés pendant les combats.
+- Après une victoire ou une défaite, retour au village. L’or déjà collecté reste acquis. **Village** permet aussi de quitter volontairement le donjon.
+
+## V0.6.2 : forgeron et marchand du village
 
 - Au village, **Forgeron** améliore l’arme équipée : **+1 pour 20 or**, puis **+2 pour 40 or**. Chaque niveau ajoute 2 dégâts. La recharge, la portée et la rareté ne changent pas. Aucun matériau ni risque d’échec ; si la sauvegarde échoue, ni l’or ni l’arme ne changent.
 - Le niveau de l’arme et ses dégâts réels sont visibles dans le sac. En revendant une arme non équipée, on perd son amélioration sans bonus de revente.
@@ -12,18 +20,6 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 - Au village, **Marchand** ouvre le comptoir. L’épée de recrue coûte 30 or et la hache de recrue 40 or. Les armes non équipées peuvent être revendues à un prix fixe inférieur au prix du neuf ; le meilleur équipement reste le butin des donjons.
 - La sauvegarde des anciennes versions est conservée. L’or commence à zéro si la sauvegarde n’en contient pas. L’arme équipée n’est pas vendable et la transaction est annulée si elle ne peut pas être sauvegardée.
 - Le village, l’arène d’entraînement, le donjon et le sac restent accessibles comme avant.
-
-## Donjon procédural V0.3
-
-- Depuis le village ou l’arène, appuyer sur **Donjon** pour démarrer une exploration.
-- Parcourir **7 à 9 salles** assemblées aléatoirement, dont une entrée, plusieurs combats, une salle au trésor et un boss final.
-- Les portes sont accessibles une fois les ennemis éliminés ; le bouton **Salle suivante** apparaît.
-- Ouvrir le coffre pour récupérer de l'or, puis continuer.
-- Battre le gardien pour terminer le donjon et retourner au village.
-- En cas de défaite, le retour au village se fait sans pénalité.
-- Un bouton **Village** permet aussi de quitter volontairement le donjon.
-
-Il s'agit d'une première exploration linéaire procédurale : les salles changent d'agencement et de composition d'une partie à l'autre. Le véritable plan multidirectionnel et les embranchements viendront ensuite.
 
 ## Tester
 
@@ -51,7 +47,6 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Prochaines étapes
 
 - Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
-- Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
 ## Développement

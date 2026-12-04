@@ -161,16 +161,34 @@ test('Le générateur est déterministe pour une même graine', () => {
   assert.equal(run('JSON.stringify(dungeonGenerator(19))'),run('JSON.stringify(dungeonGenerator(19))'));
 });
 
-test('Les salles ont des coordonnées distinctes et un passage depuis la précédente', () => {
+test('500 graines produisent une carte connectée et orthogonale avec deux chemins distincts', () => {
   const { run } = boot();
+  const uniqueMaps=new Set();
   for(let seed=1;seed<=500;seed++){
-    const rooms=JSON.parse(run('JSON.stringify(dungeonGenerator('+seed+'))'));
+    const rooms=JSON.parse(run('JSON.stringify(dungeonGenerator('+(seed*7919)+'))'));
     assert.equal(new Set(rooms.map(r=>r.x+','+r.y)).size,rooms.length);
-    for(let i=1;i<rooms.length;i++){
-      const a=rooms[i-1],b=rooms[i];
-      assert.equal(Math.abs(a.x-b.x)+Math.abs(a.y-b.y),1,'Les salles consécutives doivent être voisines');
+    uniqueMaps.add(JSON.stringify(rooms));
+    const fork=rooms.find(r=>r.spur!==null);
+    assert.ok(fork);
+    assert.equal(rooms.filter(r=>r.links.length===3).length,1);
+    for(const a of rooms)for(const id of a.links){
+      const b=rooms[id];assert.ok(b.links.includes(a.id));
+      assert.equal(Math.abs(a.x-b.x)+Math.abs(a.y-b.y),1);
     }
+    const main=[];
+    for(let id=0;id!==null;id=rooms[id].next){
+      assert.ok(!main.includes(id)); main.push(id);
+    }
+    assert.equal(rooms[main.at(-1)].type,'boss');
+    assert.ok(main.every(id=>!rooms[id].detour&&rooms[id].type!=='treasure'));
+    const ambush=rooms[fork.spur],chest=rooms[ambush.next];
+    assert.ok(ambush.detour&&ambush.enemies>=3);
+    assert.ok(rooms.filter(r=>!r.detour&&r.type==='combat').every(r=>r.enemies<ambush.enemies));
+    assert.equal(chest.type,'treasure');
+    assert.equal(chest.links.length,1);
+    assert.equal(main.length+2,rooms.length);
   }
+  assert.ok(uniqueMaps.size>20);
 });
 
 test('Le donjon démarre à son entrée, vide et accessible', () => {
@@ -184,20 +202,21 @@ test('Le donjon démarre à son entrée, vide et accessible', () => {
 
 test('Une porte ne peut pas être franchie si des ennemis restent vivants', () => {
   const { run } = boot();
-  run('enterDungeon(123);dungeonDoor()');
+  run('enterDungeon(123);dungeonTravel(dungeonRoom().next)');
   assert.equal(run('dungeon.index'),1);
   assert.ok(run('es.length')>0);
-  assert.equal(run('dungeonDoor()'),false);
+  assert.equal(run('dungeonTravel(dungeonRoom().next)'),false);
+  assert.equal(run('dungeonTravel(dungeonRoom().back)'),false);
   assert.equal(run('dungeon.index'),1);
 });
 
 test('Une salle de combat est terminée lorsque tous les ennemis sont éliminés', () => {
   const { run } = boot();
-  run('enterDungeon(123);dungeonDoor();p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:1,max:1,wind:0,cd:5,k:0}];dungeon.cleared=false;charge=100;slash=0;attack()');
+  run('enterDungeon(123);dungeonTravel(dungeonRoom().next);p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:1,max:1,wind:0,cd:5,k:0}];dungeon.cleared=false;charge=100;slash=0;attack()');
   assert.equal(run('es.length'),0);
   assert.equal(run('dungeon.cleared'),true);
   assert.equal(run('ended'),'');
-  assert.equal(run('dungeonDoor()'),true);
+  assert.equal(run('dungeonTravel(dungeonRoom().next)'),true);
   assert.equal(run('dungeon.index'),2);
 });
 
@@ -208,7 +227,7 @@ test('Le coffre est ouvert une seule fois et rapporte de l’or', () => {
   assert.equal(run('dungeonDoor()'),true);
   assert.ok(run('dungeon.coins')>0);
   const gold=run('dungeon.coins');
-  assert.equal(run('dungeonDoor()'),true);
+  assert.equal(run('dungeonDoor()'),false);
   assert.equal(run('dungeon.coins'),gold);
 });
 
@@ -238,7 +257,7 @@ test('La défaite dans le donjon renvoie au village sans pénalité', () => {
 
 test('Le donjon et son HUD se dessinent sans erreur', () => {
   const { run } = boot();
-  run('enterDungeon(456);dungeonDoor()');
+  run('enterDungeon(456);dungeonTravel(dungeonRoom().next)');
   assert.doesNotThrow(()=>run('update(0.016);draw()'));
   run('loadDungeonRoom(dungeon.rooms.length-1)');
   assert.doesNotThrow(()=>run('draw()'));
@@ -330,7 +349,7 @@ test('Une arme équipée modifie les dégâts réels',()=>{
  assert.equal(run('es[0].hp'),100-run('ws[2].d'));
 });
 test('Impossible de changer d’arme pendant un combat de donjon',()=>{
- const {run}=boot();run('enterDungeon(123);dungeonDoor()');assert.equal(run('equipItem(1)'),false);assert.equal(run('openBag()'),false);
+ const {run}=boot();run('enterDungeon(123);dungeonTravel(dungeonRoom().next)');assert.equal(run('equipItem(1)'),false);assert.equal(run('openBag()'),false);
 });
 test('La mort conserve le butin',()=>{
  const {run}=boot();run('grantLoot(true);enterDungeon(123);p.hp=0;update(.016)');assert.equal(run('ws.length'),3);
@@ -555,7 +574,7 @@ test('Le sac n’active pas un mouvement au clavier et respecte toujours le verr
  const {run}=boot();
  run('openBag();onkeydown({key:"ArrowRight"});closeBag();');
  assert.equal(run('!!keys.ArrowRight'),false);
- run('enterDungeon(123);dungeonDoor()');
+ run('enterDungeon(123);dungeonTravel(dungeonRoom().next)');
  assert.equal(run('openBag()'),false);
  assert.equal(run('equipItem(1)'),false);
 });
@@ -675,7 +694,7 @@ test('On peut partir en donjon et retourner manuellement au village, y compris d
 test('Une défaite rentre au village et ne fait perdre ni équipement ni arme sauvegardée', () => {
  const store=new Map();
  const {run,element}=boot(store,undefined,undefined,true);
- run('equipItem(1);grantLoot();enterDungeon(90);dungeonDoor();p.hp=0;update(.016);');
+ run('equipItem(1);grantLoot();enterDungeon(90);dungeonTravel(dungeonRoom().next);p.hp=0;update(.016);');
  assert.equal(run('villageState.active'),true);
  assert.equal(run('es.length'),0);
  assert.equal(run('weapon'),1);
@@ -890,4 +909,81 @@ test('Les anciens objets gardent leurs statistiques et les rangs de forge invali
  assert.equal(run('weaponDamage(ws[2])'),30);
  assert.equal(run('weaponDamage(ws[3])'),40);
  assert.equal(run('walletGold'),24);
+});
+
+test('Le détour est facultatif : le chemin principal donne accès au boss sans ouvrir le coffre', () => {
+ const {run,element}=boot();
+ run('enterDungeon(73)');
+ assert.equal(run('dungeonTravel(dungeon.rooms.find(r=>r.type==="treasure").id)'),false);
+ run('while(dungeonRoom().type!=="boss"){es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().next)}');
+ assert.equal(run('dungeon.rooms.find(r=>r.type==="treasure").visited'),false);
+ assert.equal(run('dungeonRoom().type'),'boss');
+ assert.equal(run('dungeonDoor()'),false);
+ assert.equal(element('dungeonNav').hidden,true);
+});
+
+test('Les passages reviennent en arrière sans ennemis, sans soin et sans récompense dupliquée', () => {
+ const data=new Map(),{run,element}=boot(data);
+ run('enterDungeon(42);while(dungeonRoom().spur===null){es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().next)};es=[];dungeon.cleared=true;refreshDungeonUI()');
+ assert.match(element('roomExits').textContent,/Chemin principal.*Détour risqué.*Retour/);
+ const fork=run('dungeon.index');
+ const detourButton=element('roomExits').children[1].onclick;
+ detourButton();
+ assert.ok(run('es.length')>=3);
+ assert.equal(run('dungeonTravel(dungeonRoom().back)'),false);
+ run('es=[];dungeon.cleared=true;p.hp=51;dungeonTravel(dungeonRoom().next)');
+ assert.equal(run('dungeonRoom().type'),'treasure');
+ assert.equal(run('p.hp'),51);
+ assert.equal(run('dungeonDoor()'),true);
+ const gold=run('walletGold');
+ assert.ok(gold>0);
+ run('dungeonTravel(dungeonRoom().back)');
+ assert.equal(run('es.length'),0);
+ assert.equal(run('dungeon.cleared'),true);
+ run('dungeonTravel(dungeonRoom().next)');
+ assert.equal(run('dungeonRoom().opened'),true);
+ assert.equal(run('dungeonDoor()'),false);
+ assert.equal(run('walletGold'),gold);
+ assert.equal(run('ws.length'),3);
+ assert.equal(boot(data).run('walletGold'),gold);
+ run('dungeonTravel(dungeonRoom().back);dungeonTravel(dungeonRoom().back)');
+ assert.equal(run('dungeon.index'),fork);
+ assert.equal(run('es.length'),0);
+ assert.equal(run('p.hp'),51);
+});
+
+test('La mini-carte n’affiche que les salles découvertes et leurs sorties, et peut être repliée', () => {
+ const {run,element}=boot();
+ run('enterDungeon(17)');
+ assert.equal(element('mapPanel').hidden,false);
+ const nodes=()=>element('mapTiles').children.filter(e=>e.className.startsWith('map-node'));
+ assert.equal(nodes().length,2);
+ assert.equal(nodes().filter(e=>e.className.includes('local')).length,1);
+ assert.equal(nodes().filter(e=>e.className.includes('available')).length,1);
+ assert.match(element('mapTiles').attrs['aria-label'],/1 salles? visitées?/);
+ element('mapToggle').onclick();
+ assert.equal(element('mapTiles').hidden,true);
+ assert.equal(element('mapToggle').attrs['aria-expanded'],'false');
+ run('dungeonTravel(dungeonRoom().next)');
+ assert.equal(element('mapTiles').hidden,true);
+ element('mapToggle').onclick();
+ assert.ok(nodes().length>=3);
+ assert.equal(nodes().filter(e=>e.className.includes('available')).length,0);
+ assert.match(element('mapTiles').attrs['aria-label'],/Sorties bloquées/);
+ run('enterVillage()');
+ assert.equal(element('mapPanel').hidden,true);
+ assert.equal(element('dungeonNav').hidden,true);
+});
+
+test('Une nouvelle expédition remet à zéro le plan et les salles, sans effacer l’or acquis', () => {
+ const {run}=boot();
+ run('enterDungeon(31);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="treasure").id);dungeonDoor();dungeon.mapOpen=false');
+ const gold=run('walletGold');
+ assert.ok(gold>0);
+ run('enterDungeon(31)');
+ assert.equal(run('dungeon.rooms.filter(r=>r.visited).length'),1);
+ assert.equal(run('dungeon.rooms.some(r=>r.opened)'),false);
+ assert.equal(run('dungeon.coins'),0);
+ assert.equal(run('walletGold'),gold);
+ assert.equal(run('dungeon.mapOpen'),true);
 });
