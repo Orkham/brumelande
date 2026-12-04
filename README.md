@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.8 (première quête)
+## Version actuelle : V0.9 (Forêt des Brumes)
+
+- Prends le passage **Forêt** en bas du village. Traverse la **Lisière**, le **Sous-bois** puis la **Clairière** au joystick ou avec les flèches. Les panneaux indiquent la direction des passages.
+- Pour rentrer, reviens sur tes pas jusqu’au passage **Village**. Le retour te dépose devant l’entrée de la forêt.
+- Ce premier parcours est une exploration sans combat, quête ni gardien. Le donjon des ruines et la quête de la Doyenne restent inchangés.
+
+## V0.8 : première quête
 
 - Au village, parle à la **Doyenne** et accepte **Le gardien des ruines**. Vaincs ensuite le gardien du donjon et reviens lui parler pour recevoir **30 pièces d’or**, une seule fois.
 - La quête est facultative : le donjon et son butin restent accessibles sans l’accepter. La progression et le versement sont sauvegardés sur l’appareil avec l’or et l’équipement.

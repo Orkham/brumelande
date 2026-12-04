@@ -1436,3 +1436,76 @@ test('Le dialogue de la doyenne est réservé au village, bloque les autres pann
  assert.equal(element('questButton').hidden,true);
  assert.equal(run('openQuest()'),false);
 });
+
+function stepInto(run,passageExpression,touch=false,tangent=0){
+ run(`{
+  const d=${passageExpression};
+  p.x=d.dx?d.threshold-2*d.dx:d.x+${tangent};
+  p.y=d.dy?d.threshold-2*d.dy:d.y+${tangent};
+  jx=${touch}?d.dx:0;jy=${touch}?d.dy:0;
+  keys=${touch}?{}:{ArrowRight:d.dx>0,ArrowLeft:d.dx<0,ArrowDown:d.dy>0,ArrowUp:d.dy<0};
+  update(.04);
+ }`);
+}
+
+test('Le nouveau passage sud du village ouvre la lisière au joystick, sans remplacer les anciens', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.match(html,/Arène · ↓ Forêt · Donjon/);
+ assert.equal(run('villagePassages.filter(d=>d.scene==="forest").length'),1);
+ holdTouchJoystick(run,3,40,.75);
+ assert.equal(run('forestState.active'),true);
+ assert.equal(run('villageState.active'),false);
+ assert.equal(run('dungeon.active'),false);
+ assert.equal(run('forestRoom().name'),'Lisière');
+ assert.equal(element('dungeon').hidden,true);
+ assert.equal(element('attack').disabled,true);
+ assert.equal(element('questButton').hidden,true);
+ assert.match(element('forestGuide').textContent,/Village.*Sous-bois/);
+});
+
+test('Les trois écrans se traversent à pied dans les deux sens et le retour ramène devant la forêt', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const calls=recordSceneFades(element);
+ stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
+ for(const index of [1,2,1,0]){
+  stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',index%2===0);
+  assert.equal(run('forestState.index'),index);
+  assert.equal(run('forestRoom().exits.some(d=>atPassage(d,p.x,p.y))'),false);
+ }
+ stepInto(run,'forestRoom().exits.find(d=>d.to===-1)',true);
+ assert.equal(run('forestState.active'),false);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.x'),320);
+ assert.equal(run('p.y'),273);
+ assert.equal(run('jx'),0);
+ assert.equal(run('jy'),0);
+ assert.equal(element('forestGuide').hidden,true);
+ assert.equal(element('merchantButton').hidden,false);
+ assert.equal(calls.length,6);
+});
+
+test('En forêt, le sac fonctionne, les murs restent fermés et aucun combat ne commence', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ run('enterForest();attack();dodge();update(.04)');
+ assert.equal(run('es.length'),0);
+ assert.equal(run('slash'),0);
+ assert.equal(run('roll'),0);
+ assert.equal(run('openQuest()'),false);
+ assert.equal(run('openBag()'),true);
+ stepInto(run,'forestRoom().exits.find(d=>d.to===1)',true);
+ assert.equal(run('forestState.index'),0);
+ run('closeBag()');
+ stepInto(run,'forestRoom().exits.find(d=>d.to===1)',true,100);
+ assert.equal(run('forestState.index'),0);
+ run('p.x=300;p.y=170;jx=1;jy=0;update(.05)');
+ assert.ok(run('p.x')>300);
+});
+
+test('Les trois décors sont distincts et mis en cache sans recréer les images à chaque image', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ run('enterForest();draw();draw()');
+ assert.equal(run('forestBackdrops.size'),1);
+ run('loadForestRoom(1);draw();loadForestRoom(2);draw();loadForestRoom(0);draw()');
+ assert.equal(run('forestBackdrops.size'),3);
+ assert.equal(run('new Set(forestBackdrops.values()).size'),3);
+});
