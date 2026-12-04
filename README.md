@@ -4,7 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7.1 (potion de secours)
+## Version actuelle : V0.7.3 (transitions entre les écrans)
+
+- Un fondu sombre de 220 ms adoucit les changements entre le village, l’arène et le donjon, ainsi que les passages d’une salle à l’autre. Les commandes restent actives et les menus s’ouvrent comme avant.
+- Le fondu est désactivé si l’appareil est réglé pour réduire les animations. Cette version repart de la V0.7.1, sans la salle des runes.
+
+## V0.7.1 : potion de secours
 
 - Une potion gratuite est fournie au village. En donjon, touche **Potion ×1** au-dessus d’**Esquive** ou appuie sur **H** sur ordinateur.
 - Elle rend **30 PV maximum**, même pendant un combat. À 100 PV, elle est désactivée et reste disponible.

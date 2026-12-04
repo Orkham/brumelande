@@ -1067,3 +1067,71 @@ test('Un retour automatique après défaite ou victoire renouvelle la potion et 
  assert.equal(run('walletGold'),14);
  assert.equal(element('potion').hidden,true);
 });
+
+function recordSceneFades(element){
+ const calls=[];
+ element('sceneFade').animate=(frames,options)=>{
+  const animation={cancelled:0,cancel(){this.cancelled++;}};
+  calls.push({frames,options,animation});return animation;
+ };
+ return calls;
+}
+
+test('Le fondu suit le passage entre village, arène, donjon et salles, sans retarder la navigation', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const calls=recordSceneFades(element);
+ assert.match(html,/<div id="sceneFade" aria-hidden="true"><\/div>/);
+ assert.match(html,/#sceneFade\{[^}]*pointer-events:none/);
+ assert.equal(run('enterArena()'),true);
+ assert.equal(run('villageState.active'),false);
+ assert.equal(calls.length,1);
+ assert.equal(run('enterDungeon(12)'),true);
+ assert.equal(run('dungeon.active'),true);
+ assert.equal(calls.length,2);
+ assert.equal(calls[0].animation.cancelled,1);
+ assert.equal(run('dungeonTravel(dungeonRoom().next)'),true);
+ assert.equal(run('dungeon.index'),1);
+ assert.equal(calls.length,3);
+ assert.equal(calls[2].options.duration,220);
+ assert.equal(calls[2].frames.at(-1).opacity,0);
+ assert.equal(run('enterVillage()'),true);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(calls.length,4);
+ assert.equal(run('paused'),false);
+});
+
+test('Le fondu ne se déclenche ni sur un passage verrouillé ni sur le sac, la carte ou le marchand', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const calls=recordSceneFades(element);
+ run('openMarket();closeMarket();openBag();closeBag()');
+ assert.equal(calls.length,0);
+ run('enterDungeon(22);dungeonTravel(dungeonRoom().next)');
+ assert.equal(run('dungeonTravel(dungeonRoom().back)'),false);
+ assert.equal(run('dungeonDoor()'),false);
+ element('mapToggle').onclick();
+ assert.equal(calls.length,2);
+});
+
+test('Le retour automatique après une défaite utilise un seul fondu sans bloquer le village', () => {
+ const {run,element}=boot();
+ const calls=recordSceneFades(element);
+ run('enterDungeon(3);dungeonTravel(dungeonRoom().next);p.hp=0;update(.016);update(.016)');
+ assert.equal(calls.length,3);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.hp'),100);
+ assert.equal(run('openBag()'),true);
+});
+
+test('La réduction des animations ignore le fondu et annule une animation déjà démarrée', () => {
+ let onChange;
+ const setting={matches:false,addEventListener(type,fn){if(type==='change')onChange=fn;}};
+ const {run,element}=boot(new Map(),undefined,()=>setting,true);
+ const calls=recordSceneFades(element);
+ run('enterDungeon(3)');
+ assert.equal(calls.length,1);
+ setting.matches=true;onChange();
+ assert.equal(calls[0].animation.cancelled,1);
+ run('dungeonTravel(dungeonRoom().next);enterVillage()');
+ assert.equal(calls.length,1);
+ assert.equal(run('villageState.active'),true);
+});
