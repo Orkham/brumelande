@@ -715,3 +715,89 @@ test('Le décor du village est embarqué et s’affiche derrière le héros en m
  assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
  assert.equal(worldDraws()[1].length,9);
 });
+
+test('L’or du coffre est sauvegardé immédiatement, une seule fois, et survit à la défaite et au rechargement', () => {
+ const data=new Map(), {run}=boot(data);
+ run('enterDungeon(90);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="treasure"));');
+ assert.equal(run('dungeonDoor()'),true);
+ const earned=run('dungeon.coins');
+ assert.ok(earned>=25);
+ assert.equal(JSON.parse(data.get('brumelande.inventory.v1')).gold,earned);
+ run('dungeonDoor();p.hp=0;update(.016);');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('walletGold'),earned);
+ assert.equal(boot(data).run('walletGold'),earned);
+});
+
+test('Le boss ne crédite pas de nouveau l’or déjà mis en bourse lors du coffre', () => {
+ const {run}=boot();
+ run('enterDungeon(90);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="treasure"));dungeonDoor();');
+ const earned=run('walletGold');
+ run('loadDungeonRoom(dungeon.rooms.length-1);dungeon.cleared=true;es=[];dungeonDoor()');
+ assert.equal(run('walletGold'),earned);
+ assert.equal(run('villageState.active'),true);
+});
+
+test('Le marchand refuse un achat trop cher, puis débite le prix exact et sauvegarde l’arme', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ assert.equal(run('openMarket()'),true);
+ assert.equal(run('buyMarketItem(0)'), 'poor');
+ assert.equal(run('ws.length'),2);
+ run('walletGold=40');
+ assert.equal(run('buyMarketItem(0)'), 'bought');
+ assert.equal(run('walletGold'),10);
+ assert.equal(run('ws[2].n'),'Épée de recrue');
+ assert.ok(run('marketResale(ws[2])<marketCatalog[0].price'));
+ assert.ok(run('ws[2].d < generateLoot(true,()=>0).d'));
+ const second=boot(data);
+ assert.equal(second.run('walletGold'),10);
+ assert.equal(second.run('ws[2].n'),'Épée de recrue');
+});
+
+test('Le marchand protège l’arme équipée, revend les autres et ne rétablit pas une arme de départ vendue', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ run('openMarket()');
+ assert.equal(run('sellMarketItem(0)'),'unavailable');
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('sellMarketItem(1)'),'sold');
+ assert.equal(run('walletGold'),14);
+ assert.equal(run('sellMarketItem(1)'),'unavailable');
+ const fresh=boot(data);assert.equal(fresh.run('ownedWeapon(1)'),false);
+ assert.equal(fresh.run('equipItem(1)'),false);
+ assert.equal(fresh.run('weapon'),0);
+});
+
+test('Revendre un objet avant l’arme équipée conserve la bonne référence dans la sauvegarde', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ run("walletGold=100;openMarket();buyMarketItem(0);buyMarketItem(1);closeMarket();equipItem(3);openMarket()");
+ assert.equal(run('sellMarketItem(2)'), 'sold');
+ assert.equal(run('weapon'),2);
+ assert.equal(run('ws[weapon].n'),'Hache de recrue');
+ assert.equal(boot(data).run('ws[weapon].n'),'Hache de recrue');
+});
+
+test('Un échec de sauvegarde annule la transaction sans crédit ou débit fantôme', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ run('walletGold=40;openMarket()');
+ data.set=()=>{throw new Error('test quota')};
+ assert.equal(run('buyMarketItem(0)'), 'unsaved');
+ assert.equal(run('ws.length'),2);
+ assert.equal(run('walletGold'),40);
+ assert.equal(run('sellMarketItem(1)'), 'unsaved');
+ assert.equal(run('ownedWeapon(1)'),true);
+ assert.equal(run('walletGold'),40);
+});
+
+test('Les sauvegardes antérieures restent compatibles et le comptoir bloque les transitions en restant ouvert', () => {
+ const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:1})]]);
+ const {run,element}=boot(data,undefined,undefined,true);
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('weapon'),1);
+ assert.equal(run('openMarket()'),true);
+ assert.equal(run('openBag()'),false);
+ assert.equal(run('enterDungeon(123)'),false);
+ assert.equal(element('market').hidden,false);
+ run('closeMarket();enterDungeon(123)');
+ assert.equal(run('openMarket()'),false);
+ assert.equal(element('merchantButton').hidden,true);
+});

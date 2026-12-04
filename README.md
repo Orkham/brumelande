@@ -4,13 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.6 (premier village)
+## Version actuelle : V0.6.1 (marchand du village)
 
-- Le jeu démarre dans un village paisible, avec un nouveau décor forestier en pixel art.
-- Déplace-toi dans la place avec le joystick ou les flèches. **Donjon** lance une expédition et **Arène** conserve le mode d’entraînement. Le **Sac** permet de préparer les armes.
-- Le bouton **Village**, une victoire ou une défaite te ramènent au village depuis le donjon. Les armes et l’arme équipée restent conservées sur l’appareil.
-- Aucun marchand, forgeron, achat ou système de monnaie persistant n’est ajouté dans ce lot. Le butin et les règles des combats restent identiques.
-- Le nouveau décor est embarqué dans la page, avec une place de secours si l’image n’est pas décodée. Les optimisations mobiles de la V0.5.5 sont conservées.
+- L’or d’un coffre entre immédiatement dans la bourse sauvegardée sur cet appareil. Il reste acquis en cas de défaite. Le boss ne crédite pas cet or une seconde fois.
+- Au village, **Marchand** ouvre le comptoir. L’épée de recrue coûte 30 or et la hache de recrue 40 or. Les armes non équipées peuvent être revendues à un prix fixe inférieur au prix du neuf ; le meilleur équipement reste le butin des donjons.
+- La sauvegarde des anciennes versions est conservée. L’or commence à zéro si la sauvegarde n’en contient pas. L’arme équipée n’est pas vendable et la transaction est annulée si elle ne peut pas être sauvegardée.
+- Le village, l’arène d’entraînement, le donjon et le sac restent accessibles comme avant. Le forgeron et l’amélioration sont hors périmètre.
 
 ## Donjon procédural V0.3
 
