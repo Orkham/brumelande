@@ -8,7 +8,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
-function boot(storage = new Map(), SpriteImage) {
+function boot(storage = new Map(), SpriteImage, motionMedia) {
   const drawCalls=[];
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
@@ -48,6 +48,7 @@ function boot(storage = new Map(), SpriteImage) {
   const ctx = vm.createContext({
     document: doc,
     Image: SpriteImage,
+    matchMedia: motionMedia,
     localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
     innerHeight: 360, innerWidth: 640,
     performance: { now: () => 0 },
@@ -565,4 +566,67 @@ test('Le portrait de la nouvelle interface ne modifie pas les plans de rendu du 
  assert.equal(worldDraws().length,1);
  assert.equal(drawCalls.length,2);
  assert.deepEqual(drawCalls[1].slice(5),[10,7,26,20]);
+});
+
+test('Le rendu économise environ la moitié des dessins à 120 Hz, pas des mises à jour du jeu', () => {
+ const {run}=boot();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  let renders=0,steps=0,time=0;
+  draw=()=>{renders++};update=dt=>{steps++;time+=dt};
+  for(let i=1;i<=120;i++)loop(i*1000/120);
+  return {renders,steps,time};
+ })())`));
+ assert.equal(result.steps,120);
+ assert.ok(result.renders>=59&&result.renders<=61);
+ assert.ok(Math.abs(result.time-1)<.00001);
+});
+
+test('Une pause ou le sac ne redessinent qu’au changement d’état, puis le jeu reprend', () => {
+ const {run}=boot();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  let renders=0;draw=()=>{renders++};
+  loop(17);const first=renders;
+  paused=true;loop(34);const stopped=renders;
+  loop(51);loop(68);const stable=renders;
+  openBag();loop(85);const bag=renders;
+  loop(102);const bagStable=renders;
+  closeBag();paused=false;loop(119);
+  return {first,stopped,stable,bag,bagStable,resumed:renders};
+ })())`));
+ assert.deepEqual(result,{first:1,stopped:2,stable:2,bag:3,bagStable:3,resumed:4});
+});
+
+test('Une page masquée ou le mode portrait ne dessinent pas la partie', () => {
+ const {run}=boot();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  let renders=0,steps=0;draw=()=>{renders++};update=()=>{steps++};
+  document.hidden=true;loop(17);
+  document.hidden=false;innerHeight=700;loop(34);
+  innerHeight=350;loop(51);
+  return {renders,steps};
+ })())`));
+ assert.deepEqual(result,{renders:1,steps:1});
+});
+
+test('La réduction des animations préserve les signaux d’attaque mais réduit les particules', () => {
+ const media={matches:true};
+ const {run}=boot(new Map(),undefined,()=>media);
+ assert.equal(run('gentleEffects()'),true);
+ run("sparkle(40,40,'#fff',21)");
+ assert.equal(run('v2.particles.length'),3);
+ assert.equal(run('foePose(.4,false,Infinity,0,2)'),2);
+ assert.equal(run('foePose(0,false,.03,0,2)'),3);
+ media.matches=false;
+ for(let i=0;i<8;i++)run("sparkle(40,40,'#fff',99)");
+ assert.equal(run('v2.particles.length'),64);
+});
+
+test('Les deux planches à palette réduite restent sous le budget mobile', () => {
+ for(const [name,max] of [['heroAtlasSource',18000],['foeAtlasSource',14000]]){
+  const payload=html.match(new RegExp(name+"='data:image/png;base64,([A-Za-z0-9+/=]+)'"));
+  assert.ok(payload);
+  const bytes=Buffer.from(payload[1],'base64');
+  assert.ok(bytes.length<max);
+  assert.equal(bytes[25],3,'PNG à palette indexée');
+ }
 });

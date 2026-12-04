@@ -4,13 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.5.4 (interface et sac)
+## Version actuelle : V0.5.5 (optimisation mobile)
 
-- Nouvelles jauges et commandes visuelles dans l’esprit 16 bits, sans changer l’emplacement ni la taille des zones tactiles.
-- Le sac présente l’arme équipée en haut et les autres armes en cartes. Il compare dégâts, recharge et portée à l’arme équipée. Une recharge plus courte est un avantage.
-- Le sac se ferme avec **Fermer** ou **Échap**. L’équipement, les combats, les récompenses et la sauvegarde restent inchangés.
-- Héros original, slime bleu, squelette et gardien animés ; leurs signaux de frappe gardent le rythme du moteur.
-- Décor de ruines végétalisées, lianes, cascades et sources de lumière animées.
+- Planches du héros et des monstres allégées ; leur transparence et leurs dimensions sont conservées.
+- Rendu limité à environ 60 images/s sur les écrans rapides, indépendamment de la simulation. La scène ne se redessine plus en permanence quand le jeu est en pause ou que le sac est ouvert.
+- Les effets décoratifs respectent le réglage de réduction des animations de l’appareil ; les signaux d’attaque sont toujours affichés.
+- Le sac respecte les marges réservées de l’écran en paysage. Commandes, combats, zones tactiles et sauvegardes inchangés.
+- Héros et monstres animés, décor de ruines végétalisées, jauges et comparaison des armes de la série V0.5.
 
 ## Donjon procédural V0.3
 
@@ -50,7 +50,7 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Prochaines étapes
 
 - Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
-- V0.5.5 : optimisation mobile et harmonisation graphique.
+- V0.6 : village, à cadrer et faire valider.
 - Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
