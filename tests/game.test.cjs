@@ -987,3 +987,83 @@ test('Une nouvelle expédition remet à zéro le plan et les salles, sans efface
  assert.equal(run('walletGold'),gold);
  assert.equal(run('dungeon.mapOpen'),true);
 });
+
+test('Une potion soigne de 30 PV même en plein combat, sans interrompre une attaque en charge', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.equal(element('potion').hidden,true);
+ run('enterDungeon(15);dungeonTravel(dungeonRoom().next);p.hp=51;held=true;hold=.4;charge=57;update(0)');
+ assert.ok(run('es.length')>=1);
+ assert.equal(element('potion').hidden,false);
+ assert.equal(element('potion').disabled,false);
+ assert.equal(element('potion').onclick(),true);
+ assert.equal(run('p.hp'),81);
+ assert.equal(run('held'),true);
+ assert.equal(run('hold'),.4);
+ assert.equal(run('charge'),57);
+ assert.equal(element('potionLabel').textContent,'Potion ×0');
+ assert.equal(element('potionStatus').textContent,'Tu récupères 30 PV.');
+ assert.equal(element('potion').disabled,true);
+ assert.equal(element('potion').onclick(),false);
+ assert.equal(run('p.hp'),81);
+});
+
+test('La potion ne se gaspille pas à pleine vie, et le soin ne dépasse jamais 100 PV', () => {
+ const {run,element}=boot();
+ run('enterDungeon(25)');
+ assert.equal(element('potion').disabled,true);
+ assert.equal(run('drinkPotion()'),false);
+ assert.equal(run('dungeon.potionReady'),true);
+ run('p.hp=93;update(0)');
+ assert.equal(element('potion').disabled,false);
+ assert.equal(run('drinkPotion()'),true);
+ assert.equal(run('p.hp'),100);
+ assert.equal(element('potionStatus').textContent,'Tu récupères 7 PV.');
+});
+
+test('Le raccourci H est bloqué en pause pendant un menu et ne soigne pas un héros vaincu', () => {
+ const {run}=boot();
+ run('enterDungeon(26);p.hp=45;paused=true;onkeydown({key:"h"})');
+ assert.equal(run('p.hp'),45);
+ run('paused=false;openBag();onkeydown({key:"h"})');
+ assert.equal(run('p.hp'),45);
+ assert.equal(run('drinkPotion()'),false);
+ run('closeBag();onkeydown({key:"H",repeat:true})');
+ assert.equal(run('p.hp'),45);
+ run('p.hp=0;onkeydown({key:"H",repeat:false})');
+ assert.equal(run('p.hp'),0);
+ assert.equal(run('dungeon.potionReady'),true);
+ run('p.hp=45;onkeydown({key:"H",repeat:false})');
+ assert.equal(run('p.hp'),75);
+});
+
+test('Ni les transitions ni Nouveau ne renouvellent la potion, mais le retour au village oui', () => {
+ const {run,element}=boot();
+ run('enterDungeon(31);p.hp=50;drinkPotion();dungeonTravel(dungeonRoom().next)');
+ assert.equal(run('dungeon.potionReady'),false);
+ run('es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().back);dungeonTravel(dungeonRoom().next)');
+ assert.equal(run('dungeon.potionReady'),false);
+ element('dungeon').onclick();
+ assert.equal(run('dungeon.potionReady'),false);
+ assert.equal(element('potionLabel').textContent,'Potion ×0');
+ element('village').onclick();
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(element('potion').hidden,true);
+ run('enterArena();p.hp=60;onkeydown({key:"h"});');
+ assert.equal(run('p.hp'),60);
+ assert.equal(run('dungeon.potionReady'),true);
+ run('enterDungeon(32)');
+ assert.equal(element('potionLabel').textContent,'Potion ×1');
+});
+
+test('Un retour automatique après défaite ou victoire renouvelle la potion et conserve l’or', () => {
+ const {run,element}=boot();
+ run('enterDungeon(77);walletGold=14;p.hp=45;drinkPotion();p.hp=0;update(.016)');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(run('walletGold'),14);
+ run('enterDungeon(77);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);p.hp=23;drinkPotion();es=[];dungeon.cleared=true;dungeonDoor()');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(run('walletGold'),14);
+ assert.equal(element('potion').hidden,true);
+});

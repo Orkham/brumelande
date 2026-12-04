@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7 (donjon à embranchements)
+## Version actuelle : V0.7.1 (potion de secours)
+
+- Une potion gratuite est fournie au village. En donjon, touche **Potion ×1** au-dessus d’**Esquive** ou appuie sur **H** sur ordinateur.
+- Elle rend **30 PV maximum**, même pendant un combat. À 100 PV, elle est désactivée et reste disponible.
+- La potion ne se renouvelle pas entre les salles, ni si tu choisis **Nouveau** en donjon. Elle est remise à disposition au village après un retour volontaire, une victoire ou une défaite. Elle ne sert pas dans l’arène.
+
+## V0.7 : donjon à embranchements
 
 - Depuis le village ou l’arène, lance un **Donjon** de **7 à 9 salles**. Après avoir nettoyé une salle, choisis un passage grâce aux boutons directionnels en bas de l’écran.
 - Le **Chemin principal** mène au gardien. Au carrefour, le **Détour risqué** mène à un combat plus difficile puis à un coffre facultatif. Il n’est pas nécessaire de l’ouvrir pour terminer le donjon.
