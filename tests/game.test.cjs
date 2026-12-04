@@ -925,10 +925,11 @@ test('Le détour est facultatif : le chemin principal donne accès au boss sans 
 test('Les passages reviennent en arrière sans ennemis, sans soin et sans récompense dupliquée', () => {
  const data=new Map(),{run,element}=boot(data);
  run('enterDungeon(42);while(dungeonRoom().spur===null){es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().next)};es=[];dungeon.cleared=true;refreshDungeonUI()');
- assert.match(element('roomExits').textContent,/Chemin principal.*Détour risqué.*Retour/);
+ const exits=element('mapTiles').attrs['aria-label'];
+ for(const label of ['Chemin principal','Détour risqué','Retour'])assert.ok(exits.includes(label));
  const fork=run('dungeon.index');
- const detourButton=element('roomExits').children[1].onclick;
- detourButton();
+ walkThrough(run,'dungeonRoom().spur',true);
+ assert.notEqual(run('dungeon.index'),fork);
  assert.ok(run('es.length')>=3);
  assert.equal(run('dungeonTravel(dungeonRoom().back)'),false);
  run('es=[];dungeon.cleared=true;p.hp=51;dungeonTravel(dungeonRoom().next)');
@@ -1134,4 +1135,82 @@ test('La réduction des animations ignore le fondu et annule une animation déj�
  run('dungeonTravel(dungeonRoom().next);enterVillage()');
  assert.equal(calls.length,1);
  assert.equal(run('villageState.active'),true);
+});
+
+function walkThrough(run,target,joystick=false,tangent=0){
+ run(`{
+  const d=dungeon.passages.find(passage=>passage.id===(${target}));
+  p.x=d.dx?d.threshold-2*d.dx:d.x+${tangent};
+  p.y=d.dy?d.threshold-2*d.dy:d.y+${tangent};
+  jx=${joystick}?d.dx:0;jy=${joystick}?d.dy:0;
+  keys=${joystick}?{}:{ArrowRight:d.dx>0,ArrowLeft:d.dx<0,ArrowDown:d.dy>0,ArrowUp:d.dy<0};
+  update(.04);
+ }`);
+}
+
+test('Les quatre directions des passages sont franchissables au clavier ou au joystick', () => {
+ const {run,element}=boot();
+ assert.doesNotMatch(html,/class="room-exit"|id="roomExits"/);
+ const tested=new Set();
+ for(let seed=1;seed<101&&tested.size<4;seed++){
+  run('enterDungeon('+seed*7919+')');
+  const direction=run('dungeon.passages[0].name');
+  if(tested.has(direction))continue;
+  const touch=tested.size%2===1;
+  tested.add(direction);
+  const target=run('dungeonRoom().next');
+  walkThrough(run,'dungeonRoom().next',touch);
+  assert.equal(run('dungeon.index'),target);
+  assert.equal(run('dungeon.cleared'),false);
+  assert.equal(run('dungeon.passages.some(d=>atPassage(d,p.x,p.y))'),false,'Le héros doit apparaître à l’intérieur');
+  assert.equal(run(touch?'Math.hypot(jx,jy)===1':'Object.values(keys).some(Boolean)'),true,'Le geste reste actif');
+  assert.match(element('mapTiles').attrs['aria-label'],/2 salles visitées/);
+ }
+ assert.equal(tested.size,4);
+});
+
+test('Les portes verrouillées, les murs, la pause et l’absence de mouvement ne changent pas de salle', () => {
+ const {run}=boot();
+ run('enterDungeon(31)');
+ walkThrough(run,'dungeonRoom().next',false,120);
+ assert.equal(run('dungeon.index'),0);
+ run('paused=true');
+ walkThrough(run,'dungeonRoom().next');
+ assert.equal(run('dungeon.index'),0);
+ run('paused=false;keys={};jx=jy=0;update(.04)');
+ assert.equal(run('dungeon.index'),0);
+ walkThrough(run,'dungeonRoom().next');
+ assert.equal(run('dungeon.index'),1);
+ walkThrough(run,'dungeonRoom().back',true);
+ assert.equal(run('dungeon.index'),1);
+ run('es=[];dungeonRoom().cleared=dungeon.cleared=true');
+ walkThrough(run,'dungeonRoom().back',true);
+ assert.equal(run('dungeon.index'),0);
+ walkThrough(run,'dungeonRoom().next',true);
+ assert.equal(run('es.length'),0);
+});
+
+test('Le passage du gardien s’ouvre après la victoire et ne donne la récompense qu’une fois', () => {
+ const {run,element}=boot();
+ run('enterDungeon(53);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id)');
+ walkThrough(run,'null');
+ assert.equal(run('dungeon.active'),true);
+ assert.equal(run('ws.length'),2);
+ run('es=[];dungeonRoom().cleared=dungeon.cleared=true;refreshDungeonUI()');
+ assert.match(element('mapTiles').attrs['aria-label'],/Sortie du donjon/);
+ assert.equal(element('door').style.display,'none');
+ walkThrough(run,'null',true);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('dungeon.finished'),true);
+ assert.equal(run('ws.length'),3);
+ assert.equal(run('tryDungeonPassage()'),false);
+ assert.equal(run('ws.length'),3);
+});
+
+test('Le décor distingue les passages éclairés ouverts de la grille fermée', () => {
+ const {run}=boot();
+ run('enterDungeon(19);globalThis.renderedLabels=[];g.fillText=(label)=>renderedLabels.push(label);drawDungeonPassages()');
+ assert.equal(run('renderedLabels.includes("Chemin principal")'),true);
+ run('dungeonTravel(dungeonRoom().next);renderedLabels.length=0;drawDungeonPassages()');
+ assert.equal(run('renderedLabels.length'),0);
 });

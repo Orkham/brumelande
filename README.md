@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7.3 (transitions entre les écrans)
+## Version actuelle : V0.7.4 (passages dans le décor)
+
+- En donjon, avance **dans une ouverture éclairée** avec le joystick ou les flèches du clavier. Le fondu se lance au franchissement, sans bouton pour changer de salle.
+- Les grilles restent fermées pendant les combats, dans les deux sens. La mini-carte aide à repérer les directions. Au carrefour, le détour est signalé dans le décor.
+- Une fois le gardien vaincu, traverse **Sortie du donjon** pour recevoir son butin et rentrer au village. Le coffre garde son bouton d’ouverture. Les boutons du village et d’accès à l’arène sont inchangés.
+
+## V0.7.3 : transitions entre les écrans
 
 - Un fondu sombre de 220 ms adoucit les changements entre le village, l’arène et le donjon, ainsi que les passages d’une salle à l’autre. Les commandes restent actives et les menus s’ouvrent comme avant.
 - Le fondu est désactivé si l’appareil est réglé pour réduire les animations. Cette version repart de la V0.7.1, sans la salle des runes.
@@ -17,11 +23,11 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 ## V0.7 : donjon à embranchements
 
-- Depuis le village ou l’arène, lance un **Donjon** de **7 à 9 salles**. Après avoir nettoyé une salle, choisis un passage grâce aux boutons directionnels en bas de l’écran.
+- Depuis le village ou l’arène, lance un **Donjon** de **7 à 9 salles**. Après avoir nettoyé une salle, choisis un passage dans le décor.
 - Le **Chemin principal** mène au gardien. Au carrefour, le **Détour risqué** mène à un combat plus difficile puis à un coffre facultatif. Il n’est pas nécessaire de l’ouvrir pour terminer le donjon.
-- Le bouton **Retour** permet de retraverser une salle nettoyée sans faire réapparaître les ennemis. Un coffre ouvert ne peut pas être récupéré une deuxième fois. La vie ne remonte pas entre les salles.
+- Le passage **Retour** permet de retraverser une salle nettoyée sans faire réapparaître les ennemis. Un coffre ouvert ne peut pas être récupéré une deuxième fois. La vie ne remonte pas entre les salles.
 - La **Carte**, repliable, marque la salle actuelle en doré et montre les salles visitées et leurs passages immédiats. Les passages sont verrouillés pendant les combats.
-- Après une victoire ou une défaite, retour au village. L’or déjà collecté reste acquis. **Village** permet aussi de quitter volontairement le donjon.
+- Après une victoire, franchis la sortie pour rentrer au village. En cas de défaite, le retour au village est automatique. L’or déjà collecté reste acquis. **Village** permet aussi de quitter volontairement le donjon.
 
 ## V0.6.2 : forgeron et marchand du village
 
