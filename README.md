@@ -4,7 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7.6 (passages plus faciles au joystick)
+## Version actuelle : V0.8 (première quête)
+
+- Au village, parle à la **Doyenne** et accepte **Le gardien des ruines**. Vaincs ensuite le gardien du donjon et reviens lui parler pour recevoir **30 pièces d’or**, une seule fois.
+- La quête est facultative : le donjon et son butin restent accessibles sans l’accepter. La progression et le versement sont sauvegardés sur l’appareil avec l’or et l’équipement.
+
+## V0.7.6 : passages plus faciles au joystick
 
 - Les ouvertures sont plus larges au village comme en donjon. Au village, avance sur les dalles éclairées : le changement de lieu se déclenche avant de buter sur le bord de l’écran, même avec une légère diagonale au joystick.
 - Les grilles restent verrouillées en combat. Aucun bouton de déplacement n’a été réintroduit.

@@ -1322,3 +1322,117 @@ test('Le rayon du héros compte dans la traversée du donjon sans rendre les mur
  walkThrough(run,'dungeonRoom().back',true,0);
  assert.equal(run('dungeon.index'),1);
 });
+
+function defeatGuardianForQuest(run,seed=41){
+ run(`enterDungeon(${seed});loadDungeonRoom(dungeon.rooms.find(r=>r.type==='boss').id);
+ p.x=320;p.y=170;p.a=-Math.PI/2;es[0].hp=1;charge=100;hold=0;attack();`);
+}
+
+test('La quête est facultative : aucune récompense de quête sans acceptation', () => {
+ const data=new Map(),{run,element}=boot(data,undefined,undefined,true);
+ assert.equal(run('guardianQuest'),'offered');
+ defeatGuardianForQuest(run);
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(run('guardianQuest'),'offered');
+ run('dungeonDoor();openQuest()');
+ assert.match(element('questGoal').textContent,/30 pièces d’or/);
+ assert.equal(element('questAction').textContent,'Accepter la quête');
+ assert.equal(run('walletGold'),0);
+});
+
+test('Le parcours de la quête sauvegarde acceptation, victoire et versement unique de 30 pièces', () => {
+ const data=new Map();
+ let {run,element}=boot(data,undefined,undefined,true);
+ assert.equal(element('questButton').onclick(),true);
+ element('questAction').onclick();
+ assert.equal(run('guardianQuest'),'active');
+ assert.equal(element('questAction').hidden,true);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('guardianQuest'),'active');
+ defeatGuardianForQuest(run);
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(run('guardianQuest'),'ready');
+ assert.equal(run('walletGold'),0);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('guardianQuest'),'ready');
+ assert.match(element('questButton').attrs['aria-label'],/récompense disponible/);
+ element('questButton').onclick();element('questAction').onclick();
+ assert.equal(run('walletGold'),30);
+ assert.equal(run('guardianQuest'),'claimed');
+ assert.equal(element('questAction').hidden,true);
+ assert.equal(element('questStatus').textContent,'Tu reçois 30 pièces d’or.');
+ element('questAction').onclick();
+ assert.equal(run('walletGold'),30);
+ ({run}=boot(data,undefined,undefined,true));
+ assert.equal(run('walletGold'),30);
+ assert.equal(run('guardianQuest'),'claimed');
+ defeatGuardianForQuest(run,42);
+ assert.equal(run('guardianQuest'),'claimed');
+ assert.equal(run('walletGold'),30);
+});
+
+test('Ni un ennemi classique ni une défaite ne valident la quête du gardien', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ run('openQuest();advanceGuardianQuest();closeQuest();enterDungeon(53);dungeonTravel(dungeonRoom().next);p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:1,max:1,wind:0,cd:5,k:0}];charge=100;attack()');
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(run('guardianQuest'),'active');
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);p.hp=0;update(.016)');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('guardianQuest'),'active');
+ assert.equal(run('walletGold'),0);
+});
+
+test('Si la sauvegarde échoue, l’acceptation ou la récompense sont annulées sans crédit en double', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ const save=Map.prototype.set.bind(data);
+ data.set=()=>{throw new Error('test quota');};
+ run('openQuest()');
+ assert.match(run('advanceGuardianQuest()'),/Sauvegarde indisponible/);
+ assert.equal(run('guardianQuest'),'offered');
+ data.set=save;
+ assert.equal(run('advanceGuardianQuest()'),'Quête acceptée.');
+ run('closeQuest()');
+ defeatGuardianForQuest(run);
+ run('enterVillage();openQuest()');
+ data.set=()=>{throw new Error('test quota');};
+ assert.match(run('advanceGuardianQuest()'),/Sauvegarde indisponible/);
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('guardianQuest'),'ready');
+ data.set=save;
+ assert.match(run('advanceGuardianQuest()'),/Tu reçois 30/);
+ assert.equal(boot(data).run('walletGold'),30);
+});
+
+test('La bourse pleine garde la récompense à réclamer et les anciennes sauvegardes restent compatibles', () => {
+ const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:1,gold:999990})]]);
+ const {run}=boot(data,undefined,undefined,true);
+ assert.equal(run('guardianQuest'),'offered');
+ assert.equal(run('weapon'),1);
+ run('openQuest();advanceGuardianQuest();closeQuest()');
+ defeatGuardianForQuest(run);
+ run('enterVillage();openQuest()');
+ assert.match(run('advanceGuardianQuest()'),/bourse est pleine/);
+ assert.equal(run('guardianQuest'),'ready');
+ assert.equal(run('walletGold'),999990);
+});
+
+test('Le dialogue de la doyenne est réservé au village, bloque les autres panneaux et rend le focus', () => {
+ const {run,element,ctx}=boot(new Map(),undefined,undefined,true);
+ run('openForge()');
+ assert.equal(run('openQuest()'),false);
+ run('closeForge();openQuest()');
+ assert.equal(ctx.document.activeElement.id,'closeQuest');
+ assert.equal(element('dungeonPanel').inert,true);
+ assert.equal(run('openBag()'),false);
+ assert.equal(run('openMarket()'),false);
+ assert.equal(run('openForge()'),false);
+ assert.equal(run('enterDungeon(5)'),false);
+ assert.equal(run('enterArena()'),false);
+ element('quest').onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+ assert.equal(ctx.document.activeElement.id,'questButton');
+ assert.equal(element('quest').hidden,true);
+ assert.equal(element('dungeonPanel').inert,false);
+ run('enterDungeon(5)');
+ assert.equal(element('questButton').hidden,true);
+ assert.equal(run('openQuest()'),false);
+});
