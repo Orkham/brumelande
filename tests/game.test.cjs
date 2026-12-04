@@ -442,3 +442,62 @@ test('Les ambiances distinguent l’entrée, le coffre et le boss sans affecter 
   run("enterDungeon(73);draw();ruinsMood('boss');ruinsMood('entrance')");
   assert.equal(run('JSON.stringify(dungeonGenerator(73))'),before);
 });
+
+test('Les trois ennemis utilisent les colonnes attendues sans profondeur ou type nouveau', () => {
+  const {run}=boot();
+  assert.equal(run('foeKind({k:0})'),0);
+  assert.equal(run('foeKind({k:1})'),1);
+  assert.equal(run('foeKind({k:2})'),2);
+});
+
+test('Les poses de marche, de préparation et de frappe suivent l’état réel du combat', () => {
+  const {run}=boot();
+  assert.equal(run('foePose(0,false,Infinity,1,1)'),0);
+  assert.equal(run('foePose(0,true,Infinity,.15,1)'),1);
+  assert.equal(run('foePose(.1,true,0,.15,1)'),2);
+  assert.equal(run('foePose(0,true,.08,.15,1)'),3);
+  assert.equal(run('foePose(0,false,.21,1,1)'),0);
+});
+
+test('Le signal de frappe se déclenche au même instant que le moteur et ne modifie pas les dégâts', () => {
+  const {run}=boot();
+  run('p.x=300;p.y=200;es=[{x:310,y:200,k:0,hp:40,max:40,wind:.03,cd:0}];update(.016)');
+  assert.equal(run('p.hp'),100);
+  assert.equal(run('foeVisuals.get(es[0]).lastStrike'),-Infinity);
+  run('update(.02)');
+  assert.equal(run('p.hp'),90);
+  assert.equal(run('es[0].cd'),1.2);
+  assert.equal(run('foeVisuals.get(es[0]).lastStrike'),run('v2.clock'));
+  run('paused=true;update(.09)');
+  assert.equal(run('v2.clock-foeVisuals.get(es[0]).lastStrike'),0);
+});
+
+test('Le gardien utilise une seule pose de boss, dans la même couche que les autres personnages', () => {
+  class Artwork {
+    set src(value){
+      this.complete=true;
+      this.naturalWidth=value.startsWith('data:image/webp')?640:this._isEnemy(value)?222:270;
+      this.naturalHeight=this.naturalWidth===640?320:this.naturalWidth===222?288:224;
+    }
+    _isEnemy(value){
+      const png=Buffer.from(value.split(',')[1],'base64');
+      return png.readUInt32BE(16)===222;
+    }
+  }
+  const {run,drawCalls}=boot(new Map(),Artwork);
+  run('enterDungeon(347);dungeon.index=dungeon.rooms.length-1;es=createRoomEnemies(dungeonRoom());draw()');
+  assert.equal(drawCalls.length,3,'décor, gardien, héros ; pas de doublon du gardien');
+  const boss=drawCalls.find(a=>a[0].naturalWidth===222);
+  assert.ok(boss);
+  assert.deepEqual(boss.slice(1,5),[148,0,74,72]);
+  assert.equal(run('es[0].hp'),160);
+});
+
+test('La planche PNG des monstres est embarquée au bon format', () => {
+  const match=html.match(/foeAtlasSource='data:image\/png;base64,([A-Za-z0-9+/=]+)'/);
+  assert.ok(match);
+  const bytes=Buffer.from(match[1],'base64');
+  assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16),222);
+  assert.equal(bytes.readUInt32BE(20),288);
+});

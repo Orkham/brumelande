@@ -4,14 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.5.2 (ruines végétalisées)
+## Version actuelle : V0.5.3 (monstres et gardien)
 
-- Nouveau décor pixel art dans l’arène et le donjon : pierres moussues, lianes, cascades et sources de lumière animées.
-- Ambiances distinctes pour l’entrée, le coffre et le boss. Le cheminement, les ennemis et les collisions restent inchangés.
+- Nouveau slime bleu, squelette et gardien des ruines en pixel art avec poses de déplacement, de préparation et de frappe.
+- Le signal au sol annonce les attaques pendant leur préparation ; le cercle d’impact apparaît au moment de la frappe. Ces signaux sont visuels : dégâts, délais, comportements, collisions et butin restent inchangés.
+- Ruines végétalisées, pierres moussues, lianes, cascades et sources de lumière animées, avec teintes par type de salle.
 - Héros de la V0.5.1 : repos, marche en huit directions, esquive et mouvements distincts pour l’épée et la hache.
-- Joystick tactile élargi, dégâts, vitesses, portées, inventaire et sauvegarde locale inchangés.
-- Le décor WebP et la planche du héros sont intégrés à la page ; aucun chargement distant de ressources graphiques. Le rendu précédent sert de secours si une image ne peut pas être décodée.
-- La V0.4 a introduit le butin des coffres et des boss, le sac, l’équipement et la sauvegarde locale.
+- Joystick tactile élargi, inventaire et sauvegarde locale inchangés.
+- Les images du décor, du héros et des monstres sont intégrées à la page sans ressource distante. L’ancien rendu sert de secours si une image ne peut pas être décodée.
 
 ## Donjon procédural V0.3
 
@@ -51,13 +51,13 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Prochaines étapes
 
 - Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
-- V0.5.3 : monstres, boss et animations de combat.
+- V0.5.4 : interface et inventaire.
 - Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
 ## Développement
 
-Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépendances. Le héros et le décor sont issus de ressources originales intégrées à la page ; les ennemis restent graphiquement inchangés.
+Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépendances. Le héros, les monstres et le décor sont issus de ressources originales intégrées à la page.
 
 ## Notification des nouvelles versions
 
