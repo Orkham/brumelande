@@ -32,7 +32,7 @@ Il s'agit d'une première exploration linéaire procédurale : les salles change
 
 Ouvrir `index.html` dans un navigateur ou utiliser GitHub Pages.
 
-Sur mobile : joystick à gauche, attaque et esquive à droite. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
+Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px autour du cercle visible), attaque et esquive à droite. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
 
 
 ## Tests automatiques
@@ -64,7 +64,7 @@ Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépen
 
 ## Notification des nouvelles versions
 
-Le workflow [Notifier les nouvelles versions jouables](.github/workflows/notify-release.yml) se déclenche lorsqu'un déploiement GitHub Pages se termine avec succès sur `main`.
+Le workflow [Notifier les nouvelles versions jouables](.github/workflows/notify-release.yml) se déclenche lorsque les tests automatiques de `main` se terminent avec succès.
 
 Avant de signaler la version, il :
 1. Compare les octets de `index.html` dans `main` avec ceux reçus sur https://orkham.github.io/brumelande/ (sans se contenter du statut du déploiement).

@@ -227,3 +227,65 @@ test('Le donjon et son HUD se dessinent sans erreur', () => {
   run('loadDungeonRoom(dungeon.rooms.length-1)');
   assert.doesNotThrow(()=>run('draw()'));
 });
+
+function joyFixture(width=640) {
+  const { run, element, ctx } = boot();
+  ctx.innerWidth = width;
+  element('joy').getBoundingClientRect = () => ({ left: 20, top: 245, width: 100, height: 100 });
+  function fire(id, type, pointerId, clientX=170, clientY=280, button=0) {
+    const currentTarget = element(id);
+    currentTarget['onpointer'+type]({ currentTarget, pointerId, clientX, clientY, button });
+  }
+  return { run, element, fire };
+}
+
+test('Un toucher hors du cercle démarre le déplacement, depuis le centre visuel habituel', () => {
+  const { run, element, fire } = joyFixture();
+  let captured;
+  element('c').setPointerCapture = id => { captured = id; };
+  fire('c','down',1,149,295);
+  assert.equal(captured,1);
+  assert.equal(run('jx'),1);
+  assert.equal(run('jy'),0);
+  assert.equal(element('knob').style.transform,'translate(30px,0px)');
+  fire('c','move',1,70,275);
+  assert.ok(run('jy < 0'));
+  fire('c','up',1);
+  assert.equal(run('jx'),0);
+  assert.equal(run('jy'),0);
+});
+
+test('Les touchers ordinaires hors de la zone proche ne prennent pas le joystick', () => {
+  const { run, fire } = joyFixture();
+  fire('c','down',1,157,295); // au-delà des 36 px à droite
+  fire('c','down',2,75,208); // au-delà des 36 px au-dessus
+  fire('c','down',3,570,295); // côté attaque
+  fire('c','down',4,145,295,2); // clic droit
+  assert.equal(run('joyPointer'),null);
+  fire('c','down',5,75,218);
+  assert.ok(run('jy < 0'));
+});
+
+test('Un second doigt peut utiliser les commandes sans reprendre le joystick', () => {
+  const { run, element, fire } = joyFixture();
+  fire('joy','down',1,101,295);
+  fire('c','down',2,70,220);
+  fire('c','move',2,70,225);
+  fire('c','cancel',2);
+  assert.equal(run('joyPointer'),1);
+  assert.equal(run('jx'),1);
+  fire('attack','down',3);
+  assert.equal(run('held'),true);
+  fire('attack','up',3);
+  assert.equal(run('held'),false);
+  assert.ok(run('slash > 0'));
+  element('dodge').onpointerdown();
+  assert.ok(run('roll > 0'));
+  assert.equal(run('jx'),1);
+  element('joy').onlostpointercapture({ pointerId: 1 });
+  assert.equal(run('jx'),0);
+  assert.equal(run('joyPointer'),null);
+  fire('c','down',4,140,295);
+  fire('c','cancel',4);
+  assert.equal(run('joyPointer'),null);
+});
