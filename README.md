@@ -4,7 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.9.1 (nouveau visuel de la Doyenne)
+## Version actuelle : V0.9.2 (le gardien de la forêt)
+
+- Au village, ouvre le dialogue **Doyenne** et accepte **Le gardien de la forêt**, une quête indépendante de celle des ruines.
+- Pars au sud, traverse la Lisière et le Sous-bois et rejoins la Clairière. Le gardien n'apparaît qu'après acceptation. Un secteur au sol annonce son balayage, un cercle complet son coup au sol : sors de la zone ou utilise l'esquive au bon moment.
+- Le passage ouest vers le Sous-bois ne se ferme jamais. En cas de repli, le gardien retrouve ses points de vie. Une défaite ramène au village sans perte d'or, d'arme ni de progression.
+- Après la victoire, la Clairière reste paisible. Reviens parler à la Doyenne pour toucher **45 pièces d'or**, une seule fois. La quête et la récompense sont enregistrées dans la sauvegarde locale.
+
+## V0.9.1 : nouveau visuel de la Doyenne
 
 - La Doyenne a une silhouette redessinée en pixel art dans le village et un portrait dans son dialogue : cheveux argentés, manteau vert et bâton noueux. La quête et sa récompense sont inchangées.
 

@@ -1541,3 +1541,193 @@ test('Le portrait de dialogue est accessible et se dessine une fois, sans modifi
  assert.equal(run('walletGold'),0);
  assert.equal(run('advanceGuardianQuest()'),'Quête acceptée.');
 });
+
+function startForestQuest(run, element){
+ assert.equal(element('questButton').onclick(),true);
+ element('forestQuestAction').onclick();
+ assert.equal(element('forestQuestStatus').textContent,'Quête acceptée.');
+ element('closeQuest').onclick();
+ assert.equal(run('forestQuest'),'active');
+}
+function walkToClearing(run){
+ stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
+ for(const index of [1,2])stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',true);
+ run('joyStop();keys={}');
+ assert.equal(run('forestRoom().name'),'Clairière');
+}
+function walkHomeFromClearing(run){
+ for(const index of [1,0,-1])stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',true);
+ assert.equal(run('villageState.active'),true);
+}
+function defeatForestGuardian(run,element){
+ // Isolate damage and the finishing hit from the attack timing tests.
+ for(let i=0;i<8&&run('forestBattle()');i++){
+  run('const b'+i+' = forestState.boss;p.x=b'+i+'.x-36;p.y=b'+i+'.y;p.a=0;charge=100;slash=0');
+  element('attack').onpointerdown({pointerId:12});element('attack').onpointerup();
+ }
+ assert.equal(run('forestQuest'),'ready');
+}
+
+test('La clairière est paisible avant la quête et les deux premiers écrans le restent toujours', () => {
+ const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:0,gold:14,guardianQuest:'claimed'})]]);
+ let {run,element}=boot(data,undefined,undefined,true);
+ assert.equal(run('forestQuest'),'offered');
+ walkToClearing(run);
+ assert.equal(run('forestState.boss'),null);
+ assert.equal(element('attack').disabled,true);
+ walkHomeFromClearing(run);
+ startForestQuest(run,element);
+ assert.equal(run('guardianQuest'),'claimed');
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('forestQuest'),'active');
+ stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
+ assert.equal(run('forestState.boss'),null);
+ stepInto(run,'forestRoom().exits[1]',true);assert.equal(run('forestRoom().name'),'Sous-bois');
+ assert.equal(run('forestState.boss'),null);
+ stepInto(run,'forestRoom().exits[1]',true);assert.equal(run('forestRoom().name'),'Clairière');
+ assert.ok(run('forestBattle()'));
+ assert.equal(element('attack').disabled,false);
+ assert.equal(element('dodge').disabled,false);
+ assert.equal(element('potion').hidden,true);
+ assert.equal(element('restart').onclick(),false);
+ assert.equal(run('openBag()'),false);
+ assert.match(element('forestGuide').textContent,/Repli.*Sous-bois/);
+});
+
+test('Le gardien télégraphie un balayage directionnel puis un coup circulaire, avec une seule touche par frappe', () => {
+ const {run,element,ctx}=boot(new Map(),undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('p.x=forestState.boss.x-42;p.y=forestState.boss.y');
+ for(let i=0;i<24;i++)run('update(.04)');
+ assert.equal(run('forestState.boss.mode'),'wind');
+ assert.equal(run('forestState.boss.move'),0);
+ assert.equal(run('p.hp'),100);
+ for(let i=0;i<6;i++)run('update(.04)');
+ assert.equal(run('p.hp'),100);
+ run('p.x=forestState.boss.x+41');
+ // The locked direction does not follow the player.
+ for(let i=0;i<16;i++)run('update(.04)');
+ assert.equal(run('forestState.boss.mode'),'strike');
+ assert.equal(run('p.hp'),100);
+ for(let i=0;i<40;i++)run('update(.04)');
+ assert.equal(run('forestState.boss.mode'),'wind');
+ assert.equal(run('forestState.boss.move'),1);
+ assert.equal(run('p.hp'),100);
+ ctx.document.hidden=true;
+ for(let i=0;i<30;i++)run('update(.04)');
+ assert.equal(run('forestState.boss.mode'),'wind');
+ assert.equal(run('p.hp'),100);
+ ctx.document.hidden=false;
+ for(let i=0;i<30&&run('forestState.boss.mode')==='wind';i++)run('update(.04)');
+ assert.equal(run('p.hp'),78);
+ assert.equal(run('forestState.boss.mode'),'strike');
+ for(let i=0;i<8;i++)run('update(.04)');
+ assert.equal(run('p.hp'),78);
+});
+
+test('Sortir du cercle ou esquiver évite le coup au sol, avec les commandes mobiles et clavier', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('p.x=forestState.boss.x-82;p.y=forestState.boss.y;Object.assign(forestState.boss,{mode:"wind",move:1,time:.03});update(.04)');
+ assert.equal(run('p.hp'),100);
+ run('p.x=forestState.boss.x-36;p.a=Math.PI;Object.assign(forestState.boss,{mode:"wind",move:1,time:.05})');
+ element('dodge').onpointerdown();
+ run('update(.04);update(.04)');
+ assert.equal(run('p.hp'),100);
+ assert.ok(run('p.x<forestState.boss.x-36'));
+ assert.ok(run('cd>0'));
+ run('p.a=0;p.x=forestState.boss.x-40;p.y=forestState.boss.y;charge=100');
+ run('onkeydown({key:" "});onkeyup({key:" "})');
+ assert.equal(run('forestState.boss.hp'),124);
+});
+
+test('Le repli par le sous-bois reste ouvert : le gardien revient intact, sans modifier la quête', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('forestState.boss.hp=51;p.hp=76');
+ stepInto(run,'forestRoom().exits[0]',true);
+ assert.equal(run('forestRoom().name'),'Sous-bois');
+ assert.equal(run('p.hp'),76);
+ assert.equal(run('forestBattle()'),false);
+ assert.equal(element('attack').disabled,true);
+ stepInto(run,'forestRoom().exits[1]',true);
+ assert.equal(run('forestState.boss.hp'),144);
+ assert.equal(run('forestQuest'),'active');
+ assert.equal(run('walletGold'),0);
+});
+
+test('Une défaite renvoie à la sortie sud du village sans perte d’or, d’arme ni de quête', () => {
+ const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:1,gold:65,guardianQuest:'ready',starterForge:[0,1]})]]);
+ const {run,element}=boot(data,undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('p.hp=15;p.x=forestState.boss.x-45;p.y=forestState.boss.y;Object.assign(forestState.boss,{mode:"wind",move:0,angle:Math.PI,time:.02});update(.04)');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('forestState.boss'),null);
+ assert.equal(run('p.hp'),100);
+ assert.equal(run('p.y'),273);
+ assert.equal(run('weapon'),1);
+ assert.equal(run('ws[1].forge'),1);
+ assert.equal(run('walletGold'),65);
+ assert.equal(run('forestQuest'),'active');
+ assert.equal(run('guardianQuest'),'ready');
+ assert.match(element('dungeonInfo').textContent,/sans pénalité/);
+});
+
+test('La victoire se sauvegarde, laisse la clairière paisible et paie 45 pièces une seule fois chez la Doyenne', () => {
+ const data=new Map();
+ let {run,element}=boot(data,undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('p.x=forestState.boss.x-32;p.y=forestState.boss.y;p.a=Math.PI;attack()');
+ assert.equal(run('forestState.boss.hp'),144,'Une attaque dans le dos du joueur ne touche pas');
+ defeatForestGuardian(run,element);
+ assert.equal(run('walletGold'),0);
+ assert.match(element('forestGuide').textContent,/Retourne voir la Doyenne/);
+ assert.equal(element('attack').disabled,true);
+ walkHomeFromClearing(run);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('forestQuest'),'ready');
+ walkToClearing(run);assert.equal(run('forestBattle()'),false);walkHomeFromClearing(run);
+ assert.match(element('questButton').attrs['aria-label'],/récompense disponible/);
+ element('questButton').onclick();
+ assert.equal(element('forestQuestAction').textContent,'Recevoir 45 pièces d’or');
+ element('forestQuestAction').onclick();element('forestQuestAction').onclick();
+ assert.equal(run('walletGold'),45);
+ assert.equal(run('forestQuest'),'claimed');
+ assert.equal(run('guardianQuest'),'offered');
+ assert.equal(element('forestQuestAction').hidden,true);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('walletGold'),45);
+ assert.equal(run('forestQuest'),'claimed');
+ walkToClearing(run);assert.equal(run('forestBattle()'),false);
+});
+
+test('Un échec de sauvegarde ne consomme ni la quête de la forêt ni sa récompense', () => {
+ const data=new Map();const {run,element}=boot(data,undefined,undefined,true);
+ const save=Map.prototype.set.bind(data);
+ data.set=()=>{throw new Error('test quota');};
+ run('openQuest()');
+ assert.match(run('advanceQuest(true)'),/Sauvegarde indisponible/);
+ assert.equal(run('forestQuest'),'offered');
+ data.set=save;
+ assert.equal(run('advanceQuest(true)'),'Quête acceptée.');
+ run('closeQuest()');walkToClearing(run);defeatForestGuardian(run,element);walkHomeFromClearing(run);
+ run('openQuest()');
+ data.set=()=>{throw new Error('test quota');};
+ assert.match(run('advanceQuest(true)'),/Sauvegarde indisponible/);
+ assert.equal(run('forestQuest'),'ready');
+ assert.equal(run('walletGold'),0);
+ data.set=save;
+ assert.equal(run('advanceQuest(true)'),'Tu reçois 45 pièces d’or.');
+ assert.equal(boot(data).run('walletGold'),45);
+});
+
+test('Le gardien possède un sprite pixel art mis en cache et deux annonces graphiques distinctes', () => {
+ const {run,element,drawCalls}=boot(new Map(),undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('Object.assign(forestState.boss,{mode:"wind",move:0});draw()');
+ run('Object.assign(forestState.boss,{mode:"wind",move:1});draw()');
+ const sprites=drawCalls.filter(([c])=>c.width===84&&c.height===72);
+ assert.equal(sprites.length,2);
+ assert.equal(sprites[0][0],sprites[1][0]);
+ assert.ok(run('forestMoves[0].half<Math.PI&&forestMoves[1].half===Math.PI'));
+});
