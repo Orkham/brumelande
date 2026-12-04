@@ -8,7 +8,8 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
-function boot(storage = new Map()) {
+function boot(storage = new Map(), SpriteImage) {
+  const drawCalls=[];
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
   function element(id) {
@@ -20,7 +21,7 @@ function boot(storage = new Map()) {
     });
     return elements.get(id);
   }
-  const graphics = new Proxy({}, {
+  const graphics = new Proxy({drawImage: (...args)=>drawCalls.push(args)}, {
     get(target, key) {
       if (key in target) return target[key];
       return () => {};
@@ -36,6 +37,7 @@ function boot(storage = new Map()) {
   };
   const ctx = vm.createContext({
     document: doc,
+    Image: SpriteImage,
     localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
     innerHeight: 360, innerWidth: 640,
     performance: { now: () => 0 },
@@ -44,7 +46,7 @@ function boot(storage = new Map()) {
   });
   vm.runInContext(script, ctx, { filename: 'index.html', timeout: 2000 });
   const run = (expression) => vm.runInContext(expression, ctx, { timeout: 2000 });
-  return { run, element, ctx };
+  return { run, element, ctx, drawCalls };
 }
 
 test('La page est une application HTML autonome', () => {
@@ -326,4 +328,50 @@ test('Le sac suspend le jeu et restaure la pause précédente',()=>{
 });
 test('Une sauvegarde corrompue ne bloque pas le démarrage',()=>{
  const {run}=boot(new Map([['brumelande.inventory.v1','{'] ]));assert.equal(run('ws.length'),2);assert.equal(run('weapon'),0);
+});
+
+test('Le héros utilise huit orientations et symétrise seulement les trois vues gauche', () => {
+  const {run}=boot();
+  const states=JSON.parse(run('JSON.stringify(Array.from({length:8},(_,i)=>heroMotion(i*Math.PI/4,0,false,0,0,0)))'));
+  assert.deepEqual(states.map(s=>s.col),[0,1,2,1,0,4,3,4]);
+  assert.deepEqual(states.map(s=>s.flip),[false,false,false,true,true,true,false,false]);
+  assert.equal(run('heroDirection(-Math.PI/2)'),6);
+  assert.equal(run('heroDirection(-.05)'),0);
+});
+
+test('Le héros alterne ses deux pas sans perdre son orientation et revient au repos', () => {
+  const {run}=boot();
+  assert.equal(run('heroMotion(0, .1, true, 0, 0, 0).row'),1);
+  assert.equal(run('heroMotion(0, .32, true, 0, 0, 0).row'),2);
+  assert.equal(run('heroMotion(0, .32, false, 0, 0, 0).mode'),'idle');
+  assert.equal(run('heroMotion(0, .32, false, 0, 0, 0).row'),0);
+});
+
+test('L’épée et la hache ont des poses distinctes et l’esquive garde la priorité visuelle', () => {
+  const {run}=boot();
+  assert.equal(run('heroMotion(0,0,false,0,.15,0).mode'),'sword');
+  assert.equal(run('heroMotion(0,0,false,0,.15,1).mode'),'axe');
+  assert.notEqual(run('heroMotion(0,0,false,0,.15,0).row'),run('heroMotion(0,0,false,0,.15,1).row'));
+  assert.equal(run('heroMotion(0,0,true,.12,.15,1).mode'),'dodge');
+  assert.equal(run('heroMotion(0,0,false,0,0,1).mode'),'idle');
+});
+
+test('La planche PNG est intégrée, a le bon format et ne dépend pas du réseau', () => {
+  const embedded=html.match(/heroAtlasSource='data:image\/png;base64,([A-Za-z0-9+/=]+)'/);
+  assert.ok(embedded);
+  const png=Buffer.from(embedded[1],'base64');
+  assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16),270);
+  assert.equal(png.readUInt32BE(20),224);
+});
+
+test('Le rendu affiche la planche dans l’arène et le donjon, sans modifier la position', () => {
+  class SpriteImage { constructor(){this.complete=true;this.naturalWidth=270;this.naturalHeight=224;} }
+  const {run,drawCalls}=boot(new Map(),SpriteImage);
+  run('p.x=300;p.y=200;p.a=0;draw()');
+  assert.equal(drawCalls.length,1);
+  assert.deepEqual(drawCalls[0].slice(1),[0,0,54,56,-27,-44,54,56]);
+  assert.equal(run('p.x'),300);
+  run('enterDungeon(123);draw()');
+  assert.equal(drawCalls.length,2);
 });

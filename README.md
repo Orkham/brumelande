@@ -4,17 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.3 (premier donjon jouable)
+## Version actuelle : V0.5.1 (nouveau héros)
 
-- Combats en temps réel avec épée et hache
-- Jauge de puissance et attaques chargées
-- Esquive, points de vie et trois vagues
-- Commandes tactiles paysage pour smartphone
-- Personnage animé, deux ennemis visuellement distincts
-- Décor rétro 16 bits dessiné directement dans le navigateur
-- Impacts et particules lors des coups réussis
-
-Les dessins sont des **sprites procéduraux provisoires** (Canvas), et non des fichiers d'assets définitifs.
+- Héros original en pixel art 16 bits, inspiré de la maquette validée.
+- Repos, marche en huit directions, esquive et mouvements distincts pour l’épée et la hache.
+- Joystick tactile élargi, dégâts, vitesses, portées, inventaire et sauvegarde locale inchangés.
+- La planche du héros est intégrée à la page : elle ne nécessite pas de connexion à une ressource graphique externe. L’ancien rendu sert de secours si la planche ne peut pas être décodée.
+- La V0.4 a introduit le butin des coffres et des boss, le sac, l’équipement et la sauvegarde locale.
 
 ## Donjon procédural V0.3
 
@@ -32,7 +28,7 @@ Il s'agit d'une première exploration linéaire procédurale : les salles change
 
 Ouvrir `index.html` dans un navigateur ou utiliser GitHub Pages.
 
-Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px autour du cercle visible), attaque et esquive à droite. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
+Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px autour du cercle visible), attaque et esquive à droite. Le bouton **Sac** ouvre l’inventaire hors combat. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
 
 
 ## Tests automatiques
@@ -49,18 +45,18 @@ node --test tests/*.test.cjs
 
 GitHub Actions les lance automatiquement à chaque mise à jour de la branche `main`, à chaque pull request visant `main` et manuellement depuis l'onglet Actions.
 
-Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, combat, dégâts, armes, charge, progression, victoire, défaite, pause, commandes et génération de donjons (500 graines contrôlées), portes, coffre et boss. **Ces tests ne remplacent pas un test graphique réel dans Safari sur iPhone.**
+Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, combat, dégâts, armes, charge, progression, victoire, défaite, pause, commandes et génération de donjons (500 graines contrôlées), portes, coffre et boss, inventaire et sauvegarde, orientations du héros, transitions d’animation et rendu en arène et en donjon. **Ces tests ne remplacent pas un test graphique réel dans Safari sur iPhone.**
 
 ## Prochaines étapes
 
-- Vérifier le confort et les performances de la V0.2 sur iPhone.
-- Ajouter des frames d'animation plus riches et des effets sonores.
+- Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
+- V0.5.2 : décors, ruines végétalisées, cascades et éclairages.
 - Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
 ## Développement
 
-Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépendances. Les graphismes proviennent de primitives Canvas originales, créées pour le projet.
+Le prototype reste volontairement autonome : HTML, CSS et JavaScript sans dépendances. Le héros est issu d’une planche originale ; les décors et les ennemis sont encore principalement dessinés en Canvas.
 
 ## Notification des nouvelles versions
 
