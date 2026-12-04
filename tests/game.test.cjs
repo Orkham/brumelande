@@ -8,12 +8,12 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
-function boot() {
+function boot(storage = new Map()) {
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      id, style: {}, textContent: '', clientWidth: 100,
+      id, style: {}, appendChild() {}, textContent: '', clientWidth: 100,
       setPointerCapture() {}, hasPointerCapture() { return true; },
       getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; },
       getContext() { return graphics; }
@@ -29,12 +29,14 @@ function boot() {
   });
   const doc = {
     hidden: false,
+    createElement: () => ({style:{},textContent:""}),
     getElementById: element,
     addEventListener() {},
     documentElement: { requestFullscreen: async () => {} }
   };
   const ctx = vm.createContext({
     document: doc,
+    localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
     innerHeight: 360, innerWidth: 640,
     performance: { now: () => 0 },
     requestAnimationFrame() {},
@@ -288,4 +290,40 @@ test('Un second doigt peut utiliser les commandes sans reprendre le joystick', (
   fire('c','down',4,140,295);
   fire('c','cancel',4);
   assert.equal(run('joyPointer'),null);
+});
+
+test('Le butin possède quatre raretés et des statistiques valides',()=>{
+ const {run}=boot();
+ for(const roll of [0,.05,.2,.9])assert.equal(run('validLoot(generateLoot(false,()=>'+roll+'))'),true);
+ assert.equal(run('generateLoot(true,()=>.9).rarity'),1);
+ assert.equal(run('generateLoot(false,()=>0).rarity'),3);
+});
+test('Le coffre donne une seule arme',()=>{
+ const {run}=boot();run('enterDungeon(123);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="treasure"));dungeonDoor()');
+ assert.equal(run('ws.length'),3);run('dungeonDoor()');assert.equal(run('ws.length'),3);
+});
+test('Le boss garantit une arme rare ou supérieure',()=>{
+ const {run}=boot();run('enterDungeon(123);loadDungeonRoom(dungeon.rooms.length-1);es=[];dungeon.cleared=true;dungeonDoor()');
+ assert.equal(run('ws.length'),3);assert.ok(run('ws[2].rarity>=1'));run('dungeonDoor()');assert.equal(run('ws.length'),3);
+});
+test('Inventaire et équipement survivent au rechargement',()=>{
+ const storage=new Map(),a=boot(storage);a.run('grantLoot(true);equipItem(2)');
+ const b=boot(storage);assert.equal(b.run('ws.length'),3);assert.equal(b.run('weapon'),2);
+ assert.equal(a.run('JSON.stringify(ws[2])'),b.run('JSON.stringify(ws[2])'));
+});
+test('Une arme équipée modifie les dégâts réels',()=>{
+ const {run}=boot();run('grantLoot(true);equipItem(2);p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:100,max:100,wind:0,cd:5,k:0}];charge=100;attack()');
+ assert.equal(run('es[0].hp'),100-run('ws[2].d'));
+});
+test('Impossible de changer d’arme pendant un combat de donjon',()=>{
+ const {run}=boot();run('enterDungeon(123);dungeonDoor()');assert.equal(run('equipItem(1)'),false);assert.equal(run('openBag()'),false);
+});
+test('La mort conserve le butin',()=>{
+ const {run}=boot();run('grantLoot(true);enterDungeon(123);p.hp=0;update(.016)');assert.equal(run('ws.length'),3);
+});
+test('Le sac suspend le jeu et restaure la pause précédente',()=>{
+ const {run}=boot();run('openBag();charge=0;update(1)');assert.equal(run('charge'),0);run('closeBag()');assert.equal(run('paused'),false);
+});
+test('Une sauvegarde corrompue ne bloque pas le démarrage',()=>{
+ const {run}=boot(new Map([['brumelande.inventory.v1','{'] ]));assert.equal(run('ws.length'),2);assert.equal(run('weapon'),0);
 });
