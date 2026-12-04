@@ -1731,3 +1731,202 @@ test('Le gardien possède un sprite pixel art mis en cache et deux annonces grap
  assert.equal(sprites[0][0],sprites[1][0]);
  assert.ok(run('forestMoves[0].half<Math.PI&&forestMoves[1].half===Math.PI'));
 });
+
+function caveSave(forestQuest='ready', extra={}){
+ return new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:0,forestQuest,...extra})]]);
+}
+function walkIntoRootCave(run,touch=true){
+ walkToClearing(run);
+ stepInto(run,'forestPassages().find(d=>d.scene==="cave")',touch);
+ assert.equal(run('inRootCave()'),true);
+ assert.equal(run('dungeonRoom().type'),'entrance');
+}
+function clearCaveCombat(run){
+ // Isolate progression from combat balance; use the actual finishing-hit path.
+ run('p.x=320;p.y=193;p.a=0;for(const e of es){e.x=350;e.y=193;e.hp=1}charge=100;slash=0;attack();joyStop();keys={}');
+ assert.equal(run('dungeon.cleared'),true);
+}
+function cavePass(run,id,touch=true){
+ stepInto(run,'dungeon.passages.find(d=>d.id===('+id+'))',touch);
+}
+
+test('À pied vers la grotte : le passage à l’est s’ouvre uniquement après la victoire, avant la récompense', () => {
+ const data=caveSave('offered');
+ let {run,element}=boot(data,undefined,undefined,true);
+ walkToClearing(run);
+ assert.equal(run('forestPassages().length'),1);
+ assert.equal(run('enterRootCave(34)'),false);
+ walkHomeFromClearing(run);
+ startForestQuest(run,element);walkToClearing(run);
+ stepInto(run,'caveEntrance',true);
+ assert.equal(run('forestBattle()'),true);
+ assert.equal(run('dungeon.active'),false);
+ defeatForestGuardian(run,element);
+ assert.match(element('forestGuide').textContent,/Grotte des racines/);
+ assert.equal(run('forestQuest'),'ready');
+ assert.equal(run('walletGold'),0);
+ // Same direction, but outside the marked opening.
+ stepInto(run,'caveEntrance',true,-100);
+ assert.equal(run('inRootCave()'),false);
+ stepInto(run,'caveEntrance',true,20);
+ assert.equal(run('inRootCave()'),true);
+ assert.equal(run('forestState.active'),false);
+ assert.equal(element('restart').disabled,true);
+ assert.equal(element('restart').onclick(),false);
+ assert.equal(element('village').onclick(),false);
+ assert.equal(element('dungeon').hidden,true);
+ assert.equal(element('potion').hidden,false);
+ assert.equal(run('dungeon.passages.some(d=>atPassage(d,p.x,p.y))'),false);
+ assert.match(element('dungeonInfo').textContent,/Grotte · Seuil/);
+ ({run}=boot(data,undefined,undefined,true));
+ walkIntoRootCave(run,false);
+});
+
+test('Les graines produisent une grotte courte connectée avec un détour optionnel et aucun passage ambigu', () => {
+ const {run}=boot();
+ assert.equal(run(`(()=>{
+  const layouts=new Set();
+  for(let seed=1;seed<=240;seed++){
+   const r=dungeonGenerator(Math.imul(seed,2654435761),'cave');
+   layouts.add(caveLayout(r));
+   if(r.length<6||r.length>7||new Set(r.map(i=>i.x+','+i.y)).size!==r.length)return 'geometry';
+   const visited=new Set(),reach=id=>{
+    if(visited.has(id))return;visited.add(id);
+    for(const to of r[id].links){
+     const n=r[to],cur=r[id];
+     if(Math.abs(n.x-cur.x)+Math.abs(n.y-cur.y)!==1||!n.links.includes(id))throw Error('link');
+     reach(to);
+    }
+   };
+   reach(0);
+   if(visited.size!==r.length||r.filter(x=>x.type==='treasure').length!==1)return 'connected';
+   const boss=r.find(x=>x.type==='boss'), chest=r.find(x=>x.type==='treasure');
+   if(boss.detour||!chest.detour||!r[chest.back].detour||r[r[chest.back].back].spur!==chest.back)return 'detour';
+   if(r.filter(x=>x.type==='boss').length!==1)return 'boss';
+   let id=0;
+   while(r[id].next!==null){id=r[id].next;if(r[id].detour)return 'main';}
+   if(id!==boss.id)return 'boss not reachable by main path';
+  }
+  return layouts.size>20?'ok':'too repetitive';
+ })()`),'ok');
+});
+
+test('Une nouvelle expédition change le plan même si le tirage aléatoire se répète', () => {
+ const {run}=boot(caveSave('claimed'),undefined,undefined,true);
+ walkToClearing(run);
+ run('const oldRandomCave=Math.random;Math.random=()=>.27');
+ try{
+  stepInto(run,'caveEntrance',true);
+  const a=run('caveLayout(dungeon.rooms)');
+  cavePass(run,'null');
+  assert.equal(run('forestState.active'),true);
+  stepInto(run,'caveEntrance',true);
+  assert.notEqual(run('caveLayout(dungeon.rooms)'),a);
+  assert.equal(run('dungeon.rooms.filter(r=>r.visited).length'),1);
+ }finally{run('Math.random=oldRandomCave');}
+});
+
+test('Le repli reste ouvert depuis un combat, mais pas la suite, et ne restaure ni les PV ni la potion', () => {
+ const {run,element}=boot(caveSave(),undefined,undefined,true);
+ walkToClearing(run);
+ run('p.hp=64');
+ stepInto(run,'caveEntrance',true);
+ assert.equal(run('p.hp'),64);
+ cavePass(run,'dungeonRoom().next');
+ assert.equal(run('dungeon.cleared'),false);
+ const first=run('dungeon.index');
+ assert.match(element('passageHint').textContent,/retour reste ouvert/);
+ assert.match(element('mapTiles').attrs['aria-label'],/Passages ouverts.*Retour/);
+ cavePass(run,'dungeonRoom().next');
+ assert.equal(run('dungeon.index'),first);
+ run('joyStop();keys={};p.hp=54');
+ assert.equal(run('drinkPotion()'),true);
+ run('p.hp=69');cavePass(run,'dungeonRoom().back',false);
+ assert.equal(run('dungeon.index'),0);
+ assert.equal(run('dungeon.rooms['+first+'].cleared'),false);
+ cavePass(run,'null');
+ assert.equal(run('forestState.active'),true);
+ assert.equal(run('forestState.index'),2);
+ assert.equal(run('dungeon.active'),false);
+ assert.equal(run('p.x'),532);
+ assert.equal(run('p.hp'),69);
+ assert.equal(run('dungeon.potionReady'),false);
+ assert.equal(element('potion').hidden,true);
+ stepInto(run,'caveEntrance',false);
+ assert.equal(run('dungeon.potionReady'),false);
+ assert.equal(run('p.hp'),69);
+});
+
+test('Le détour donne une fois son coffre, le scarabée a son butin, et la quête des ruines reste indépendante', () => {
+ const data=caveSave('claimed',{gold:12,guardianQuest:'active'});
+ const {run,element}=boot(data,undefined,undefined,true);
+ walkIntoRootCave(run);
+ cavePass(run,'dungeonRoom().next');clearCaveCombat(run);
+ if(run('dungeonRoom().spur===null')){cavePass(run,'dungeonRoom().next');clearCaveCombat(run);}
+ cavePass(run,'dungeonRoom().spur');clearCaveCombat(run);
+ cavePass(run,'dungeonRoom().next');
+ assert.equal(run('dungeonRoom().type'),'treasure');
+ assert.equal(element('door').onclick(),true);
+ const gold=run('walletGold');assert.ok(gold>12);
+ assert.equal(element('door').onclick(),false);
+ assert.equal(run('walletGold'),gold);
+ assert.equal(run('ws.length'),3);
+ cavePass(run,'dungeonRoom().back');
+ cavePass(run,'dungeonRoom().back');
+ for(let i=0;i<4&&run('dungeonRoom().type!=="boss"');i++){
+  cavePass(run,'dungeonRoom().next');
+  if(run('dungeonRoom().type!=="boss"&&!dungeon.cleared'))clearCaveCombat(run);
+ }
+ assert.equal(run('dungeonRoom().type'),'boss');
+ assert.equal(run('es[0].rootBoss'),true);
+ assert.match(element('dungeonInfo').textContent,/Scarabée des racines/);
+ cavePass(run,'null');
+ assert.equal(run('inRootCave()'),true,'La sortie du boss reste fermée tant qu’il vit');
+ clearCaveCombat(run);
+ assert.equal(run('guardianQuest'),'active');
+ assert.equal(run('forestQuest'),'claimed');
+ const pv=run('p.hp');
+ cavePass(run,'null');
+ assert.equal(run('dungeon.finished'),true);
+ assert.equal(run('forestRoom().name'),'Clairière');
+ assert.equal(run('p.hp'),pv);
+ assert.match(element('forestGuide').textContent,/Grotte terminée !.*(Épée|Hache)/);
+ assert.equal(run('ws.length'),4);
+ assert.equal(run('walletGold'),gold);
+ assert.equal(boot(data).run('ws.length'),4);
+});
+
+test('Une défaite dans la grotte conserve le coffre déjà acquis et ramène près de la forêt au village', () => {
+ const data=caveSave('ready',{gold:71,guardianQuest:'offered'});
+ const {run,element}=boot(data,undefined,undefined,true);
+ walkIntoRootCave(run);
+ cavePass(run,'dungeonRoom().next');
+ run('dungeon.potionReady=false;p.hp=0;update(.016)');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.hp'),100);
+ assert.equal(run('p.y'),273);
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(run('walletGold'),71);
+ assert.equal(run('forestQuest'),'ready');
+ assert.match(element('dungeonInfo').textContent,/sans pénalité/);
+});
+
+test('Le décor de la grotte est propre à chaque salle et le donjon des ruines ne prend pas ses règles', () => {
+ const {run,element}=boot(caveSave('claimed'),undefined,undefined,true);
+ walkIntoRootCave(run);
+ run('draw();draw()');
+ assert.equal(run('rootCaveBackdrops.size'),1);
+ cavePass(run,'dungeonRoom().next');
+ run('draw();draw()');
+ assert.equal(run('rootCaveBackdrops.size'),2);
+ cavePass(run,'dungeonRoom().back');cavePass(run,'null');
+ walkHomeFromClearing(run);
+ stepInto(run,'villagePassages.find(d=>d.scene==="dungeon")',true);
+ assert.equal(run('dungeon.region'),'ruins');
+ assert.equal(run('dungeon.passages.some(d=>d.leaveCave)'),false);
+ assert.equal(element('dungeon').hidden,false);
+ cavePass(run,'dungeonRoom().next');
+ assert.equal(run('dungeon.cleared'),false);
+ const room=run('dungeon.index');cavePass(run,'dungeonRoom().back');
+ assert.equal(run('dungeon.index'),room);
+});

@@ -4,7 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.9.2 (le gardien de la forêt)
+## Version actuelle : V0.10 (Grotte des racines)
+
+- Bats le gardien de la forêt, puis traverse le nouveau passage à l’est de la **Clairière**. Il s’ouvre dès la victoire, sans attendre la récompense de la Doyenne.
+- Chaque nouvelle expédition propose un plan différent : un court trajet principal, un détour facultatif avec coffre, et le **Scarabée des racines** au fond. Les passages ouverts se traversent à pied. La mini-carte indique les salles découvertes.
+- Le passage de retour reste ouvert, même pendant un combat. Une salle de combat quittée avant la victoire se réinitialise. Bats le scarabée et prends la sortie éclairée pour récupérer son butin et revenir dans la clairière.
+- Quitter la grotte ne rend pas les PV et ne recharge pas la potion. En cas de défaite, tu reviens au village sans perdre tes pièces ni tes objets. Le donjon des ruines et sa quête ne changent pas.
+
+## V0.9.2 : le gardien de la forêt
 
 - Au village, ouvre le dialogue **Doyenne** et accepte **Le gardien de la forêt**, une quête indépendante de celle des ruines.
 - Pars au sud, traverse la Lisière et le Sous-bois et rejoins la Clairière. Le gardien n'apparaît qu'après acceptation. Un secteur au sol annonce son balayage, un cercle complet son coup au sol : sors de la zone ou utilise l'esquive au bon moment.
