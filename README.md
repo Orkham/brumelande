@@ -4,13 +4,7 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.7.2 (salle des runes)
-
-- Sur le **Chemin principal**, une salle de combat est remplacée par une énigme sans ennemis. Lis la **Fresque des runes** de gauche à droite, puis touche **Lune**, **Soleil** ou **Étoile** dans l’ordre indiqué.
-- L’ordre varie selon l’expédition. Si tu te trompes, seule la séquence repart de zéro : pas de chrono, de dégâts ni de dépense.
-- Quand les trois runes sont activées, les passages s’ouvrent. La salle reste résolue pendant l’expédition, même en revenant sur tes pas. Le détour facultatif, son coffre et le gardien sont inchangés.
-
-## V0.7.1 : potion de secours
+## Version actuelle : V0.7.1 (potion de secours)
 
 - Une potion gratuite est fournie au village. En donjon, touche **Potion ×1** au-dessus d’**Esquive** ou appuie sur **H** sur ordinateur.
 - Elle rend **30 PV maximum**, même pendant un combat. À 100 PV, elle est désactivée et reste disponible.
