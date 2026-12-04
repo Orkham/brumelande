@@ -375,3 +375,70 @@ test('Le rendu affiche la planche dans l’arène et le donjon, sans modifier la
   run('enterDungeon(123);draw()');
   assert.equal(drawCalls.length,2);
 });
+
+test('Le décor embarqué est un WebP autonome, sans dépendance réseau', () => {
+  const match=html.match(/ruinsBackdropSource='data:image\/webp;base64,([A-Za-z0-9+/=]+)'/);
+  assert.ok(match);
+  const bytes=Buffer.from(match[1],'base64');
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.ok(bytes.length<120000,'taille du décor adaptée au mobile');
+});
+
+test('Le décor précède le héros et garde le même système de coordonnées dans le donjon', () => {
+  class Artwork {
+    set src(value){
+      this.complete=true;
+      this.naturalWidth=value.startsWith('data:image/webp')?640:270;
+      this.naturalHeight=this.naturalWidth===640?320:224;
+    }
+  }
+  const {run,drawCalls}=boot(new Map(),Artwork);
+  run('draw()');
+  assert.equal(drawCalls.length,2);
+  assert.deepEqual(drawCalls[0].slice(1),[0,40]);
+  assert.equal(drawCalls[1].length,9);
+  run('enterDungeon(347);draw()');
+  assert.deepEqual(drawCalls[2].slice(1),[0,40]);
+  assert.equal(drawCalls[3].length,9);
+  assert.equal(run('dungeon.index'),0);
+});
+
+test('L’animation des cascades reste dans les bandes d’eau et dépend de l’horloge du jeu', () => {
+  const {run}=boot();
+  const tracks=JSON.parse(run('JSON.stringify(ruinsWaterTracks)'));
+  assert.ok(tracks.length>=2);
+  for(const track of tracks) {
+    const [x,y,length]=track;
+    const points=JSON.parse(run('JSON.stringify([0,.3,1.3,4,125].map(t=>ruinsWaterStep(t,'+JSON.stringify(track)+')))'));
+    assert.ok(x>=0&&x<640&&y>=40&&y+length<=360);
+    assert.ok(points.every(p=>p.x===x&&p.y>=y&&p.y<y+length));
+    assert.ok(new Set(points.map(p=>p.y)).size>1);
+  }
+  assert.notEqual(run('ruinsLightPulse(0,1)'),run('ruinsLightPulse(.5,1)'));
+});
+
+test('Un échec de décodage du décor rend la scène de secours et ne change pas les déplacements', () => {
+  class BrokenBackdrop {
+    set src(value){
+      this.complete=true;
+      this.naturalWidth=value.startsWith('data:image/webp')?0:270;
+      this.naturalHeight=this.naturalWidth===0?0:224;
+    }
+  }
+  const {run,drawCalls}=boot(new Map(),BrokenBackdrop);
+  assert.equal(run('ruinsArtReady()'),false);
+  assert.doesNotThrow(()=>run('draw()'));
+  assert.equal(drawCalls.length,1);
+  run('p.x=30; p.y=61; jx=-1; jy=-1; update(.1)');
+  assert.equal(run('p.x'),24);
+  assert.equal(run('p.y'),60);
+});
+
+test('Les ambiances distinguent l’entrée, le coffre et le boss sans affecter le donjon procédural', () => {
+  const {run}=boot();
+  assert.ok(run("ruinsMood('boss')!==ruinsMood('treasure')&&ruinsMood('treasure')!==ruinsMood('entrance')"));
+  const before=run('JSON.stringify(dungeonGenerator(73))');
+  run("enterDungeon(73);draw();ruinsMood('boss');ruinsMood('entrance')");
+  assert.equal(run('JSON.stringify(dungeonGenerator(73))'),before);
+});
