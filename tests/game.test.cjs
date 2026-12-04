@@ -656,7 +656,8 @@ test('Le village est la scène d’accueil réelle et ne peut pas déclencher de
  assert.equal(run('villageState.active'),true);
  assert.equal(run('dungeon.active'),false);
  assert.equal(run('es.length'),0);
- assert.equal(element('training').hidden,false);
+ assert.equal(element('dungeon').hidden,true);
+ assert.doesNotMatch(html,/id="training"/);
  assert.equal(element('attack').disabled,true);
  run('attack();dodge();update(.1)');
  assert.equal(run('slash'),0);
@@ -684,7 +685,7 @@ test('On peut partir en donjon et retourner manuellement au village, y compris d
  assert.equal(element('attack').disabled,false);
  element('village').onclick();
  assert.equal(run('villageState.active'),true);
- element('training').onclick();
+ walkVillageGate(run,'arena');
  assert.equal(run('villageState.active'),false);
  assert.equal(run('es.length'),2);
  element('village').onclick();
@@ -1209,8 +1210,84 @@ test('Le passage du gardien s’ouvre après la victoire et ne donne la récompe
 
 test('Le décor distingue les passages éclairés ouverts de la grille fermée', () => {
  const {run}=boot();
- run('enterDungeon(19);globalThis.renderedLabels=[];g.fillText=(label)=>renderedLabels.push(label);drawDungeonPassages()');
+ run('enterDungeon(19);globalThis.renderedLabels=[];g.fillText=(label)=>renderedLabels.push(label);drawPassages(dungeon.passages,dungeon.cleared)');
  assert.equal(run('renderedLabels.includes("Chemin principal")'),true);
- run('dungeonTravel(dungeonRoom().next);renderedLabels.length=0;drawDungeonPassages()');
+ run('dungeonTravel(dungeonRoom().next);renderedLabels.length=0;drawPassages(dungeon.passages,dungeon.cleared)');
  assert.equal(run('renderedLabels.length'),0);
+});
+
+function walkVillageGate(run,scene,joystick=false,tangent=0){
+ run(`{
+  const gate=villagePassages.find(d=>d.scene==="${scene}");
+  p.x=gate.threshold-2*gate.dx;p.y=gate.y+${tangent};
+  jx=${joystick}?gate.dx:0;jy=0;
+  keys=${joystick}?{}:{ArrowRight:gate.dx>0,ArrowLeft:gate.dx<0};
+  update(.04);
+ }`);
+}
+
+test('Le village permet d’aller à gauche vers l’arène ou à droite vers le donjon, sans raccourci', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run('p.x'),320);
+ assert.equal(element('dungeon').hidden,true);
+ assert.equal(element('dungeon').onclick(),false);
+ walkVillageGate(run,'arena');
+ assert.equal(run('villageState.active'),false);
+ assert.equal(run('dungeon.active'),false);
+ assert.equal(run('es.length'),2);
+ assert.equal(element('dungeon').hidden,false);
+ element('village').onclick();
+ assert.equal(run('p.x'),98);
+ walkVillageGate(run,'dungeon',true);
+ assert.equal(run('dungeon.active'),true);
+ assert.equal(run('dungeon.index'),0);
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(element('dungeon').hidden,false);
+ element('village').onclick();
+ assert.equal(run('p.x'),542);
+ assert.equal(run('p.y'),246);
+});
+
+test('Le retour devant la porte ne renvoie pas dans la même zone sans un nouveau déplacement', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ walkVillageGate(run,'dungeon',true);
+ run('p.hp=0;update(.016);');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.x'),542);
+ assert.equal(run('jx'),0);
+ assert.equal(run('Object.keys(keys).length'),0);
+ run('update(.5)');
+ assert.equal(run('dungeon.active'),false);
+ assert.equal(run('p.x'),542);
+ walkVillageGate(run,'dungeon');
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);es=[];dungeonRoom().cleared=dungeon.cleared=true');
+ walkThrough(run,'null',true);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.x'),542);
+});
+
+test('Les murs et les menus du village ne déclenchent pas de départ, et les services restent disponibles', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ walkVillageGate(run,'dungeon',false,70);
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('openMarket()'),true);
+ walkVillageGate(run,'dungeon',true);
+ assert.equal(run('villageState.active'),true);
+ run('closeMarket()');
+ assert.equal(run('openForge()'),true);
+ walkVillageGate(run,'arena');
+ assert.equal(run('villageState.active'),true);
+ run('closeForge()');
+ assert.equal(run('openBag()'),true);
+ walkVillageGate(run,'arena',true);
+ assert.equal(run('villageState.active'),true);
+ run('closeBag()');
+ assert.equal(element('merchantButton').hidden,false);
+ assert.equal(element('forgeButton').hidden,false);
+});
+
+test('Les deux ouvertures du village portent les noms de leurs destinations', () => {
+ const {run}=boot(new Map(),undefined,undefined,true);
+ run('globalThis.drawn=[];g.fillText=(label)=>drawn.push(label);draw()');
+ assert.equal(run('drawn.includes("Arène")&&drawn.includes("Donjon")'),true);
 });
