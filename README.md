@@ -4,14 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.5.3 (monstres et gardien)
+## Version actuelle : V0.5.4 (interface et sac)
 
-- Nouveau slime bleu, squelette et gardien des ruines en pixel art avec poses de déplacement, de préparation et de frappe.
-- Le signal au sol annonce les attaques pendant leur préparation ; le cercle d’impact apparaît au moment de la frappe. Ces signaux sont visuels : dégâts, délais, comportements, collisions et butin restent inchangés.
-- Ruines végétalisées, pierres moussues, lianes, cascades et sources de lumière animées, avec teintes par type de salle.
-- Héros de la V0.5.1 : repos, marche en huit directions, esquive et mouvements distincts pour l’épée et la hache.
-- Joystick tactile élargi, inventaire et sauvegarde locale inchangés.
-- Les images du décor, du héros et des monstres sont intégrées à la page sans ressource distante. L’ancien rendu sert de secours si une image ne peut pas être décodée.
+- Nouvelles jauges et commandes visuelles dans l’esprit 16 bits, sans changer l’emplacement ni la taille des zones tactiles.
+- Le sac présente l’arme équipée en haut et les autres armes en cartes. Il compare dégâts, recharge et portée à l’arme équipée. Une recharge plus courte est un avantage.
+- Le sac se ferme avec **Fermer** ou **Échap**. L’équipement, les combats, les récompenses et la sauvegarde restent inchangés.
+- Héros original, slime bleu, squelette et gardien animés ; leurs signaux de frappe gardent le rythme du moteur.
+- Décor de ruines végétalisées, lianes, cascades et sources de lumière animées.
 
 ## Donjon procédural V0.3
 
@@ -51,7 +50,7 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Prochaines étapes
 
 - Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
-- V0.5.4 : interface et inventaire.
+- V0.5.5 : optimisation mobile et harmonisation graphique.
 - Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 

@@ -12,13 +12,22 @@ function boot(storage = new Map(), SpriteImage) {
   const drawCalls=[];
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
-  function element(id) {
-    if (!elements.has(id)) elements.set(id, {
-      id, style: {}, appendChild() {}, textContent: '', clientWidth: 100,
+  let activeElement;
+  function makeNode(id) {
+    return {
+      id, style: {setProperty() {}}, children: [], attrs: {}, clientWidth: 100, scrollTop:0,
+      set textContent(value) { this._text=value;this.children.length=0; },
+      get textContent() {return (this._text||'')+this.children.map(n=>n.textContent).join('');},
+      appendChild(child) {this.children.push(child);return child;},
+      setAttribute(k,v) {this.attrs[k]=v;},
+      focus() {activeElement=this;},
       setPointerCapture() {}, hasPointerCapture() { return true; },
-      getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; },
+      getBoundingClientRect() { return { left:0, top:0, width:100, height:100 }; },
       getContext() { return graphics; }
-    });
+    };
+  }
+  function element(id) {
+    if(!elements.has(id))elements.set(id,makeNode(id));
     return elements.get(id);
   }
   const graphics = new Proxy({drawImage: (...args)=>drawCalls.push(args)}, {
@@ -30,7 +39,8 @@ function boot(storage = new Map(), SpriteImage) {
   });
   const doc = {
     hidden: false,
-    createElement: () => ({style:{},textContent:""}),
+    createElement: tag => makeNode(tag),
+    get activeElement() {return activeElement;},
     getElementById: element,
     addEventListener() {},
     documentElement: { requestFullscreen: async () => {} }
@@ -46,7 +56,7 @@ function boot(storage = new Map(), SpriteImage) {
   });
   vm.runInContext(script, ctx, { filename: 'index.html', timeout: 2000 });
   const run = (expression) => vm.runInContext(expression, ctx, { timeout: 2000 });
-  return { run, element, ctx, drawCalls };
+  return { run, element, ctx, drawCalls, worldDraws:()=>drawCalls.filter(a=>!(a.length===9&&a[3]===34&&a[4]===26)) };
 }
 
 test('La page est une application HTML autonome', () => {
@@ -367,13 +377,13 @@ test('La planche PNG est intégrée, a le bon format et ne dépend pas du résea
 
 test('Le rendu affiche la planche dans l’arène et le donjon, sans modifier la position', () => {
   class SpriteImage { constructor(){this.complete=true;this.naturalWidth=270;this.naturalHeight=224;} }
-  const {run,drawCalls}=boot(new Map(),SpriteImage);
+  const {run,worldDraws}=boot(new Map(),SpriteImage);
   run('p.x=300;p.y=200;p.a=0;draw()');
-  assert.equal(drawCalls.length,1);
-  assert.deepEqual(drawCalls[0].slice(1),[0,0,54,56,-27,-44,54,56]);
+  assert.equal(worldDraws().length,1);
+  assert.deepEqual(worldDraws()[0].slice(1),[0,0,54,56,-27,-44,54,56]);
   assert.equal(run('p.x'),300);
   run('enterDungeon(123);draw()');
-  assert.equal(drawCalls.length,2);
+  assert.equal(worldDraws().length,2);
 });
 
 test('Le décor embarqué est un WebP autonome, sans dépendance réseau', () => {
@@ -393,14 +403,14 @@ test('Le décor précède le héros et garde le même système de coordonnées d
       this.naturalHeight=this.naturalWidth===640?320:224;
     }
   }
-  const {run,drawCalls}=boot(new Map(),Artwork);
+  const {run,worldDraws}=boot(new Map(),Artwork);
   run('draw()');
-  assert.equal(drawCalls.length,2);
-  assert.deepEqual(drawCalls[0].slice(1),[0,40]);
-  assert.equal(drawCalls[1].length,9);
+  assert.equal(worldDraws().length,2);
+  assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
+  assert.equal(worldDraws()[1].length,9);
   run('enterDungeon(347);draw()');
-  assert.deepEqual(drawCalls[2].slice(1),[0,40]);
-  assert.equal(drawCalls[3].length,9);
+  assert.deepEqual(worldDraws()[2].slice(1),[0,40]);
+  assert.equal(worldDraws()[3].length,9);
   assert.equal(run('dungeon.index'),0);
 });
 
@@ -426,10 +436,10 @@ test('Un échec de décodage du décor rend la scène de secours et ne change pa
       this.naturalHeight=this.naturalWidth===0?0:224;
     }
   }
-  const {run,drawCalls}=boot(new Map(),BrokenBackdrop);
+  const {run,worldDraws}=boot(new Map(),BrokenBackdrop);
   assert.equal(run('ruinsArtReady()'),false);
   assert.doesNotThrow(()=>run('draw()'));
-  assert.equal(drawCalls.length,1);
+  assert.equal(worldDraws().length,1);
   run('p.x=30; p.y=61; jx=-1; jy=-1; update(.1)');
   assert.equal(run('p.x'),24);
   assert.equal(run('p.y'),60);
@@ -484,10 +494,10 @@ test('Le gardien utilise une seule pose de boss, dans la même couche que les au
       return png.readUInt32BE(16)===222;
     }
   }
-  const {run,drawCalls}=boot(new Map(),Artwork);
+  const {run,worldDraws}=boot(new Map(),Artwork);
   run('enterDungeon(347);dungeon.index=dungeon.rooms.length-1;es=createRoomEnemies(dungeonRoom());draw()');
-  assert.equal(drawCalls.length,3,'décor, gardien, héros ; pas de doublon du gardien');
-  const boss=drawCalls.find(a=>a[0].naturalWidth===222);
+  assert.equal(worldDraws().length,3,'décor, gardien, héros ; pas de doublon du gardien');
+  const boss=worldDraws().find(a=>a[0].naturalWidth===222);
   assert.ok(boss);
   assert.deepEqual(boss.slice(1,5),[148,0,74,72]);
   assert.equal(run('es[0].hp'),160);
@@ -500,4 +510,59 @@ test('La planche PNG des monstres est embarquée au bon format', () => {
   assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a');
   assert.equal(bytes.readUInt32BE(16),222);
   assert.equal(bytes.readUInt32BE(20),288);
+});
+
+test('Le sac identifie la comparaison de la recharge plus courte comme avantage', () => {
+ const {run}=boot();
+ assert.equal(run('comparisonStat(1,1.8,true).tone'),'better');
+ assert.equal(run('comparisonStat(1.8,1,true).tone'),'worse');
+ assert.equal(run('comparisonStat(49,44).tone'),'better');
+ assert.equal(run('comparisonStat(20,36).tone'),'worse');
+ assert.equal(run('comparisonStat(1,1,true).tone'),'same');
+});
+
+test('Les cartes présentent l’arme équipée et recalculent les écarts après équipement', () => {
+ const {run,element}=boot();
+ assert.equal(run('openBag()'),true);
+ const list=element('items');
+ assert.equal(list.children.length,2);
+ assert.equal(list.children[0].disabled,true);
+ assert.match(list.children[0].textContent,/Équipée/);
+ assert.match(list.children[1].textContent,/Recharge1,8 s↓ \+0,8 s/);
+ list.children[1].onclick();
+ assert.equal(run('weapon'),1);
+ assert.equal(list.children[1].disabled,true);
+ assert.match(list.children[0].textContent,/Recharge1 s↑ −0,8 s/);
+ assert.match(element('equipped').textContent,/^Hache/);
+});
+
+test('Le sac gère le focus, Échap et la remise en service des commandes', () => {
+ const {run,element,ctx}=boot();
+ run('openBag()');
+ assert.equal(ctx.document.activeElement,element('closeBag'));
+ assert.equal(element('bag').attrs['aria-expanded'],'true');
+ assert.equal(element('actions').inert,true);
+ element('inventory').onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+ assert.equal(run('bagOpen'),false);
+ assert.equal(ctx.document.activeElement,element('bag'));
+ assert.equal(element('bag').attrs['aria-expanded'],'false');
+ assert.equal(element('actions').inert,false);
+});
+
+test('Le sac n’active pas un mouvement au clavier et respecte toujours le verrouillage en combat', () => {
+ const {run}=boot();
+ run('openBag();onkeydown({key:"ArrowRight"});closeBag();');
+ assert.equal(run('!!keys.ArrowRight'),false);
+ run('enterDungeon(123);dungeonDoor()');
+ assert.equal(run('openBag()'),false);
+ assert.equal(run('equipItem(1)'),false);
+});
+
+test('Le portrait de la nouvelle interface ne modifie pas les plans de rendu du jeu', () => {
+ class Artwork {constructor(){this.complete=true;this.naturalWidth=270;this.naturalHeight=224;}}
+ const {run,drawCalls,worldDraws}=boot(new Map(),Artwork);
+ run('draw()');
+ assert.equal(worldDraws().length,1);
+ assert.equal(drawCalls.length,2);
+ assert.deepEqual(drawCalls[1].slice(5),[10,7,26,20]);
 });
