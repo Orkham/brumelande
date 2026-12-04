@@ -801,3 +801,93 @@ test('Les sauvegardes antérieures restent compatibles et le comptoir bloque les
  assert.equal(run('openMarket()'),false);
  assert.equal(element('merchantButton').hidden,true);
 });
+
+test('Le forgeron applique deux rangs fixes à la seule arme équipée et sauvegarde l’or', () => {
+ const data=new Map(),{run,element}=boot(data,undefined,undefined,true);
+ assert.equal(run('openForge()'),true);
+ assert.equal(element('forgeUpgrade').disabled,true);
+ assert.match(element('forgePreview').textContent,/20 → 22 dégâts/);
+ assert.equal(run('upgradeWeapon(0,0)'),'poor');
+ run('walletGold=60;renderForge()');
+ const first=element('forgeUpgrade').onclick;
+ first();
+ assert.equal(run('walletGold'),40);
+ assert.equal(run('weaponName(ws[0])'),'Épée +1');
+ assert.equal(run('weaponDamage(ws[1])'),36);
+ assert.equal(run('upgradeWeapon(0,0)'),'unavailable');
+ assert.equal(run('upgradeWeapon(1,1)'),'unavailable');
+ assert.match(element('forgeUpgrade').textContent,/\+2 · 40 or/);
+ element('forgeUpgrade').onclick();
+ assert.equal(run('weaponDamage(ws[0])'),24);
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('upgradeWeapon(0,2)'),'max');
+ assert.equal(element('forgeUpgrade').disabled,true);
+ const fresh=boot(data);
+ assert.equal(fresh.run('weaponDamage(ws[0])'),24);
+ assert.equal(fresh.run('walletGold'),0);
+});
+
+test('Les améliorations infligent les dégâts affichés sans changer ni portée, ni recharge, ni génération du butin', () => {
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const baseLoot=run('JSON.stringify(generateLoot(true,()=>0))');
+ run('walletGold=60;openForge();upgradeWeapon(0,0);upgradeWeapon(0,1);closeForge();openBag()');
+ assert.match(element('equipped').textContent,/Épée \+2 · 24 dégâts · 1 s de recharge · portée 49/);
+ assert.equal(run('JSON.stringify(generateLoot(true,()=>0))'),baseLoot);
+ run('closeBag();enterArena();p.x=320;p.y=230;p.a=0;es=[{x:350,y:230,hp:100,max:100,wind:0,cd:5,k:0}];charge=100;hold=0;attack()');
+ assert.equal(run('es[0].hp'),76);
+});
+
+test('Le rang d’une arme achetée suit l’objet lors d’une revente qui décale son index', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ run('walletGold=150;openMarket();buyMarketItem(0);buyMarketItem(1);closeMarket();equipItem(3);openForge()');
+ assert.equal(run('upgradeWeapon(3,0)'),'upgraded');
+ run('closeForge();openMarket()');
+ assert.equal(run('sellMarketItem(2)'),'sold');
+ const fresh=boot(data);
+ assert.equal(fresh.run('weapon'),2);
+ assert.equal(fresh.run('weaponName(ws[weapon])'),'Hache de recrue +1');
+ assert.equal(fresh.run('weaponDamage(ws[weapon])'),39);
+});
+
+test('En cas d’erreur de sauvegarde, le forgeron rend l’or et conserve le niveau précédent', () => {
+ const data=new Map(),{run}=boot(data,undefined,undefined,true);
+ run('walletGold=60;openForge();upgradeWeapon(0,0)');
+ data.set=()=>{throw new Error('test quota')};
+ assert.equal(run('upgradeWeapon(0,1)'),'unsaved');
+ assert.equal(run('walletGold'),40);
+ assert.equal(run('weaponName(ws[0])'),'Épée +1');
+ assert.equal(boot(data).run('weaponDamage(ws[0])'),22);
+});
+
+test('Le forgeron reste au village et son panneau est exclusif, ferme avec Échap et rend le focus', () => {
+ const {run,element,ctx}=boot(new Map(),undefined,undefined,true);
+ assert.match(html,/id="forge" role="dialog" aria-modal="true" aria-labelledby="forgeTitle"/);
+ assert.equal(element('forgeButton').hidden,false);
+ run('openMarket()');
+ assert.equal(run('openForge()'),false);
+ run('closeMarket();openForge()');
+ assert.equal(ctx.document.activeElement.id,'closeForge');
+ assert.equal(run('openMarket()'),false);
+ assert.equal(run('openBag()'),false);
+ assert.equal(run('equipItem(1)'),false);
+ assert.equal(run('enterArena()'),false);
+ assert.equal(run('enterDungeon(123)'),false);
+ element('forge').onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+ assert.equal(ctx.document.activeElement.id,'forgeButton');
+ assert.equal(element('forge').hidden,true);
+ run('enterDungeon(123)');
+ assert.equal(element('forgeButton').hidden,true);
+ assert.equal(run('openForge()'),false);
+});
+
+test('Les anciens objets gardent leurs statistiques et les rangs de forge invalides sont ignorés', () => {
+ const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[
+  {n:'Épée ancienne',kind:0,rarity:1,d:30,t:1,r:50},
+  {n:'Hache ancienne',kind:1,rarity:1,d:40,t:1.5,r:40,forge:99}
+ ],equipped:2,gold:24,starterForge:[2.5,-1]})]]);
+ const {run}=boot(data);
+ assert.equal(run('weaponDamage(ws[0])'),20);
+ assert.equal(run('weaponDamage(ws[2])'),30);
+ assert.equal(run('weaponDamage(ws[3])'),40);
+ assert.equal(run('walletGold'),24);
+});

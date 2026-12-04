@@ -4,12 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.6.1 (marchand du village)
+## Version actuelle : V0.6.2 (forgeron du village)
 
+- Au village, **Forgeron** améliore l’arme équipée : **+1 pour 20 or**, puis **+2 pour 40 or**. Chaque niveau ajoute 2 dégâts. La recharge, la portée et la rareté ne changent pas. Aucun matériau ni risque d’échec ; si la sauvegarde échoue, ni l’or ni l’arme ne changent.
+- Le niveau de l’arme et ses dégâts réels sont visibles dans le sac. En revendant une arme non équipée, on perd son amélioration sans bonus de revente.
 - L’or d’un coffre entre immédiatement dans la bourse sauvegardée sur cet appareil. Il reste acquis en cas de défaite. Le boss ne crédite pas cet or une seconde fois.
 - Au village, **Marchand** ouvre le comptoir. L’épée de recrue coûte 30 or et la hache de recrue 40 or. Les armes non équipées peuvent être revendues à un prix fixe inférieur au prix du neuf ; le meilleur équipement reste le butin des donjons.
 - La sauvegarde des anciennes versions est conservée. L’or commence à zéro si la sauvegarde n’en contient pas. L’arme équipée n’est pas vendable et la transaction est annulée si elle ne peut pas être sauvegardée.
-- Le village, l’arène d’entraînement, le donjon et le sac restent accessibles comme avant. Le forgeron et l’amélioration sont hors périmètre.
+- Le village, l’arène d’entraînement, le donjon et le sac restent accessibles comme avant.
 
 ## Donjon procédural V0.3
 
@@ -34,7 +36,7 @@ Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px auto
 
 ![Tests Brumelande](https://github.com/Orkham/brumelande/actions/workflows/tests.yml/badge.svg)
 
-Les **22 tests** du prototype sont écrits avec le module `node:test` inclus dans Node.js. Ils ne nécessitent aucune bibliothèque externe.
+Les tests du prototype sont écrits avec le module `node:test` inclus dans Node.js. Ils ne nécessitent aucune bibliothèque externe.
 
 Pour lancer les tests localement (Node.js 22) :
 
@@ -49,7 +51,6 @@ Périmètre : vérification HTML, démarrage JavaScript avec Canvas simulé, com
 ## Prochaines étapes
 
 - Vérifier la lisibilité et la fluidité du nouveau héros dans Safari sur iPhone en paysage.
-- V0.6 : village, à cadrer et faire valider.
 - Enrichir les donjons avec embranchements, plan visible et vrais changements de salles.
 - Ajouter des sauvegardes et une installation PWA.
 
