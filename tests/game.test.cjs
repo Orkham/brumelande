@@ -915,7 +915,7 @@ test('Le détour est facultatif : le chemin principal donne accès au boss sans 
  const {run,element}=boot();
  run('enterDungeon(73)');
  assert.equal(run('dungeonTravel(dungeon.rooms.find(r=>r.type==="treasure").id)'),false);
- run('while(dungeonRoom().type!=="boss"){es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().next)}');
+ run('for(let steps=0;steps<9&&dungeonRoom().type!=="boss";steps++){if(puzzlePending())dungeonRoom().puzzle.order.forEach(activateRune);else{es=[];dungeon.cleared=true;}dungeonTravel(dungeonRoom().next)}');
  assert.equal(run('dungeon.rooms.find(r=>r.type==="treasure").visited'),false);
  assert.equal(run('dungeonRoom().type'),'boss');
  assert.equal(run('dungeonDoor()'),false);
@@ -924,7 +924,7 @@ test('Le détour est facultatif : le chemin principal donne accès au boss sans 
 
 test('Les passages reviennent en arrière sans ennemis, sans soin et sans récompense dupliquée', () => {
  const data=new Map(),{run,element}=boot(data);
- run('enterDungeon(42);while(dungeonRoom().spur===null){es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().next)};es=[];dungeon.cleared=true;refreshDungeonUI()');
+ run('enterDungeon(42);for(let steps=0;steps<9&&dungeonRoom().spur===null;steps++){if(puzzlePending())dungeonRoom().puzzle.order.forEach(activateRune);else{es=[];dungeon.cleared=true;}dungeonTravel(dungeonRoom().next)};es=[];dungeon.cleared=true;refreshDungeonUI()');
  assert.match(element('roomExits').textContent,/Chemin principal.*Détour risqué.*Retour/);
  const fork=run('dungeon.index');
  const detourButton=element('roomExits').children[1].onclick;
@@ -1066,4 +1066,95 @@ test('Un retour automatique après défaite ou victoire renouvelle la potion et 
  assert.equal(run('dungeon.potionReady'),true);
  assert.equal(run('walletGold'),14);
  assert.equal(element('potion').hidden,true);
+});
+
+test('Une seule salle des runes remplace un combat principal, avec trois symboles distincts et un ordre variable', () => {
+ const {run}=boot(),orders=new Set();
+ for(let seed=1;seed<=120;seed++){
+  const rooms=JSON.parse(run('JSON.stringify(dungeonGenerator('+(seed*12979)+'))'));
+  const puzzles=rooms.filter(r=>r.type==='puzzle');
+  assert.equal(puzzles.length,1);
+  const [room]=puzzles;
+  assert.equal(room.enemies,0);
+  assert.equal(room.detour,false);
+  assert.equal(room.spur,null);
+  assert.deepEqual([...room.puzzle.order].sort(),['moon','star','sun']);
+  assert.equal(room.puzzle.progress,0);
+  assert.equal(room.puzzle.solved,false);
+  orders.add(room.puzzle.order.join(','));
+ }
+ assert.equal(orders.size,6);
+});
+
+test('La fresque affiche l’ordre exact et la porte reste fermée tant que la séquence est incomplète', () => {
+ const {run,element}=boot();
+ run('enterDungeon(66);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="puzzle").id)');
+ assert.equal(run('es.length'),0);
+ assert.equal(element('runePanel').hidden,false);
+ assert.equal(run('dungeon.cleared'),false);
+ assert.equal(element('dungeonNav').hidden,true);
+ assert.match(element('mapTiles').attrs['aria-label'],/Passages bloqués par l’énigme/);
+ const names=JSON.parse(run('JSON.stringify(dungeonRoom().puzzle.order.map(id=>runes[id].name))'));
+ assert.equal(element('runeClue').attrs['aria-label'],'Ordre de la fresque : '+names.join(', ')+'.');
+ assert.equal(run('dungeonTravel(dungeonRoom().next)'),false);
+ assert.equal(run('dungeonDoor()'),false);
+ run('attack();update(.016);');
+ assert.equal(run('dungeon.cleared'),false);
+ assert.equal(run('activateRune(dungeonRoom().puzzle.order[0])'),true);
+ assert.equal(run('activateRune(dungeonRoom().puzzle.order[1])'),true);
+ assert.equal(element('dungeonNav').hidden,true);
+ assert.match(element('runeStatus').textContent,/2 runes activées/);
+});
+
+test('Une rune incorrecte remet la séquence à zéro sans dégâts, récompense ou perte de potion', () => {
+ const {run,element}=boot();
+ run('enterDungeon(99);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="puzzle").id);p.hp=48;walletGold=18');
+ const [first,second,third]=JSON.parse(run('JSON.stringify(dungeonRoom().puzzle.order)'));
+ assert.equal(run('activateRune('+JSON.stringify(first)+')'),true);
+ assert.equal(run('activateRune('+JSON.stringify(third)+')'),false);
+ assert.equal(run('dungeonRoom().puzzle.progress'),0);
+ assert.match(element('runeStatus').textContent,/Reprends au début/);
+ assert.equal(run('p.hp'),48);
+ assert.equal(run('walletGold'),18);
+ assert.equal(run('ws.length'),2);
+ assert.equal(run('dungeon.potionReady'),true);
+ assert.equal(run('activateRune('+JSON.stringify(second)+')'),false);
+});
+
+test('Les boutons ouvrent le passage et la salle reste résolue après un aller-retour', () => {
+ const {run,element,ctx}=boot();
+ run('enterDungeon(99);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="puzzle").id)');
+ const room=run('dungeon.index'),after=run('dungeonRoom().next');
+ const buttons=JSON.parse(run('JSON.stringify(dungeonRoom().puzzle.order.map(id=>runes[id].button))'));
+ buttons.forEach(id=>assert.equal(element(id).onclick(),true));
+ assert.equal(run('dungeonRoom().puzzle.solved'),true);
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(element('runePanel').hidden,true);
+ assert.equal(element('dungeonNav').hidden,false);
+ assert.match(element('dungeonInfo').textContent,/Passage ouvert/);
+ assert.equal(ctx.document.activeElement.id,'dungeonInfo');
+ assert.equal(run('dungeonTravel(dungeonRoom().next)'),true);
+ assert.equal(run('dungeon.index'),after);
+ run('es=[];dungeon.cleared=true;dungeonTravel(dungeonRoom().back)');
+ assert.equal(run('dungeon.index'),room);
+ assert.equal(run('dungeonRoom().puzzle.solved'),true);
+ assert.equal(element('runePanel').hidden,true);
+ assert.equal(buttons.map(id=>element(id).onclick()).every(x=>!x),true);
+});
+
+test('La pause et le sac isolent les commandes, et une nouvelle expédition referme le passage', () => {
+ const {run,element}=boot();
+ run('enterDungeon(71);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="puzzle").id);paused=true');
+ assert.equal(run('activateRune(dungeonRoom().puzzle.order[0])'),false);
+ run('paused=false');
+ assert.equal(run('openBag()'),true);
+ assert.equal(element('runePanel').inert,true);
+ assert.equal(run('activateRune(dungeonRoom().puzzle.order[0])'),false);
+ run('closeBag();dungeonRoom().puzzle.order.forEach(activateRune);enterDungeon(71)');
+ assert.equal(element('runePanel').hidden,true);
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="puzzle").id)');
+ assert.equal(run('dungeonRoom().puzzle.solved'),false);
+ assert.equal(element('runePanel').hidden,false);
+ run('enterVillage()');
+ assert.equal(element('runePanel').hidden,true);
 });
