@@ -2354,3 +2354,99 @@ test('Une préférence invalide ne redirige jamais les écritures vers un emplac
   assert.equal(game.run('activeSlot'),1);
   assert.equal(storage.get(legacyInventoryKey),oldFamilySave);
 });
+
+test('Le coup automatique attend exactement 100 %, vise le plus proche et ne double pas le coup',()=>{
+ const {run}=boot();
+ run('p.x=320;p.y=230;p.a=0;charge=98;es=[{x:352,y:230,hp:100,cd:5,k:0},{x:293,y:230,hp:100,cd:5,k:0}];update(.01)');
+ assert.equal(run('charge'),99);
+ assert.equal(run('es[1].hp'),100);
+ run('update(.01)');
+ assert.equal(run('es[0].hp'),100);
+ assert.equal(run('es[1].hp'),80);
+ assert.equal(run('strikeAngle'),Math.PI);
+ assert.equal(run('charge'),0);
+ assert.equal(run('heavy'),false);
+ run('update(.01)');
+ assert.equal(run('es[1].hp'),80);
+});
+
+test('À pleine charge, le héros attend que la cible entre dans la portée normale',()=>{
+ const {run}=boot();
+ run('p.x=320;p.y=230;es=[{x:380,y:230,hp:100,cd:5,k:0}];update(.02)');
+ assert.equal(run('charge'),100);
+ assert.equal(run('es[0].hp'),100);
+ run('es[0].x=366;update(.02)');
+ assert.equal(run('es[0].hp'),80);
+});
+
+test('Les coups automatiques respectent la portée de la hache et le coup en ligne de la lance',()=>{
+ const {run}=boot(waterSave({equipped:1}));
+ run('p.x=320;p.y=230;es=[{x:367,y:230,hp:100,cd:5,k:0}];update(.01)');
+ assert.equal(run('es[0].hp'),100);
+ run('es[0].x=362;update(.01)');
+ assert.equal(run('es[0].hp'),64);
+ run('weapon=2;charge=100;slash=0;es=[{x:391,y:230,hp:100,cd:5,k:0},{x:390,y:250,hp:100,cd:5,k:0}];update(.01)');
+ assert.equal(run('es[0].hp'),76);
+ assert.equal(run('es[1].hp'),100);
+});
+
+test('Maintenir le bouton réserve la charge au coup manuel ; perdre le doigt réactive l’automatisme',()=>{
+ const {run,element}=boot();
+ run('p.x=320;p.y=230;p.a=0;es=[{x:353,y:230,hp:100,cd:5,k:0}]');
+ element('attack').onpointerdown({pointerId:1});
+ run('for(let i=0;i<20;i++)update(.035)');
+ assert.equal(run('charge'),100);
+ assert.equal(run('es[0].hp'),100);
+ element('attack').onpointerup();
+ assert.equal(run('heavy'),true);
+ assert.equal(run('es[0].hp'),64);
+ run('charge=100;slash=0;es[0].x=354');
+ element('attack').onpointerdown({pointerId:1});
+ element('attack').onlostpointercapture();
+ run('update(.01)');
+ assert.equal(run('es[0].hp'),44);
+ assert.equal(run('heavy'),false);
+});
+
+test('Pas de coup automatique pendant l’esquive, en pause, hors paysage ou avec le sac ouvert',()=>{
+ const {run,ctx}=boot();
+ run('p.x=320;p.y=230;p.a=Math.PI/2;es=[{x:352,y:230,hp:100,cd:5,k:0}];paused=true;update(.01);paused=false;openBag();update(.01);closeBag();document.hidden=true;update(.01);document.hidden=false;');
+ ctx.innerHeight=800;
+ run('update(.01)');
+ ctx.innerHeight=360;
+ run('roll=.2;update(.01)');
+ assert.equal(run('charge'),100);
+ assert.equal(run('es[0].hp'),100);
+ run('roll=0;update(.01)');
+ assert.equal(run('es[0].hp'),80);
+});
+
+test('Le coup automatique du donjon valide la victoire et fait avancer la quête du gardien',()=>{
+ const {run}=boot(caveSave('offered',{guardianQuest:'active'}),undefined,undefined,true);
+ run('enterDungeon(27);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="boss"));const finalFoe=es[0];es=[finalFoe];finalFoe.hp=12;finalFoe.x=320;finalFoe.y=191;p.x=292;p.y=191;charge=100;update(.01)');
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(run('guardianQuest'),'ready');
+});
+
+test('Le Gardien de la forêt peut être battu automatiquement sans changer la récompense de quête',()=>{
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ startForestQuest(run,element);walkToClearing(run);
+ run('const treeGuard=forestState.boss;p.x=treeGuard.x-31;p.y=treeGuard.y;treeGuard.hp=20;update(.01)');
+ assert.equal(run('forestBattle()'),false);
+ assert.equal(run('forestQuest'),'ready');
+ assert.equal(run('walletGold'),0);
+});
+
+test('La Tortue ne dépense pas la charge automatique avant qu’un flanc soit ouvert et à portée',()=>{
+ const {run}=boot(waterSave(),undefined,undefined,true);
+ reachWaterBoss(run);
+ run('keys={};joyStop();const autoTurtle=es[0];autoTurtle.dx=1;autoTurtle.dy=0;autoTurtle.time=2;p.x=autoTurtle.x;p.y=autoTurtle.y+36;charge=100;update(.01)');
+ assert.equal(run('autoTurtle.hp'),144);
+ assert.equal(run('charge'),100);
+ run('autoTurtle.phase="open";p.x=autoTurtle.x-36;p.y=autoTurtle.y;update(.01)');
+ assert.equal(run('autoTurtle.hp'),144);
+ assert.equal(run('charge'),100);
+ run('p.x=autoTurtle.x;p.y=autoTurtle.y+36;update(.01)');
+ assert.equal(run('autoTurtle.hp'),124);
+ assert.equal(run('charge'),0);
+});

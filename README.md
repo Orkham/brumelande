@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.13 (Trois sauvegardes)
+## Version actuelle : V0.14 (Attaques automatiques)
+
+- À **100 %**, le héros se tourne vers l’ennemi le plus proche à portée et lance un coup normal. La portée et la recharge dépendent toujours de l’arme. Hors de portée, la jauge reste pleine.
+- Le bouton **Attaque** et la touche **Espace** restent utilisables. Tant que tu maintiens la commande pour préparer un coup chargé, l’automatisme attend. Il attend aussi la fin de l’esquive. Face à la Tortue d’ardoise, il ne dépense pas la charge tant que le héros n’est pas à côté d’un flanc ouvert.
+- Les règles de combat, les sauvegardes et les accès des trois parties ne changent pas.
+
+## V0.13 : Trois sauvegardes
 
 - Au village, ouvre **Parties** pour passer entre les trois emplacements. Le numéro affiché indique la partie active ; chaque emplacement garde son or, ses armes et améliorations, ses quêtes et les accès débloqués.
 - La sauvegarde des versions précédentes reste en **Partie 1**, sans migration à faire. Les emplacements 2 et 3 commencent au village avec l’épée et la hache de départ. Après un rechargement, le jeu reprend la dernière partie utilisée, au village.
@@ -98,7 +104,7 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 Ouvrir `index.html` dans un navigateur ou utiliser GitHub Pages.
 
-Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px autour du cercle visible), attaque et esquive à droite. Le bouton **Sac** ouvre l’inventaire hors combat. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
+Sur mobile : joystick à gauche (le toucher peut démarrer jusqu’à 36 px autour du cercle visible), attaque manuelle et esquive à droite ; à 100 %, l’attaque se déclenche aussi automatiquement si un ennemi peut être touché. Le bouton **Sac** ouvre l’inventaire hors combat. Sur ordinateur : flèches directionnelles, Espace pour attaquer, Maj pour esquiver.
 
 
 ## Tests automatiques
