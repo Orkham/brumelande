@@ -2063,3 +2063,168 @@ test('Dans le donjon et en forêt la lance utilise la même portée droite et so
  assert.equal(run('forestState.boss.hp'),120);
  assert.doesNotThrow(()=>run('draw()'));
 });
+
+function waterSave(extra={}){
+ return caveSave('claimed',{items:[{id:'scarab-spear',kind:2}],...extra});
+}
+function enterWaterByFoot(run,touch=true){
+ stepInto(run,'waterGate',touch);
+ assert.equal(run('inWaterSanctuary()'),true);
+ assert.equal(run('dungeonRoom().type'),'entrance');
+}
+function reachWaterBoss(run){
+ enterWaterByFoot(run);
+ for(let i=0;i<5&&run('dungeonRoom().type!=="boss"');i++){
+  if(run('!dungeon.cleared'))clearCaveCombat(run);
+  cavePass(run,'dungeonRoom().next');
+ }
+ assert.ok(run('es[0].waterBoss'));
+}
+
+test('Le passage nord et l’indication de la Doyenne apparaissent après la première sortie gagnée de la Grotte', () => {
+ const data=caveSave('claimed');
+ let {run,element}=boot(data,undefined,undefined,true);
+ assert.equal(run('openVillagePassages().length'),3);
+ assert.equal(run('enterWaterSanctuary(42)'),false);
+ stepInto(run,'waterGate',true);
+ assert.equal(run('villageState.active'),true);
+ reachScarab(run);leaveScarabWin(run);walkHomeFromClearing(run);
+ assert.equal(run('openVillagePassages().length'),4);
+ assert.match(element('villageGuide').textContent,/↑ Sanctuaire/);
+ element('questButton').onclick();
+ assert.equal(element('waterQuestHint').hidden,false);
+ assert.match(element('waterQuestHint').textContent,/nord du village/);
+ assert.equal(run('enterWaterSanctuary(42)'),false,'Le dialogue est modal');
+ element('closeQuest').onclick();
+ stepInto(run,'waterGate',true,105);
+ assert.equal(run('villageState.active'),true,'Le mur reste fermé loin de l’entrée');
+ ({run,element}=boot(data,undefined,undefined,true));
+ enterWaterByFoot(run);
+ assert.match(element('dungeonInfo').textContent,/Sanctuaire · Seuil/);
+ assert.equal(element('restart').disabled,true);
+ assert.equal(element('dungeon').hidden,true);
+ assert.equal(run('dungeon.passages.some(d=>atPassage(d,p.x,p.y))'),false);
+});
+
+test('Le Sanctuaire varie à chaque tentative et le repli physique depuis un combat revient au nord du village', () => {
+ const {run,element}=boot(waterSave(),undefined,undefined,true);
+ run('const beforeWaterMath=Math.random;Math.random=()=>.323');
+ try{
+  enterWaterByFoot(run,false);
+  const a=run('caveLayout(dungeon.rooms)');
+  assert.equal(run('dungeon.rooms.filter(r=>r.type==="treasure").length'),1);
+  cavePass(run,'dungeonRoom().next');
+  assert.match(element('dungeonInfo').textContent,/Galerie inondée/);
+  const id=run('dungeon.index');
+  assert.equal(run('dungeon.cleared'),false);
+  assert.match(element('mapTiles').attrs['aria-label'],/Passages ouverts.*Retour/);
+  cavePass(run,'dungeonRoom().next');
+  assert.equal(run('dungeon.index'),id);
+  cavePass(run,'dungeonRoom().back');cavePass(run,'null');
+  assert.equal(run('villageState.active'),true);
+  assert.equal(run('p.x'),407);assert.equal(run('p.y'),217);
+  enterWaterByFoot(run);
+  assert.notEqual(run('caveLayout(dungeon.rooms)'),a);
+  assert.equal(run('dungeon.rooms.filter(r=>r.visited).length'),1);
+ }finally{run('Math.random=beforeWaterMath');}
+});
+
+test('La charge de la Tortue verrouille sa direction, laisse esquiver sur le côté et ne frappe qu’une fois', () => {
+ const {run,element}=boot(waterSave(),undefined,undefined,true);
+ reachWaterBoss(run);
+ run('joyStop();keys={};const turtle=es[0];p.x=turtle.x+100;p.y=turtle.y;update(1.16)');
+ assert.equal(run('turtle.phase'),'wind');
+ assert.equal(run('p.hp'),100);
+ assert.match(element('passageHint').textContent,/Quitte la ligne/);
+ run('p.y=turtle.y+30;update(.7)');
+ assert.equal(run('turtle.phase'),'wind');
+ assert.equal(run('turtle.angle'),0);
+ assert.equal(run('turtle.x'),320);
+ run('update(.25);for(let i=0;i<18;i++)update(.04)');
+ assert.equal(run('turtle.phase'),'open');
+ assert.equal(run('p.hp'),100);
+ assert.match(element('passageHint').textContent,/Flancs ouverts/);
+
+ run('turtle.phase="guard";turtle.time=.02;p.x=turtle.x-67;p.y=turtle.y;update(.03);update(.98)');
+ assert.equal(run('turtle.phase'),'charge');
+ for(let i=0;i<18;i++)run('update(.04)');
+ assert.equal(run('p.hp'),82);
+ assert.equal(run('turtle.contact'),true);
+ assert.equal(run('turtle.phase'),'open');
+ assert.doesNotThrow(()=>run('draw()'));
+});
+
+test('En pause la ligne ne progresse pas ; l’esquive peut traverser une charge sans prendre de dégâts', () => {
+ const {run,element}=boot(waterSave(),undefined,undefined,true);
+ reachWaterBoss(run);
+ run('keys={};joyStop();const turtle=es[0];p.x=turtle.x+38;p.y=turtle.y;update(1.16);update(.95)');
+ assert.equal(run('turtle.phase'),'charge');
+ run('paused=true;update(.04)');
+ assert.equal(run('turtle.travel'),0);
+ run('paused=false;p.a=-Math.PI/2');
+ element('dodge').onpointerdown();
+ run('for(let i=0;i<19;i++)update(.04)');
+ assert.equal(run('p.hp'),100);
+ assert.equal(run('turtle.phase'),'open');
+});
+
+for(const [kind,name] of [[0,'l’épée'],[1,'la hache'],[2,'la lance']])test('La Tortue peut être vaincue avec '+name+' en frappant son flanc au bon moment', () => {
+ const data=waterSave({gold:81,guardianQuest:'active',equipped:kind});
+ const {run,element}=boot(data,undefined,undefined,true);
+ reachWaterBoss(run);
+ assert.equal(run('weapon'),kind);
+ run('keys={};joyStop();const turtle=es[0];p.x=turtle.x+37;p.y=turtle.y;p.a=Math.PI;charge=100;attack()');
+ assert.equal(run('turtle.hp'),144,'La carapace résiste pendant la garde');
+ cavePass(run,'null');
+ assert.equal(run('inWaterSanctuary()'),true);
+ run('keys={};joyStop();');
+ for(let i=0;i<8&&run('!dungeon.cleared');i++){
+  // Observe the actual charge finish, avoiding its path and repositioning to the flank.
+  run('if(turtle.phase!=="guard")update(3);p.x=turtle.x>370?turtle.x-85:turtle.x+85;p.y=turtle.y;update(1.3);p.y=turtle.y+35;update(.95);for(let tick=0;tick<17&&turtle.phase==="charge";tick++)update(.04)');
+  assert.equal(run('turtle.phase'),'open');
+  if(i===0){
+   run('p.x=turtle.x+Math.sign(turtle.dx)*30;p.y=turtle.y;p.a=Math.atan2(0,turtle.x-p.x);charge=100;slash=0;attack()');
+   assert.equal(run('turtle.hp'),144,'La face reste protégée, même après la charge');
+  }
+  run('p.x=turtle.x;p.y=turtle.y+(weapon===2?64:32);p.a=-Math.PI/2;charge=100;slash=0');
+  element('attack').onpointerdown({pointerId:6});element('attack').onpointerup();
+ }
+ assert.equal(run('dungeon.cleared'),true);
+ assert.equal(run('guardianQuest'),'active','Ne valide pas la quête des ruines');
+ assert.match(element('mapTiles').attrs['aria-label'],/Vers le village/);
+ cavePass(run,'null');
+ assert.equal(run('villageState.active'),true);
+ assert.match(element('dungeonInfo').textContent,/Sanctuaire terminé !.*(Épée|Hache)/);
+ assert.equal(run('ws.length'),4);
+ assert.equal(run('walletGold'),81);
+ assert.equal(boot(data).run('ws.length'),4);
+});
+
+test('En cas de défaite, le retour se fait au nord sans perdre le coffre, l’équipement ni l’accès', () => {
+ const {run,element}=boot(waterSave({gold:17,equipped:2}),undefined,undefined,true);
+ enterWaterByFoot(run);
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="treasure").id)');
+ assert.equal(element('door').onclick(),true);
+ const gold=run('walletGold');
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);const b=es[0];p.x=b.x+15;p.y=b.y;p.hp=4;update(1.2);update(.95);update(.04)');
+ assert.equal(run('villageState.active'),true);
+ assert.equal(run('p.hp'),100);assert.equal(run('p.x'),407);
+ assert.equal(run('walletGold'),gold);
+ assert.equal(run('weapon'),2);
+ assert.equal(run('ownsScarabSpear()'),true);
+ assert.match(element('dungeonInfo').textContent,/sans pénalité/);
+});
+
+test('Les salles du Sanctuaire chargent des décors distincts et les zones précédentes gardent leurs propres règles', () => {
+ const {run}=boot(waterSave(),undefined,undefined,true);
+ enterWaterByFoot(run);run('draw();draw()');
+ assert.equal(run('waterBackdrops.size'),1);
+ cavePass(run,'dungeonRoom().next');run('draw()');
+ assert.equal(run('waterBackdrops.size'),2);
+ assert.equal(run('rootCaveBackdrops.size'),0);
+ cavePass(run,'dungeonRoom().back');cavePass(run,'null');
+ stepInto(run,'villagePassages.find(d=>d.scene==="dungeon")',true);
+ assert.equal(run('retreatDungeon()'),false);
+ assert.equal(run('dungeon.region'),'ruins');
+ assert.equal(run('dungeon.passages.some(d=>d.leaveWater)'),false);
+});

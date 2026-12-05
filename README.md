@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.11 (Lance du Scarabée)
+## Version actuelle : V0.12 (Sanctuaire des eaux)
+
+- Après la première sortie victorieuse face au Scarabée, la Doyenne indique un nouveau passage au **nord du village**. Les joueurs qui ont déjà la Lance du Scarabée peuvent y aller directement.
+- Les galeries de pierre bleue changent de plan à chaque expédition. Il y a un coffre en détour, pas d’énigme et le retour reste ouvert à pied, même pendant un combat.
+- Face à la **Tortue d’ardoise**, sors de la ligne qui annonce sa charge. Ses deux flancs se dévoilent juste après : frappe sur le côté. L’épée, la hache et la lance fonctionnent. La sortie éclairée donne le butin et ramène au village.
+
+## V0.11 : Lance du Scarabée
 
 - La première fois que tu bats le Scarabée des racines **et prends la sortie éclairée**, sa lance est ajoutée au sac. Le trophée est unique, ne peut pas être vendu et ne prend pas la place d’une autre arme. Les victoires suivantes donnent le butin habituel.
 - Équipe la lance dans le **Sac** ou avec le bouton de changement d’arme. Elle atteint plus loin que l’épée, mais ne touche que droit devant, même en charge. La forge du village peut aussi l’améliorer.
