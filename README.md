@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.15 (Installation et hors ligne)
+## Version actuelle : V0.16 (La Fontaine des sources)
+
+- Après avoir vaincu la **Tortue d’ardoise**, traverse la **sortie éclairée** du Sanctuaire pour emporter la **Pierre de source**. La Doyenne explique l’objectif si tu lui parles avant, mais ce n’est pas obligatoire. Une victoire dans une version antérieure n’accorde pas rétroactivement la pierre.
+- Au village, parle à la **Doyenne** puis choisis **Donner la Pierre de source**. L’eau revient dans la fontaine et le premier chapitre se termine. La fontaine reste animée uniquement dans cette partie, même après rechargement. Les donjons restent rejouables.
+- La pierre n’occupe pas le sac et ne se récupère qu’une fois. Le butin habituel et les deux autres quêtes restent inchangés. Pour transférer une partie ayant obtenu la pierre, mets également à jour l’app ou le navigateur de destination en V0.16.
+
+## V0.15 : Installation et hors ligne
 
 - Sur iPhone : ouvre [Brumelande](https://orkham.github.io/brumelande/) dans Safari, touche **Partager → Sur l’écran d’accueil**, active **Ouvrir comme app web** si l’option apparaît, puis touche **Ajouter**. Sur un navigateur compatible sur Android ou ordinateur, utilise l’option d’installation du navigateur ou **Parties → Installation et transfert des parties → Installer** lorsqu’elle est proposée.
 - Lance une première fois le jeu **depuis l’icône avec Internet**. Au village, **Parties → Installation et transfert des parties** indique quand le hors ligne est prêt. Tu peux ensuite relancer sans réseau tant que le navigateur conserve les fichiers du jeu.

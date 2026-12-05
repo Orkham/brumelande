@@ -2507,3 +2507,113 @@ test('Si le stockage échoue pendant l’import, les ajouts déjà écrits sont 
  assert.equal(installed.run('restoreSaveTransfer(fileContents).ok'),false);
  assert.equal(dest.size,0);
 });
+
+function finishWaterForFountain(run){
+ reachWaterBoss(run);
+ run('joyStop();keys={};const finalWater=es[0];finalWater.hp=1;finalWater.phase="open";finalWater.time=1;finalWater.dx=1;finalWater.dy=0;p.x=finalWater.x;p.y=finalWater.y+34;charge=100;slash=0;update(.02)');
+ assert.equal(run('dungeon.cleared'),true);
+}
+
+test('La Doyenne indique comment restaurer la fontaine une fois le Sanctuaire accessible',()=>{
+ const closed=familyGame(new Map());
+ closed.element('questButton').onclick();
+ assert.equal(closed.element('fountainQuestCard').hidden,true);
+ const opened=familyGame(waterSave());
+ opened.element('questButton').onclick();
+ assert.equal(opened.element('fountainQuestCard').hidden,false);
+ assert.equal(opened.element('fountainQuestAction').hidden,true);
+ assert.match(opened.element('fountainQuestGoal').textContent,/sortie éclairée.*Pierre de source/);
+ assert.equal(opened.run('fountainQuest'),'dry');
+});
+
+test('Il faut sortir par la lumière, pas simplement vaincre la Tortue ni repartir par le passage de repli',()=>{
+ const {run,element}=familyGame(waterSave());
+ finishWaterForFountain(run);
+ assert.equal(run('fountainQuest'),'dry');
+ assert.match(element('passageHint').textContent,/Pierre de source/);
+ run('const retreat=dungeon.passages.find(p=>p.id!==null);dungeonTravel(retreat.id)');
+ assert.equal(run('fountainQuest'),'dry');
+ run('enterVillage()');
+ assert.equal(run('fountainQuest'),'dry');
+});
+
+test('La sortie éclairée remet la Pierre et le butin, puis la Doyenne restaure la fontaine une seule fois',()=>{
+ const storage=waterSave({gold:50}),game=familyGame(storage);
+ finishWaterForFountain(game.run);
+ cavePass(game.run,'null');
+ assert.equal(game.run('villageState.active&&fountainQuest==="stone"'),true);
+ assert.equal(game.run('ws.length'),4);
+ assert.match(game.element('villageGuide').textContent,/Pierre de source.*Doyenne/);
+ const restored=familyGame(storage);
+ assert.equal(restored.run('fountainQuest'),'stone');
+ restored.element('questButton').onclick();
+ assert.equal(restored.element('fountainQuestAction').hidden,false);
+ restored.element('fountainQuestAction').onclick();
+ assert.match(restored.element('fountainQuestStatus').textContent,/Chapitre terminé/);
+ assert.equal(restored.element('fountainQuestAction').hidden,true);
+ assert.equal(restored.run('restoreFountain()'),'');
+ restored.element('closeQuest').onclick();
+ assert.equal(restored.run('walletGold'),50);
+ const resumed=familyGame(storage);
+ assert.equal(resumed.run('fountainQuest'),'flowing');
+ assert.equal(pickSlot(resumed,2),true);
+ assert.equal(resumed.run('fountainQuest'),'dry');
+ assert.equal(pickSlot(resumed,1),true);
+ assert.equal(resumed.run('fountainQuest'),'flowing');
+});
+
+test('Refaire le Sanctuaire conserve l’état de la fontaine et donne le butin habituel',()=>{
+ const game=familyGame(waterSave({fountainQuest:'flowing'}));
+ finishWaterForFountain(game.run);
+ cavePass(game.run,'null');
+ assert.equal(game.run('fountainQuest'),'flowing');
+ assert.equal(game.run('ws.length'),4);
+ assert.doesNotMatch(game.element('dungeonInfo').textContent,/Pierre de source/);
+});
+
+test('Un échec de sauvegarde laisse la sortie et la remise de la Pierre réessayables',()=>{
+ const storage=waterSave(),game=familyGame(storage);
+ finishWaterForFountain(game.run);
+ game.ctx.localStorage.setItem=()=>{throw Error('quota');};
+ assert.equal(game.run('dungeonDoor()'),false);
+ assert.equal(game.run('inWaterSanctuary()&&fountainQuest==="dry"'),true);
+ assert.match(game.element('passageHint').textContent,/non sauvegardée/);
+ game.ctx.localStorage.setItem=(k,v)=>storage.set(k,v);
+ assert.equal(game.run('dungeonDoor()'),true);
+ game.element('questButton').onclick();
+ game.ctx.localStorage.setItem=()=>{throw Error('quota');};
+ game.element('fountainQuestAction').onclick();
+ assert.equal(game.run('fountainQuest'),'stone');
+ assert.equal(game.element('fountainQuestAction').hidden,false);
+ game.ctx.localStorage.setItem=(k,v)=>storage.set(k,v);
+ game.element('fountainQuestAction').onclick();
+ assert.equal(game.run('fountainQuest'),'flowing');
+});
+
+test('La fontaine restaurée est animée et reste lisible avec les mouvements réduits',()=>{
+ const game=boot(waterSave(),undefined,()=>({matches:false}),true);
+ function stamp(run,when){
+  return run('JSON.stringify((()=>{const marks=[];g.fillRect=(...args)=>marks.push([g.fillStyle,...args]);v2.clock='+when+';drawVillageFountain();return marks})())');
+ }
+ const dry=stamp(game.run,0);
+ game.run('fountainQuest="flowing"');
+ const wet=stamp(game.run,0);
+ assert.notEqual(wet,dry);
+ assert.notEqual(stamp(game.run,.40),wet);
+ game.run('reducedMotion.matches=true');
+ assert.equal(stamp(game.run,.40),wet);
+});
+
+test('Le transfert des parties conserve la Pierre ou la fontaine et accepte un fichier V0.15',()=>{
+ const source=familyGame(waterSave({fountainQuest:'flowing'}));
+ const original=source.run('createSaveTransfer()');
+ assert.equal(JSON.parse(original).version,2);
+ const dest=new Map(),receiver=familyGame(dest);
+ receiver.ctx.fileContents=original;
+ assert.equal(receiver.run('restoreSaveTransfer(fileContents).ok'),true);
+ assert.equal(familyGame(dest).run('fountainQuest'),'flowing');
+ const old=new Map(),oldTarget=familyGame(old);
+ oldTarget.ctx.fileContents=JSON.stringify({format:'brumelande-saves',version:1,active:1,slots:[JSON.parse(oldFamilySave),null,null]});
+ assert.equal(oldTarget.run('restoreSaveTransfer(fileContents).ok'),true);
+ assert.equal(familyGame(old).run('fountainQuest'),'dry');
+});
