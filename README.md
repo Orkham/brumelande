@@ -4,7 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.16 (La Fontaine des sources)
+## Version actuelle : V0.17 (Expérience du héros)
+
+- Chaque ennemi vaincu rapporte de l’expérience : **4 XP** en arène, **8 XP** en donjon et **30 XP** pour un boss, y compris le Gardien de la forêt. Les premiers niveaux demandent 24, 36, puis 48 XP supplémentaires ; le maximum est le niveau 10.
+- Chaque niveau ajoute **5 PV max et 1 dégât de base** à toutes les armes. Le bonus de forge s’ajoute toujours au dégât de base, avant les effets de charge. Seuls les nouveaux PV sont rendus à la montée de niveau, sans soin complet.
+- Ouvre **Sac** pour voir le niveau, la jauge d’XP et les bonus. L’XP est sauvegardée pour la partie active dès qu’un ennemi est vaincu et n’est pas perdue à la défaite. Les anciennes parties démarrent au niveau 1 sans perdre leurs armes, leur or ni leurs quêtes.
+- Un export avec XP est au format 3 : ouvre ou actualise le jeu de destination en V0.17 ou ultérieure avant l’import. Les exports V0.15 et V0.16 restent importables.
+
+## V0.16 : La Fontaine des sources
 
 - Après avoir vaincu la **Tortue d’ardoise**, traverse la **sortie éclairée** du Sanctuaire pour emporter la **Pierre de source**. La Doyenne explique l’objectif si tu lui parles avant, mais ce n’est pas obligatoire. Une victoire dans une version antérieure n’accorde pas rétroactivement la pierre.
 - Au village, parle à la **Doyenne** puis choisis **Donner la Pierre de source**. L’eau revient dans la fontaine et le premier chapitre se termine. La fontaine reste animée uniquement dans cette partie, même après rechargement. Les donjons restent rejouables.

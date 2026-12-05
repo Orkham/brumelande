@@ -2134,7 +2134,7 @@ test('La charge de la Tortue verrouille sa direction, laisse esquiver sur le cô
  reachWaterBoss(run);
  run('joyStop();keys={};const turtle=es[0];p.x=turtle.x+100;p.y=turtle.y;update(1.16)');
  assert.equal(run('turtle.phase'),'wind');
- assert.equal(run('p.hp'),100);
+ assert.equal(run('p.hp'),run('playerMaxHp()'));
  assert.match(element('passageHint').textContent,/Quitte la ligne/);
  run('p.y=turtle.y+30;update(.7)');
  assert.equal(run('turtle.phase'),'wind');
@@ -2142,13 +2142,13 @@ test('La charge de la Tortue verrouille sa direction, laisse esquiver sur le cô
  assert.equal(run('turtle.x'),320);
  run('update(.25);for(let i=0;i<18;i++)update(.04)');
  assert.equal(run('turtle.phase'),'open');
- assert.equal(run('p.hp'),100);
+ assert.equal(run('p.hp'),run('playerMaxHp()'));
  assert.match(element('passageHint').textContent,/Flancs ouverts/);
 
  run('turtle.phase="guard";turtle.time=.02;p.x=turtle.x-67;p.y=turtle.y;update(.03);update(.98)');
  assert.equal(run('turtle.phase'),'charge');
  for(let i=0;i<18;i++)run('update(.04)');
- assert.equal(run('p.hp'),82);
+ assert.equal(run('p.hp'),run('playerMaxHp()')-18);
  assert.equal(run('turtle.contact'),true);
  assert.equal(run('turtle.phase'),'open');
  assert.doesNotThrow(()=>run('draw()'));
@@ -2157,6 +2157,7 @@ test('La charge de la Tortue verrouille sa direction, laisse esquiver sur le cô
 test('En pause la ligne ne progresse pas ; l’esquive peut traverser une charge sans prendre de dégâts', () => {
  const {run,element}=boot(waterSave(),undefined,undefined,true);
  reachWaterBoss(run);
+ const hpBefore=run('p.hp');
  run('keys={};joyStop();const turtle=es[0];p.x=turtle.x+38;p.y=turtle.y;update(1.16);update(.95)');
  assert.equal(run('turtle.phase'),'charge');
  run('paused=true;update(.04)');
@@ -2164,7 +2165,7 @@ test('En pause la ligne ne progresse pas ; l’esquive peut traverser une charge
  run('paused=false;p.a=-Math.PI/2');
  element('dodge').onpointerdown();
  run('for(let i=0;i<19;i++)update(.04)');
- assert.equal(run('p.hp'),100);
+ assert.equal(run('p.hp'),hpBefore);
  assert.equal(run('turtle.phase'),'open');
 });
 
@@ -2172,6 +2173,7 @@ for(const [kind,name] of [[0,'l’épée'],[1,'la hache'],[2,'la lance']])test('
  const data=waterSave({gold:81,guardianQuest:'active',equipped:kind});
  const {run,element}=boot(data,undefined,undefined,true);
  reachWaterBoss(run);
+ const hpBefore=run('p.hp');
  assert.equal(run('weapon'),kind);
  run('keys={};joyStop();const turtle=es[0];p.x=turtle.x+37;p.y=turtle.y;p.a=Math.PI;charge=100;attack()');
  assert.equal(run('turtle.hp'),144,'La carapace résiste pendant la garde');
@@ -2447,7 +2449,7 @@ test('La Tortue ne dépense pas la charge automatique avant qu’un flanc soit o
  assert.equal(run('autoTurtle.hp'),144);
  assert.equal(run('charge'),100);
  run('p.x=autoTurtle.x;p.y=autoTurtle.y+36;update(.01)');
- assert.equal(run('autoTurtle.hp'),124);
+ assert.equal(run('autoTurtle.hp'),144-run('weaponDamage(ws[weapon])'));
  assert.equal(run('charge'),0);
 });
 
@@ -2616,4 +2618,122 @@ test('Le transfert des parties conserve la Pierre ou la fontaine et accepte un f
  oldTarget.ctx.fileContents=JSON.stringify({format:'brumelande-saves',version:1,active:1,slots:[JSON.parse(oldFamilySave),null,null]});
  assert.equal(oldTarget.run('restoreSaveTransfer(fileContents).ok'),true);
  assert.equal(familyGame(old).run('fountainQuest'),'dry');
+});
+
+test('Le Sac montre le niveau 1 pour une ancienne partie sans changer ses acquis',()=>{
+ const storage=waterSave({gold:127,fountainQuest:'flowing'}),raw=storage.get(legacyInventoryKey);
+ const game=familyGame(storage);
+ assert.equal(game.element('bag').onclick(),true);
+ assert.match(game.element('xpReadout').textContent,/Niveau 1 · 0\/24 XP · 100 PV max · \+0 dégâts/);
+ assert.equal(game.element('xpMeter').max,24);
+ assert.equal(game.element('xpMeter').value,0);
+ assert.equal(game.run('walletGold+":"+fountainQuest+":"+ownsScarabSpear()'),'127:flowing:true');
+ assert.equal(storage.get(legacyInventoryKey),raw);
+});
+
+test('En arène, seuls les ennemis vaincus donnent de l’XP et chaque ennemi touché est compté une fois',()=>{
+ const storage=new Map(),{run}=boot(storage);
+ run('p.x=300;p.y=170;p.a=0;charge=100;es=[{x:330,y:169,hp:1,k:0},{x:329,y:177,hp:20,k:1},{x:600,y:290,hp:3,k:0}]');
+ assert.equal(run('experience'),0);
+ run('attack()');
+ assert.equal(run('es.length'),1);
+ assert.equal(run('experience'),8);
+ assert.equal(JSON.parse(storage.get(legacyInventoryKey)).experience,8);
+ run('slash=0;charge=100;attack()');
+ assert.equal(run('experience'),8);
+});
+
+test('Le niveau s’applique sans soigner les dégâts déjà reçus, et se cumule avec la forge et la charge',()=>{
+ const storage=new Map([[legacyInventoryKey,JSON.stringify({items:[],experience:20,starterForge:[2,0]})]]);
+ const {run,element}=boot(storage);
+ run('p.x=300;p.y=170;p.a=0;p.hp=42;es=[{x:332,y:166,hp:24,k:0},{x:350,y:180,hp:100,k:1}];attack()');
+ assert.equal(run('experience+":"+heroLevel()+":"+playerMaxHp()+":"+p.hp'), '24:2:105:47');
+ assert.match(element('levelStatus').textContent,/Niveau 2.*105 PV max.*\+1 dégât/);
+ run('slash=0;charge=100;hold=.8;es[0].x=330;es[0].y=170;attack()');
+ assert.equal(run('es[0].hp'),55,'Le coup chargé applique son multiplicateur sur 20 + 4 de forge + 1 de niveau');
+ assert.equal(run('weaponDamage(ws[1])'),37);
+});
+
+test('Une victoire de vague, une potion et le retour au village respectent le plafond de PV du niveau courant',()=>{
+ const storage=new Map([[legacyInventoryKey,JSON.stringify({items:[],experience:24})]]),{run}=boot(storage);
+ assert.equal(run('p.hp'),105);
+ run('p.x=300;p.y=170;p.a=0;p.hp=96;es=[{x:332,y:166,hp:1,k:0}];attack()');
+ assert.equal(run('wave+":"+p.hp'),'2:105');
+ run('enterDungeon(27);p.hp=99;drinkPotion()');
+ assert.equal(run('p.hp'),105);
+ run('p.hp=0;update(.02)');
+ assert.equal(run('villageState.active && p.hp===105 && experience===28'),true);
+ assert.equal(familyGame(storage).run('experience'),28);
+});
+
+test('Le donjon donne 8 XP par ennemi et 30 XP au boss même sans prendre la sortie',()=>{
+ const storage=new Map(),{run}=familyGame(storage);
+ run('enterDungeon(27);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="combat"));p.x=300;p.y=170;p.a=0;charge=100;es=[{x:332,y:166,hp:1,k:0},{x:598,y:235,hp:80,k:0}];attack()');
+ assert.equal(run('experience'),8);
+ run('loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="boss"));p.x=300;p.y=170;p.a=0;es=[{x:332,y:166,hp:1,k:2}];attack();attack()');
+ assert.equal(run('experience+":"+heroLevel()+":"+dungeon.cleared'),'38:2:true');
+ assert.equal(JSON.parse(storage.get(legacyInventoryKey)).experience,38);
+});
+
+test('Le Gardien de la forêt rapporte son XP avec la progression de quête, sans doublon',()=>{
+ const storage=new Map(),{run,element}=familyGame(storage);
+ startForestQuest(run,element);walkToClearing(run);
+ run('const treeGuardXp=forestState.boss;p.x=treeGuardXp.x-30;p.y=treeGuardXp.y;treeGuardXp.hp=20;update(.01);update(.01)');
+ const record=JSON.parse(storage.get(legacyInventoryKey));
+ assert.equal(record.experience,30);
+ assert.equal(record.forestQuest,'ready');
+});
+
+test('XP, jauge, PV et bonus ne passent pas d’une sauvegarde à l’autre ni ne se rejouent au chargement',()=>{
+ const storage=new Map(),game=familyGame(storage);
+ game.run('gainExperience(57)');
+ assert.equal(pickSlot(game,2),true);
+ assert.equal(game.run('experience+":"+p.hp+":"+weaponDamage(ws[0])'),'0:100:20');
+ assert.equal(game.element('levelStatus').textContent,'');
+ game.run('gainExperience(60)');
+ assert.equal(pickSlot(game,3),true);
+ let restored=familyGame(storage);
+ assert.equal(restored.run('activeSlot+":"+heroLevel()+":"+p.hp'),'3:1:100');
+ assert.equal(pickSlot(restored,1),true);
+ restored.element('bag').onclick();
+ assert.match(restored.element('xpReadout').textContent,/Niveau 2 · 33\/36 XP/);
+ assert.equal(restored.element('xpMeter').value,33);
+ restored.element('closeBag').onclick();
+ assert.equal(pickSlot(restored,2),true);
+ assert.equal(restored.run('experience+":"+heroLevel()+":"+p.hp+":"+weaponDamage(ws[0])'),'60:3:110:22');
+});
+
+test('Le niveau 10 plafonne l’XP, les PV et les dégâts, y compris si plusieurs paliers sont traversés',()=>{
+ const {run,element}=familyGame(new Map());
+ run('p.hp=45;gainExperience(10000);openBag()');
+ assert.equal(run('heroLevel()+":"+playerMaxHp()+":"+p.hp+":"+weaponDamage(ws[0])'),'10:145:90:29');
+ assert.match(element('xpReadout').textContent,/Niveau 10 · niveau maximum/);
+ assert.equal(element('xpMeter').value,1);
+ assert.equal(run('gainExperience(8)'),false);
+ assert.equal(run('experience'),run('xpForLevel(10)'));
+});
+
+test('Le transfert v3 importe l’XP dans le bon emplacement et cale immédiatement la vie au bon niveau',async()=>{
+ const source=familyGame(new Map([[slot2Key,JSON.stringify({items:[],experience:60,forestQuest:'claimed',fountainQuest:'flowing'})],[activeSaveKey,'2']]));
+ const raw=source.run('createSaveTransfer()');
+ assert.equal(JSON.parse(raw).version,3);
+ const dest=new Map(),game=familyGame(dest);
+ assert.equal(game.element('savesButton').onclick(),true);
+ game.element('saveFile').files=[{size:raw.length,text:async()=>raw}];
+ await game.element('saveFile').onchange();
+ assert.equal(game.run('activeSlot+":"+experience+":"+p.hp+":"+fountainQuest'),'2:60:110:flowing');
+ assert.equal(dest.has(legacyInventoryKey),false);
+ assert.equal(JSON.parse(dest.get(slot2Key)).experience,60);
+});
+
+test('Le transfert rejette l’XP invalide ou incompatible avant toute écriture',()=>{
+ const dest=new Map(),game=familyGame(dest);
+ const base={format:'brumelande-saves',version:3,active:1};
+ for(const value of [-1,24.5,'24',null,10001]){
+  game.ctx.badXpTransfer=JSON.stringify({...base,slots:[{items:[],experience:value},null,null]});
+  assert.equal(game.run('restoreSaveTransfer(badXpTransfer).ok'),false);
+ }
+ game.ctx.badXpTransfer=JSON.stringify({...base,version:2,slots:[{items:[],experience:24},null,null]});
+ assert.equal(game.run('restoreSaveTransfer(badXpTransfer).ok'),false);
+ assert.equal(dest.size,0);
 });
