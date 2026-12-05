@@ -2768,10 +2768,10 @@ test('Les textures régionales sont déterministes, différentes et sans mutatio
  assert.notEqual(run('stampBackdrop(()=>makeRootCaveBackdrop("boss"))'),run('stampBackdrop(()=>makeWaterBackdrop("boss"))'));
  run('enterDungeon(27);');
  const snap='JSON.stringify({p,es,wave,charge,dungeon,forestState,experience})';
- const before=run(snap);
+ const before=run(snap),saved=[...storage];
  run('draw();draw()');
  assert.equal(run(snap),before);
- assert.equal(storage.size,0);
+ assert.deepEqual([...storage],saved);
 });
 
 test('Les passages lisibles dessinent un pictogramme dans la bonne direction sans déplacer la zone active',()=>{
@@ -2890,4 +2890,230 @@ test('Un choc sur la carapace fermée est visible sans infliger de dégâts ou d
  assert.equal(run('lastImpact.kind+":"+lastImpact.charged'),'guard:true');
  run('enterVillage()');
  assert.equal(run('lastImpact'),null);
+});
+
+function makeBridgeGame(extra={}){
+ return familyGame(waterSave({forestQuest:'claimed',...extra}));
+}
+function approachLatch({run},y=292){
+ run(`enterForest(forestGuardianRoom);p.x=514;p.y=${y};keys={ArrowRight:true};update(.04);keys={}`);
+}
+test('Le loquet exige la lance équipée, la portée, la direction et la charge pleine',()=>{
+ const game=makeBridgeGame(),{run}=game;
+ approachLatch(game);
+ assert.equal(run('bridgeOpen'),false,'Posséder la lance ne suffit pas');
+ run('equipItem(2);p.x=514;p.y=232;charge=100;keys={ArrowRight:true};update(.04)');
+ assert.equal(run('bridgeOpen'),false,'Le loquet doit être dans l’axe');
+ run('p.x=539;p.y=292;keys={ArrowLeft:true};update(.04)');
+ assert.equal(run('bridgeOpen'),false,'Il faut se diriger vers le loquet');
+ run('p.x=516;p.y=292;keys={ArrowRight:true};charge=70;update(.04)');
+ assert.equal(run('bridgeOpen'),false);
+ run('charge=100;update(.04);keys={}');
+ assert.equal(run('bridgeOpen'),true);
+ assert.equal(run('lastImpact.kind'),'guard');
+});
+test('La passerelle est franchissable dans les deux sens sans la lance une fois ouverte',()=>{
+ const game=makeBridgeGame(),{run}=game;
+ run('equipItem(2);charge=100');approachLatch(game);
+ assert.equal(run('bridgeOpen'),true);
+ run('equipItem(0);p.x=611;p.y=292;keys={ArrowRight:true};update(.04)');
+ assert.equal(run('villageState.active && p.x===villageBridge.spawnX'),true);
+ run('p.x=villageBridge.x;p.y=309;keys={ArrowDown:true};update(.04)');
+ assert.equal(run('forestState.active&&forestState.index===forestGuardianRoom&&p.y===forestBridge.y'),true);
+});
+test('La passerelle est propre à la partie et les sauvegardes sans lance ne peuvent pas l’activer',()=>{
+ const source=waterSave({forestQuest:'claimed',bridgeOpen:true}),game=familyGame(source);
+ assert.equal(game.run('openVillagePassages().some(d=>d.scene==="bridge")'),true);
+ assert.ok(pickSlot(game,2));
+ assert.equal(game.run('bridgeOpen'),false);
+ assert.ok(pickSlot(game,1));
+ assert.equal(game.run('bridgeOpen'),true);
+ const invalid=familyGame(new Map([[legacyInventoryKey,JSON.stringify({items:[],bridgeOpen:true})]]));
+ assert.equal(invalid.run('bridgeOpen'),false);
+ assert.equal(invalid.run('tryBridgeLatch(1)'),false);
+});
+test('Une erreur de sauvegarde laisse l’ouverture du loquet réessayable',()=>{
+ const game=makeBridgeGame(),{run,ctx}=game;
+ run('equipItem(2);charge=100');
+ const write=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw Error('quota');};
+ approachLatch(game);
+ assert.equal(run('bridgeOpen'),false);
+ assert.equal(run('charge'),100);
+ ctx.localStorage.setItem=write;
+ run('p.x=515;p.y=292;keys={ArrowRight:true};update(.04)');
+ assert.equal(run('bridgeOpen'),true);
+});
+test('L’export v4 restitue la passerelle sans recréer de progression dans les autres parties',()=>{
+ const game=makeBridgeGame({bridgeOpen:true}),target=familyGame(new Map());
+ const raw=game.run('createSaveTransfer()');
+ assert.equal(JSON.parse(raw).version,4);
+ target.ctx.bridgeFile=raw;
+ assert.equal(target.run('restoreSaveTransfer(bridgeFile).ok'),true);
+ assert.equal(target.run('loadInventory();bridgeOpen'),true);
+ const broken=JSON.parse(raw);broken.version=3;
+ target.ctx.bridgeFile=JSON.stringify(broken);
+ assert.equal(target.run('restoreSaveTransfer(bridgeFile).ok'),false);
+});
+
+test('Chaque donjon a un repère distinct sur le trajet principal, sans modifier la variation des plans',()=>{
+ const {run}=boot();
+ for(const [region,landmark] of [['ruins','mosaic'],['cave','roots'],['water','balcony']]){
+  const summary=run(`JSON.stringify([7,27,943,9434,593453].map(seed=>{
+   const rooms=dungeonGenerator(seed,"${region}");const r=rooms.filter(x=>x.landmark);
+   return [r.length,r[0].landmark,r[0].id,r[0].detour,rooms[0].next,caveLayout(rooms)];
+  }))`);
+  const data=JSON.parse(summary);
+  assert.ok(data.every(r=>r[0]===1&&r[1]===landmark&&r[2]===r[4]&&!r[3]));
+  assert.ok(new Set(data.map(r=>r[5])).size>1);
+ }
+});
+test('En entrant dans une salle-repère, son nom s’affiche et son décor est dessiné avant le combat',()=>{
+ const {run,drawCalls,element}=familyGame(waterSave());
+ run('enterWaterSanctuary(27);dungeonTravel(dungeonRoom().next);draw()');
+ assert.match(element('dungeonInfo').textContent,/Balcon des eaux/);
+ const backdrop=run('landmarkArt.get("balcony")');
+ assert.ok(drawCalls.some(d=>d[0]===backdrop));
+ assert.equal(run('dungeon.cleared'),false);
+ assert.ok(run('es.length')>=1);
+});
+
+test('L’établi de la forge persiste après la première amélioration, sans changer son prix',()=>{
+ const storage=waterSave({gold:30}),game=familyGame(storage);
+ assert.equal(game.run('forgeWorkshop'),false);
+ game.run('openForge();upgradeWeapon(0,0);closeForge()');
+ assert.equal(game.run('forgeWorkshop&&walletGold===10&&weaponDamage(ws[0])===22'),true);
+ assert.equal(familyGame(storage).run('forgeWorkshop'),true);
+ assert.ok(pickSlot(game,2));assert.equal(game.run('forgeWorkshop'),false);
+ assert.ok(pickSlot(game,1));assert.equal(game.run('forgeWorkshop'),true);
+});
+test('Un échec de sauvegarde n’ouvre pas l’établi et l’ancien équipement amélioré le débloque',()=>{
+ const storage=waterSave({gold:30}),game=familyGame(storage);
+ game.ctx.localStorage.setItem=()=>{throw Error('quota');};
+ assert.equal(game.run('openForge();upgradeWeapon(0,0)'),'unsaved');
+ assert.equal(game.run('!forgeWorkshop&&walletGold===30&&forgeLevel(ws[0].forge)===0'),true);
+ const legacy=familyGame(new Map([[legacyInventoryKey,JSON.stringify({items:[],starterForge:[1,0]})]]));
+ assert.equal(legacy.run('forgeWorkshop'),true);
+});
+test('Le jardin orne la fontaine seulement après sa restauration',()=>{
+ const {run}=familyGame(waterSave());
+ run('globalThis.blooms=[];g.fillRect=()=>blooms.push(g.fillStyle);drawVillageProgress()');
+ assert.equal(run('blooms.length'),0);
+ assert.equal(run('fountainQuest="flowing";drawVillageProgress();blooms.includes("#d58662")'),true);
+});
+
+test('Le carnet donne l’objectif et le lieu à partir de la progression réelle',()=>{
+ const game=familyGame(waterSave({fountainQuest:'stone'})),{run,element}=game;
+ element('bag').onclick();
+ assert.match(element('journalGoal').textContent,/Pierre de source/);
+ assert.match(element('journalWhere').textContent,/Village.*Doyenne/);
+ element('closeBag').onclick();
+ run('fountainQuest="flowing";openBag()');
+ assert.match(element('journalGoal').textContent,/Chapitre terminé.*Passerelle/);
+ assert.match(element('journalWhere').textContent,/Clairière/);
+});
+
+test('Le mode Doux ne modifie que les dégâts ennemis et leurs avertissements dans cette partie',()=>{
+ const storage=new Map(),game=familyGame(storage),{run,element}=game;
+ assert.equal(run('enemyDamage(18)+":"+warningTime(.6)+":"+weaponDamage(ws[0])'),'18:0.6:20');
+ assert.equal(element('savesButton').onclick(),true);
+ assert.equal(element('easierMode').onclick(),true);
+ assert.equal(element('easierMode').attrs['aria-pressed'],'true');
+ assert.equal(run('enemyDamage(18)+":"+warningTime(.6)+":"+weaponDamage(ws[0])'),'13:0.75:20');
+ element('closeSaves').onclick();
+ assert.ok(pickSlot(game,2));assert.equal(run('easierCombat'),false);
+ assert.ok(pickSlot(game,1));assert.equal(run('easierCombat'),true);
+ assert.equal(familyGame(storage).run('easierCombat'),true);
+ run('enterArena();p.x=300;p.y=170;es=[{x:309,y:170,hp:80,k:0,wind:.01,cd:0}];update(.02)');
+ assert.equal(run('p.hp'),93);
+});
+
+test('Le mode Doux prolonge réellement la préparation de la Tortue, sans modifier sa vie',()=>{
+ const {run}=familyGame(waterSave({easierCombat:true}));
+ reachWaterBoss(run);
+ run('const patientTurtle=es[0];keys={};joyStop();p.x=patientTurtle.x+100;p.y=patientTurtle.y;patientTurtle.phase="guard";patientTurtle.time=.01;update(.02)');
+ assert.equal(run('patientTurtle.phase'),'wind');
+ assert.equal(run('patientTurtle.time'),.94*1.25);
+ assert.equal(run('patientTurtle.hp'),144);
+});
+
+function resumeViaMenu(game){
+ assert.equal(game.element('savesButton').onclick(),true);
+ assert.equal(game.element('resumeCamp').hidden,false);
+ return game.element('resumeCamp').onclick();
+}
+test('Fermer pendant un combat reprend à la dernière salle sûre dans le même plan',()=>{
+ const storage=new Map(),game=familyGame(storage);
+ game.run('enterDungeon(27);p.hp=83;secureDungeonCamp();dungeonTravel(dungeonRoom().next);p.hp=57');
+ const before=game.run('caveLayout(dungeon.rooms)');
+ assert.equal(game.run('dungeon.cleared'),false);
+ const restored=familyGame(storage);
+ assert.equal(restored.run('villageState.active'),true);
+ assert.match(restored.element('savesButton').textContent,/↶/);
+ assert.equal(resumeViaMenu(restored),true);
+ assert.equal(restored.run('dungeon.active&&dungeon.cleared&&dungeon.index===0&&p.hp===83'),true);
+ assert.equal(restored.run('caveLayout(dungeon.rooms)'),before);
+});
+
+test('Le camp reprend les salles vidées et garde une potion dépensée en combat',()=>{
+ const storage=waterSave(),game=familyGame(storage),{run}=game;
+ run('enterWaterSanctuary(27);dungeonTravel(dungeonRoom().next);p.hp=64;p.x=300;p.y=170;p.a=0;charge=100;es=[{x:330,y:170,hp:1,k:0}];attack()');
+ assert.equal(run('dungeon.cleared'),true);
+ const index=run('dungeon.index');
+ run('dungeonTravel(dungeonRoom().next);p.hp=47;drinkPotion()');
+ assert.equal(run('dungeon.potionReady'),false);
+ const restored=familyGame(storage);
+ assert.equal(resumeViaMenu(restored),true);
+ assert.equal(restored.run('dungeon.index'),index);
+ assert.equal(restored.run('dungeon.potionReady'),false);
+ assert.equal(restored.run('dungeon.cleared&&es.length===0'),true);
+ assert.equal(restored.run('p.hp'),64);
+ assert.equal(restored.run('experience'),8);
+});
+
+test('Le coffre déjà ouvert ne redonne ni or ni objet après la reprise',()=>{
+ const storage=waterSave({gold:5}),game=familyGame(storage);
+ game.run('enterWaterSanctuary(27);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==="treasure"));dungeonDoor()');
+ const before=game.run('walletGold+":"+ws.length+":"+dungeon.coins');
+ const restored=familyGame(storage);
+ assert.equal(resumeViaMenu(restored),true);
+ assert.equal(restored.run('dungeonRoom().opened'),true);
+ assert.equal(restored.run('dungeonDoor()'),false);
+ assert.equal(restored.run('walletGold+":"+ws.length+":"+dungeon.coins'),before);
+});
+
+test('La reprise est propre à la partie et effacée par la défaite ou un retour volontaire',()=>{
+ const storage=new Map(),game=familyGame(storage);
+ game.run('enterDungeon(27)');
+ const restored=familyGame(storage);
+ assert.ok(pickSlot(restored,2));
+ restored.element('savesButton').onclick();
+ assert.equal(restored.element('resumeCamp').hidden,true);
+ restored.element('closeSaves').onclick();
+ assert.ok(pickSlot(restored,1));
+ assert.equal(resumeViaMenu(restored),true);
+ restored.run('p.hp=0;update(.02)');
+ assert.equal(restored.run('currentCamp()'),null);
+ restored.run('enterDungeon(34);exitDungeon()');
+ assert.equal(restored.run('currentCamp()'),null);
+});
+
+test('Une reprise corrompue est ignorée et n’efface pas la progression ordinaire',()=>{
+ const raw=JSON.stringify({items:[],gold:41,experience:24});
+ const storage=new Map([[legacyInventoryKey,raw],['brumelande.expedition.v1.slot1','{"version":1,"region":"__proto__"}']]);
+ const game=familyGame(storage);
+ game.element('savesButton').onclick();
+ assert.equal(game.element('resumeCamp').hidden,true);
+ assert.equal(game.run('resumeDungeonCamp()'),false);
+ assert.equal(game.run('walletGold+":"+heroLevel()'),'41:2');
+ assert.equal(storage.get(legacyInventoryKey),raw);
+});
+
+test('Le camp reconstruit une expédition régionale dont le plan a été réfléchi',()=>{
+ const storage=waterSave(),game=familyGame(storage);
+ game.run('enterWaterSanctuary(27);dungeon.rooms=dungeon.rooms.map(r=>({...r,x:-r.x,y:-r.y}));dungeon.reflected=true;loadDungeonRoom(0)');
+ const before=game.run('caveLayout(dungeon.rooms)');
+ const restored=familyGame(storage);
+ assert.equal(resumeViaMenu(restored),true);
+ assert.equal(restored.run('caveLayout(dungeon.rooms)'),before);
+ assert.equal(restored.run('inWaterSanctuary()'),true);
 });

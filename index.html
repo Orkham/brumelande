@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.19"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.20"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
 :root{--ui-ink:#111f23;--ui-panel:#192d2e;--ui-gold:#d9aa65;--ui-light:#fff1cf;--ui-muted:#b1c2ba}
 button{color:var(--ui-light)}
 button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
@@ -27,6 +27,9 @@ button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
 .bag-section-label{display:block;color:#e7bc83;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
 #equipped{font-weight:750;margin:3px 0 1px!important;color:#fff1d2;overflow-wrap:anywhere}
 #saveStatus{font-size:11px;color:#b8c5bb}
+#journal{font-size:12px}
+#journalGoal{font-weight:750;color:#fff1cf}
+#journalWhere{color:#c6d6c6;margin-top:3px!important}
 #heroProgress{display:grid;grid-template-columns:1fr minmax(75px,32%);gap:3px 10px;align-items:center;font-size:12px}
 #heroProgress .bag-section-label{grid-column:1/-1}
 #xpMeter{width:100%;height:8px;accent-color:#e4b56c;align-self:center}
@@ -113,6 +116,11 @@ button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
 .save-choice:disabled{opacity:.64}
 .save-choice span{font-size:11px;color:#ddd9bd}
 #savesStatus:not(:empty){margin:8px 0 0;color:#ffddaa}
+#saveOptions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:9px}
+#saveOptions button{min-height:44px;border-radius:7px;padding:5px 10px}
+#resumeCamp[hidden]{display:none}
+#easierMode[aria-pressed="true"]{background:#465b40;color:#f6dfa3}
+#modeHint{font-size:11px;color:#c5d3c7}
 #saveTools{margin-top:10px;padding-top:8px;border-top:1px solid #9a855e63}
 #saveTools summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#ffdf9e}
 #saveTools summary::before{content:'▸';margin-right:7px}#saveTools[open] summary::before{content:'▾'}
@@ -121,11 +129,13 @@ button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
 #installGame[hidden]{display:none}
 #saveTools p{margin:0 0 5px}
 @media(max-width:480px){#savesChoices{grid-template-columns:1fr}}
-</style><canvas id="c" width="640" height="360"></canvas><div id="top"><button id="bag" aria-haspopup="dialog" aria-controls="inventory" aria-expanded="false">Sac</button><button id="swap">Épée</button><button id="pause">Ⅱ</button><button id="sound" type="button" aria-label="Son du jeu" aria-pressed="false">♪̸</button><button id="full">⛶</button><button id="restart">↻</button></div><div id="joy"><div id="knob"></div></div><div id="sceneFade" aria-hidden="true"></div><div id="actions"><button id="potion" type="button" aria-keyshortcuts="H" hidden disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18"><path fill="#d5aa64" d="M6 1h6v3H6z"/><path fill="#d3ead5" d="M6 4h6v4h2v2h2v5h-2v2H4v-2H2v-5h2V8h2z"/><path fill="#73b76d" d="M5 10h8v2h2v3H3v-3h2z"/><path fill="#ecf8db" d="M5 10h2v3H5z"/></svg><span id="potionLabel">Potion ×1</span></button><span id="potionStatus" role="status"></span><button id="dodge">Esquive</button><button id="attack" title="Appuie pour frapper, maintiens pour charger. Coup automatique à 100 % si un ennemi est à portée."><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M20 3l-2 7-8 8-4-4 8-8 6-3Z" fill="#fcf1d0" stroke="#38271d" stroke-width="1.5"/><path d="M7 14l4 4M8 17l-4 4" stroke="#d8a456" stroke-width="2.5" stroke-linecap="round"/></svg><span>Attaque</span><span class="attack-auto-label">Auto à 100 %</span></button></div><div id="portrait">BRUMELANDE<br><br>Tourne ton téléphone en mode paysage.</div><div id="dungeonPanel"><button id="dungeon" hidden>Donjon</button><button id="village" style="display:none">Village</button><button id="merchantButton" type="button" aria-haspopup="dialog" aria-controls="market" aria-expanded="false" hidden>Marchand</button><button id="forgeButton" type="button" aria-haspopup="dialog" aria-controls="forge" aria-expanded="false" hidden>Forgeron</button><button id="questButton" type="button" aria-haspopup="dialog" aria-controls="quest" aria-expanded="false" hidden>Doyenne</button><button id="savesButton" type="button" aria-haspopup="dialog" aria-controls="saves" aria-expanded="false" hidden>Parties · 1</button><span id="villageGold" hidden></span><span id="dungeonInfo" tabindex="-1">Arène d'entraînement</span></div><div id="dungeonNav" hidden><button id="door" type="button">Continuer</button><p id="passageHint" role="status" hidden></p></div><aside id="mapPanel" aria-label="Carte du donjon" hidden><button id="mapToggle" type="button" aria-expanded="true" aria-controls="mapTiles">Carte</button><div id="mapTiles" role="img"></div></aside><div id="villageGuide" hidden>Traverse un passage : ← Arène · ↓ Forêt · Donjon →</div><div id="forestGuide" role="status" hidden></div><section id="inventory" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · ÉQUIPEMENT</div><h2 id="bagTitle">Sac d’aventurier</h2></div><button id="closeBag" type="button">Fermer</button></header><div class="bag-scroll" id="bagScroll"><div class="equippedBox" id="heroProgress"><span class="bag-section-label">Progression du héros</span><p id="xpReadout"></p><progress id="xpMeter" aria-label="Expérience vers le niveau suivant" value="0" max="24"></progress></div><div class="equippedBox"><span class="bag-section-label">Arme équipée</span><p id="equipped" tabindex="-1" aria-live="polite"></p><p id="saveStatus"></p></div><p id="bagHint"></p><div id="items" aria-label="Armes disponibles"></div></div></section><section id="market" role="dialog" aria-modal="true" aria-labelledby="marketTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="marketTitle">Marchand du village</h2></div><span id="marketGold" aria-label="Or disponible"></span><button id="closeMarket" type="button">Fermer</button></header><div id="marketScroll"><p id="marketStatus" tabindex="-1" aria-live="polite"></p><div class="market-shelves"><section class="market-shelf"><h3>Acheter</h3><div id="marketStock"></div></section><section class="market-shelf"><h3>Revendre</h3><div id="marketSales"></div></section></div></div></section><section id="forge" role="dialog" aria-modal="true" aria-labelledby="forgeTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="forgeTitle">Forgeron du village</h2></div><span id="forgeGold" aria-label="Or disponible"></span><button id="closeForge" type="button">Fermer</button></header><div id="forgeScroll"><p id="forgeStatus" tabindex="-1" aria-live="polite"></p><div class="market-row"><div class="market-detail"><strong class="market-name" id="forgeWeapon"></strong><span class="market-stats" id="forgePreview"></span></div><button id="forgeUpgrade" class="market-choice" type="button">Améliorer</button></div></div></section><section id="quest" role="dialog" aria-modal="true" aria-labelledby="questTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="questTitle">La doyenne</h2></div><button id="closeQuest" type="button">Fermer</button></header><div id="questScroll"><article id="questCard"><canvas id="elderPortrait" width="64" height="64" role="img" aria-label="Portrait de la Doyenne"></canvas><div id="questText"><h3>Le gardien des ruines</h3><p id="questGoal"></p><p id="questStatus" tabindex="-1" role="status"></p><button id="questAction" type="button" class="market-choice"></button><section id="forestQuestCard" aria-labelledby="forestQuestTitle"><h3 id="forestQuestTitle">Le gardien de la forêt</h3><p id="forestQuestGoal"></p><p id="forestQuestStatus" tabindex="-1" role="status"></p><button id="forestQuestAction" type="button" class="market-choice"></button></section><p id="waterQuestHint" hidden></p><section id="fountainQuestCard" aria-labelledby="fountainQuestTitle" hidden><h3 id="fountainQuestTitle">La Fontaine des sources</h3><p id="fountainQuestGoal"></p><p id="fountainQuestStatus" role="status" tabindex="-1"></p><button id="fountainQuestAction" type="button" class="market-choice" hidden>Donner la Pierre de source</button></section></div></article></div></section><section id="saves" role="dialog" aria-modal="true" aria-labelledby="savesTitle" aria-describedby="savesHelp" hidden><div id="savesCard"><header class="bag-head"><h2 id="savesTitle">Les parties de Brumelande</h2><button id="closeSaves" type="button">Fermer</button></header><div id="savesBody"><p id="savesHelp">Chaque partie garde son propre or, ses armes et ses quêtes dans ce navigateur.</p><div id="savesChoices"><button class="save-choice" id="saveSlot1" type="button"><strong>Partie 1</strong><span id="saveDetail1"></span></button><button class="save-choice" id="saveSlot2" type="button"><strong>Partie 2</strong><span id="saveDetail2"></span></button><button class="save-choice" id="saveSlot3" type="button"><strong>Partie 3</strong><span id="saveDetail3"></span></button></div><details id="saveTools"><summary>Installation et transfert des parties</summary><p id="offlineStatus" role="status">Hors ligne : préparation…</p><p>Sur iPhone : ouvre le jeu dans Safari puis utilise Partager → Sur l’écran d’accueil (et « Ouvrir comme app web » si proposé). Ouvre ensuite l’icône une première fois avec Internet.</p><p>Pour garder tes parties dans l’app, exporte-les ici depuis le navigateur, puis importe le fichier depuis l’icône. Aucune partie existante n’est écrasée.</p><div id="saveToolsButtons"><button id="installGame" type="button" hidden>Installer</button><button id="exportSaves" type="button">Exporter les parties</button><button id="importSaves" type="button">Importer un fichier</button><input id="saveFile" type="file" accept=".json,application/json" hidden></div></details><p id="savesStatus" role="status"></p></div></div></section>
+</style><canvas id="c" width="640" height="360"></canvas><div id="top"><button id="bag" aria-haspopup="dialog" aria-controls="inventory" aria-expanded="false">Sac</button><button id="swap">Épée</button><button id="pause">Ⅱ</button><button id="sound" type="button" aria-label="Son du jeu" aria-pressed="false">♪̸</button><button id="full">⛶</button><button id="restart">↻</button></div><div id="joy"><div id="knob"></div></div><div id="sceneFade" aria-hidden="true"></div><div id="actions"><button id="potion" type="button" aria-keyshortcuts="H" hidden disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18"><path fill="#d5aa64" d="M6 1h6v3H6z"/><path fill="#d3ead5" d="M6 4h6v4h2v2h2v5h-2v2H4v-2H2v-5h2V8h2z"/><path fill="#73b76d" d="M5 10h8v2h2v3H3v-3h2z"/><path fill="#ecf8db" d="M5 10h2v3H5z"/></svg><span id="potionLabel">Potion ×1</span></button><span id="potionStatus" role="status"></span><button id="dodge">Esquive</button><button id="attack" title="Appuie pour frapper, maintiens pour charger. Coup automatique à 100 % si un ennemi est à portée."><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M20 3l-2 7-8 8-4-4 8-8 6-3Z" fill="#fcf1d0" stroke="#38271d" stroke-width="1.5"/><path d="M7 14l4 4M8 17l-4 4" stroke="#d8a456" stroke-width="2.5" stroke-linecap="round"/></svg><span>Attaque</span><span class="attack-auto-label">Auto à 100 %</span></button></div><div id="portrait">BRUMELANDE<br><br>Tourne ton téléphone en mode paysage.</div><div id="dungeonPanel"><button id="dungeon" hidden>Donjon</button><button id="village" style="display:none">Village</button><button id="merchantButton" type="button" aria-haspopup="dialog" aria-controls="market" aria-expanded="false" hidden>Marchand</button><button id="forgeButton" type="button" aria-haspopup="dialog" aria-controls="forge" aria-expanded="false" hidden>Forgeron</button><button id="questButton" type="button" aria-haspopup="dialog" aria-controls="quest" aria-expanded="false" hidden>Doyenne</button><button id="savesButton" type="button" aria-haspopup="dialog" aria-controls="saves" aria-expanded="false" hidden>Parties · 1</button><span id="villageGold" hidden></span><span id="dungeonInfo" tabindex="-1">Arène d'entraînement</span></div><div id="dungeonNav" hidden><button id="door" type="button">Continuer</button><p id="passageHint" role="status" hidden></p></div><aside id="mapPanel" aria-label="Carte du donjon" hidden><button id="mapToggle" type="button" aria-expanded="true" aria-controls="mapTiles">Carte</button><div id="mapTiles" role="img"></div></aside><div id="villageGuide" hidden>Traverse un passage : ← Arène · ↓ Forêt · Donjon →</div><div id="forestGuide" role="status" hidden></div><section id="inventory" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · ÉQUIPEMENT</div><h2 id="bagTitle">Sac d’aventurier</h2></div><button id="closeBag" type="button">Fermer</button></header><div class="bag-scroll" id="bagScroll"><div class="equippedBox" id="heroProgress"><span class="bag-section-label">Progression du héros</span><p id="xpReadout"></p><progress id="xpMeter" aria-label="Expérience vers le niveau suivant" value="0" max="24"></progress></div><div class="equippedBox" id="journal"><span class="bag-section-label">Carnet d’aventure</span><p id="journalGoal"></p><p id="journalWhere"></p></div><div class="equippedBox"><span class="bag-section-label">Arme équipée</span><p id="equipped" tabindex="-1" aria-live="polite"></p><p id="saveStatus"></p></div><p id="bagHint"></p><div id="items" aria-label="Armes disponibles"></div></div></section><section id="market" role="dialog" aria-modal="true" aria-labelledby="marketTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="marketTitle">Marchand du village</h2></div><span id="marketGold" aria-label="Or disponible"></span><button id="closeMarket" type="button">Fermer</button></header><div id="marketScroll"><p id="marketStatus" tabindex="-1" aria-live="polite"></p><div class="market-shelves"><section class="market-shelf"><h3>Acheter</h3><div id="marketStock"></div></section><section class="market-shelf"><h3>Revendre</h3><div id="marketSales"></div></section></div></div></section><section id="forge" role="dialog" aria-modal="true" aria-labelledby="forgeTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="forgeTitle">Forgeron du village</h2></div><span id="forgeGold" aria-label="Or disponible"></span><button id="closeForge" type="button">Fermer</button></header><div id="forgeScroll"><p id="forgeStatus" tabindex="-1" aria-live="polite"></p><div class="market-row"><div class="market-detail"><strong class="market-name" id="forgeWeapon"></strong><span class="market-stats" id="forgePreview"></span></div><button id="forgeUpgrade" class="market-choice" type="button">Améliorer</button></div></div></section><section id="quest" role="dialog" aria-modal="true" aria-labelledby="questTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="questTitle">La doyenne</h2></div><button id="closeQuest" type="button">Fermer</button></header><div id="questScroll"><article id="questCard"><canvas id="elderPortrait" width="64" height="64" role="img" aria-label="Portrait de la Doyenne"></canvas><div id="questText"><h3>Le gardien des ruines</h3><p id="questGoal"></p><p id="questStatus" tabindex="-1" role="status"></p><button id="questAction" type="button" class="market-choice"></button><section id="forestQuestCard" aria-labelledby="forestQuestTitle"><h3 id="forestQuestTitle">Le gardien de la forêt</h3><p id="forestQuestGoal"></p><p id="forestQuestStatus" tabindex="-1" role="status"></p><button id="forestQuestAction" type="button" class="market-choice"></button></section><p id="waterQuestHint" hidden></p><section id="fountainQuestCard" aria-labelledby="fountainQuestTitle" hidden><h3 id="fountainQuestTitle">La Fontaine des sources</h3><p id="fountainQuestGoal"></p><p id="fountainQuestStatus" role="status" tabindex="-1"></p><button id="fountainQuestAction" type="button" class="market-choice" hidden>Donner la Pierre de source</button></section></div></article></div></section><section id="saves" role="dialog" aria-modal="true" aria-labelledby="savesTitle" aria-describedby="savesHelp" hidden><div id="savesCard"><header class="bag-head"><h2 id="savesTitle">Les parties de Brumelande</h2><button id="closeSaves" type="button">Fermer</button></header><div id="savesBody"><p id="savesHelp">Chaque partie garde son propre or, ses armes et ses quêtes dans ce navigateur.</p><div id="savesChoices"><button class="save-choice" id="saveSlot1" type="button"><strong>Partie 1</strong><span id="saveDetail1"></span></button><button class="save-choice" id="saveSlot2" type="button"><strong>Partie 2</strong><span id="saveDetail2"></span></button><button class="save-choice" id="saveSlot3" type="button"><strong>Partie 3</strong><span id="saveDetail3"></span></button></div><div id="saveOptions"><button id="easierMode" aria-pressed="false" aria-label="Mode Doux" type="button">Mode Doux : non</button><span id="modeHint">Dégâts ennemis réduits et attaques annoncées plus longtemps.</span><button id="resumeCamp" type="button" hidden>Reprendre l’expédition</button></div><details id="saveTools"><summary>Installation et transfert des parties</summary><p id="offlineStatus" role="status">Hors ligne : préparation…</p><p>Sur iPhone : ouvre le jeu dans Safari puis utilise Partager → Sur l’écran d’accueil (et « Ouvrir comme app web » si proposé). Ouvre ensuite l’icône une première fois avec Internet.</p><p>Pour garder tes parties dans l’app, exporte-les ici depuis le navigateur, puis importe le fichier depuis l’icône. Aucune partie existante n’est écrasée.</p><div id="saveToolsButtons"><button id="installGame" type="button" hidden>Installer</button><button id="exportSaves" type="button">Exporter les parties</button><button id="importSaves" type="button">Importer un fichier</button><input id="saveFile" type="file" accept=".json,application/json" hidden></div></details><p id="savesStatus" role="status"></p></div></div></section>
 <div id="levelStatus" role="status"></div><script>
 /* Experience is cumulative, so level and both bonuses always come from the same saved value. */
 const levelCap=10,basePlayerHp=100,arenaFoeXp=4,dungeonFoeXp=8,bossXp=30;
-let experience=0,levelNoticeUntil=0;
+let experience=0,levelNoticeUntil=0,easierCombat=false;
+function enemyDamage(base){return easierCombat?Math.max(1,Math.round(base*.7)):base;}
+function warningTime(base){return easierCombat?base*1.25:base;}
 function xpForLevel(level){const steps=level-1;return 24*steps+6*steps*(steps-1);}
 const experienceCap=xpForLevel(levelCap);
 function validXp(value){return Number.isSafeInteger(value)&&value>=0&&value<=experienceCap;}
@@ -150,7 +160,7 @@ function gainExperience(amount){
  saveInventory();
  return true;
 }
-const $=id=>document.getElementById(id),g=$('c').getContext('2d');let p,es,wave,charge,weapon=0,paused=false,ended='',jx=0,jy=0,held=false,hold=0,slash=0,heavy=false,strikeAngle=0,roll=0,inv=0,cd=0,keys={},last=performance.now();const ws=[{n:'Épée',d:20,t:1,r:49},{n:'Hache',d:36,t:1.8,r:44}];function spawn(){es=Array.from({length:wave+1},(_,i)=>({x:130+i*380/wave,y:100+i%2*45,hp:wave===3?60:40,max:wave===3?60:40,wind:0,cd:1+i*.2,k:i%2}))}function reset(){p={x:320,y:230,hp:playerMaxHp(),a:-Math.PI/2};wave=1;charge=100;ended='';paused=false;held=false;hold=slash=roll=inv=cd=0;spawn()}reset();function move(o,x,y){o.x=Math.max(24,Math.min(616,o.x+x));o.y=Math.max(60,Math.min(330,o.y+y))}function attack(){if(paused||ended||slash>0)return;let w=ws[weapon];heavy=charge>=99&&hold>=.65;let d=Math.round(weaponDamage(w)*(.15+.85*charge/100)*(heavy?1.8:1));charge=0;slash=.22;strikeAngle=p.a;let defeated=0;for(let e of es){if(e.hp<=0)continue;let x=e.x-p.x,y=e.y-p.y,a=Math.atan2(y,x);if(weaponHits(w,x,y,p.a,heavy)){e.hp-=d;if(e.hp<=0)defeated++;move(e,Math.cos(a)*15,Math.sin(a)*15)}}if(defeated)gainExperience(defeated*arenaFoeXp);es=es.filter(e=>e.hp>0);if(!es.length){if(wave===3)ended='Victoire !';else{wave++;p.hp=Math.min(playerMaxHp(),p.hp+20);spawn()}}}function dodge(){if(!paused&&!ended&&cd<=0){roll=.22;inv=.4;cd=1.1}}function update(dt){if(paused||ended||innerHeight>innerWidth)return;charge=Math.min(100,charge+dt*100/ws[weapon].t);if(held)hold+=dt;slash=Math.max(0,slash-dt);roll=Math.max(0,roll-dt);inv=Math.max(0,inv-dt);cd=Math.max(0,cd-dt);let x=jx+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),y=jy+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),m=Math.hypot(x,y);if(m>.1)p.a=Math.atan2(y,x);if(roll>0)move(p,Math.cos(p.a)*280*dt,Math.sin(p.a)*280*dt);else move(p,x/Math.max(1,m)*125*dt,y/Math.max(1,m)*125*dt);for(let e of es){if(e.waterBoss)continue;let x=p.x-e.x,y=p.y-e.y,d=Math.hypot(x,y);e.cd-=dt;if(e.wind>0){e.wind-=dt;if(e.wind<=0){if(d<36&&inv<=0){p.hp-=10;inv=.7}e.cd=1.2}}else if(d<28&&e.cd<=0)e.wind=.6;else if(d>24)move(e,x/d*dt*(e.k?42:30),y/d*dt*(e.k?42:30))}if(p.hp<=0){p.hp=0;ended='Retour au village — sans pénalité'}}function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}function text(s,x,y,size=12){g.fillStyle='#f5e6bf';g.font='bold '+size+'px monospace';g.fillText(s,x,y)}function draw(){r(0,0,640,360,'#202d2b');for(let y=48;y<344;y+=16)for(let x=16;x<624;x+=16)r(x,y,15,15,['#384842','#3b4c45','#405047'][(x*7+y*13)%3]);for(let x=0;x<640;x+=24){r(x,40,23,15,'#657268');r(x,40,23,3,'#899083');r(x,344,23,16,'#56635b')}for(let e of es){let x=e.x,y=e.y;if(e.wind>0){g.strokeStyle='#e7ae65';g.beginPath();g.arc(x,y,28,0,7);g.stroke()}r(x-11,y-13,22,17,e.k?'#c4c6ae':'#77a65b');r(x-7,y-18,14,7,e.k?'#dedac5':'#9bc675');r(x-6,y-10,3,4,'#26332b');r(x+3,y-10,3,4,'#26332b');r(x-13,y-25,26,3,'#252b28');r(x-13,y-25,26*e.hp/e.max,3,'#d57c69')}if(inv<=0||Math.floor(performance.now()/70)%2){let x=p.x,y=p.y;r(x-8,y-23,16,8,'#97683e');r(x-6,y-15,12,8,'#e1b889');r(x-9,y-7,18,14,'#477c99');r(x-8,y+7,6,5,'#664b36');r(x+2,y+7,6,5,'#664b36');g.save();g.translate(x,y);g.rotate(p.a);r(9,-2,19,4,'#d9e3df');if(ws[weapon].kind===1)r(21,-7,8,14,'#c3cfc8');g.restore()}if(slash>0){g.strokeStyle=heavy?'#f5d477':'#e5e9db';g.lineWidth=5;g.beginPath();g.arc(p.x,p.y,ws[weapon].r+(heavy?12:0),p.a-(heavy?3.14:1.1),p.a+(heavy?3.14:1.1));g.stroke()}r(0,0,640,40,'#182422');text('PV '+p.hp,14,14);r(14,20,110,8,'#4c5045');r(14,20,110*p.hp/playerMaxHp(),8,'#82b66c');text('Puissance '+Math.floor(charge)+'%',140,14);r(140,20,130,8,'#4c5045');r(140,20,130*charge/100,8,'#dfba65');text('Vague '+wave+'/3',290,25);if(paused||ended){r(0,130,640,90,'#172321ee');g.textAlign='center';text(ended||'PAUSE',320,170,20);text(ended?'↻ pour rejouer':'Ⅱ pour reprendre',320,195);g.textAlign='left'}}
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');let p,es,wave,charge,weapon=0,paused=false,ended='',jx=0,jy=0,held=false,hold=0,slash=0,heavy=false,strikeAngle=0,roll=0,inv=0,cd=0,keys={},last=performance.now();const ws=[{n:'Épée',d:20,t:1,r:49},{n:'Hache',d:36,t:1.8,r:44}];function spawn(){es=Array.from({length:wave+1},(_,i)=>({x:130+i*380/wave,y:100+i%2*45,hp:wave===3?60:40,max:wave===3?60:40,wind:0,cd:1+i*.2,k:i%2}))}function reset(){p={x:320,y:230,hp:playerMaxHp(),a:-Math.PI/2};wave=1;charge=100;ended='';paused=false;held=false;hold=slash=roll=inv=cd=0;spawn()}reset();function move(o,x,y){o.x=Math.max(24,Math.min(616,o.x+x));o.y=Math.max(60,Math.min(330,o.y+y))}function attack(){if(paused||ended||slash>0)return;let w=ws[weapon];heavy=charge>=99&&hold>=.65;let d=Math.round(weaponDamage(w)*(.15+.85*charge/100)*(heavy?1.8:1));charge=0;slash=.22;strikeAngle=p.a;let defeated=0;for(let e of es){if(e.hp<=0)continue;let x=e.x-p.x,y=e.y-p.y,a=Math.atan2(y,x);if(weaponHits(w,x,y,p.a,heavy)){e.hp-=d;if(e.hp<=0)defeated++;move(e,Math.cos(a)*15,Math.sin(a)*15)}}if(defeated)gainExperience(defeated*arenaFoeXp);es=es.filter(e=>e.hp>0);if(!es.length){if(wave===3)ended='Victoire !';else{wave++;p.hp=Math.min(playerMaxHp(),p.hp+20);spawn()}}}function dodge(){if(!paused&&!ended&&cd<=0){roll=.22;inv=.4;cd=1.1}}function update(dt){if(paused||ended||innerHeight>innerWidth)return;charge=Math.min(100,charge+dt*100/ws[weapon].t);if(held)hold+=dt;slash=Math.max(0,slash-dt);roll=Math.max(0,roll-dt);inv=Math.max(0,inv-dt);cd=Math.max(0,cd-dt);let x=jx+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),y=jy+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),m=Math.hypot(x,y);if(m>.1)p.a=Math.atan2(y,x);if(roll>0)move(p,Math.cos(p.a)*280*dt,Math.sin(p.a)*280*dt);else move(p,x/Math.max(1,m)*125*dt,y/Math.max(1,m)*125*dt);for(let e of es){if(e.waterBoss)continue;let x=p.x-e.x,y=p.y-e.y,d=Math.hypot(x,y);e.cd-=dt;if(e.wind>0){e.wind-=dt;if(e.wind<=0){if(d<36&&inv<=0){p.hp-=enemyDamage(10);inv=.7}e.cd=1.2}}else if(d<28&&e.cd<=0)e.wind=warningTime(.6);else if(d>24)move(e,x/d*dt*(e.k?42:30),y/d*dt*(e.k?42:30))}if(p.hp<=0){p.hp=0;ended='Retour au village — sans pénalité'}}function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}function text(s,x,y,size=12){g.fillStyle='#f5e6bf';g.font='bold '+size+'px monospace';g.fillText(s,x,y)}function draw(){r(0,0,640,360,'#202d2b');for(let y=48;y<344;y+=16)for(let x=16;x<624;x+=16)r(x,y,15,15,['#384842','#3b4c45','#405047'][(x*7+y*13)%3]);for(let x=0;x<640;x+=24){r(x,40,23,15,'#657268');r(x,40,23,3,'#899083');r(x,344,23,16,'#56635b')}for(let e of es){let x=e.x,y=e.y;if(e.wind>0){g.strokeStyle='#e7ae65';g.beginPath();g.arc(x,y,28,0,7);g.stroke()}r(x-11,y-13,22,17,e.k?'#c4c6ae':'#77a65b');r(x-7,y-18,14,7,e.k?'#dedac5':'#9bc675');r(x-6,y-10,3,4,'#26332b');r(x+3,y-10,3,4,'#26332b');r(x-13,y-25,26,3,'#252b28');r(x-13,y-25,26*e.hp/e.max,3,'#d57c69')}if(inv<=0||Math.floor(performance.now()/70)%2){let x=p.x,y=p.y;r(x-8,y-23,16,8,'#97683e');r(x-6,y-15,12,8,'#e1b889');r(x-9,y-7,18,14,'#477c99');r(x-8,y+7,6,5,'#664b36');r(x+2,y+7,6,5,'#664b36');g.save();g.translate(x,y);g.rotate(p.a);r(9,-2,19,4,'#d9e3df');if(ws[weapon].kind===1)r(21,-7,8,14,'#c3cfc8');g.restore()}if(slash>0){g.strokeStyle=heavy?'#f5d477':'#e5e9db';g.lineWidth=5;g.beginPath();g.arc(p.x,p.y,ws[weapon].r+(heavy?12:0),p.a-(heavy?3.14:1.1),p.a+(heavy?3.14:1.1));g.stroke()}r(0,0,640,40,'#182422');text('PV '+p.hp,14,14);r(14,20,110,8,'#4c5045');r(14,20,110*p.hp/playerMaxHp(),8,'#82b66c');text('Puissance '+Math.floor(charge)+'%',140,14);r(140,20,130,8,'#4c5045');r(140,20,130*charge/100,8,'#dfba65');text('Vague '+wave+'/3',290,25);if(paused||ended){r(0,130,640,90,'#172321ee');g.textAlign='center';text(ended||'PAUSE',320,170,20);text(ended?'↻ pour rejouer':'Ⅱ pour reprendre',320,195);g.textAlign='left'}}
 /* V0.5.5 : fréquence d’affichage indépendante des mises à jour du jeu. */
 const renderInterval=1000/60;
 const renderBudget={credit:renderInterval,mode:'',key:''};
@@ -170,7 +180,7 @@ function allowGamePaint(budget,elapsed,mode,key=''){
 function stillFrameKey(){
  // Redraw even if paused when a decoded asset, viewport or visible status changes.
  return [innerWidth,innerHeight,paused,ended,bagOpen,p.x,p.y,p.hp,charge,weapon,
-   dungeon.active,dungeon.active?dungeon.index:-1,forestState.active,forestState.index,fountainQuest,
+   dungeon.active,dungeon.active?dungeon.index:-1,forestState.active,forestState.index,fountainQuest,bridgeOpen,
    heroAtlas?.naturalWidth||0,ruinsBackdrop?.naturalWidth||0,foeAtlas?.naturalWidth||0,villageState.active,villageBackdrop?.naturalWidth||0,gentleEffects()].join('|');
 }
 /* V0.19 : original notes and cues, synthesized locally. No asset downloads. */
@@ -592,7 +602,7 @@ function makeSceneDetails(key){
  }else{
   const court=key==='arena',tomb=key==='ruins-boss',chest=key==='ruins-treasure';
   const theme=tomb?['#676552b0','#302f2bbf','#4d5042d4','#a09168bb']:['#747c62ac','#465344a9','#5e6955bf','#a4a088b3'];
-  scenicMedallion(R,320,tomb?170:court?194:208,chest ? .83 : court ? 1.38 : 1.04,theme,!court);
+  if(key!=='ruins-landmark')scenicMedallion(R,320,tomb?170:court?194:208,chest ? .83 : court ? 1.38 : 1.04,theme,!court);
   const patches=court?[[92,114],[538,113],[103,275],[535,273]]:[[97,107],[522,107],[88,276],[556,282]];
   for(const [i,[x,y]] of patches.entries()){
    scenicStone(R,x,y,1,ruinStone);
@@ -814,8 +824,9 @@ draw=function(){
   torch(39,81);torch(601,81);torch(39,292);torch(601,292);
  }
  const room=dungeon.active?dungeonRoom():null;
- if(!retreatDungeon())drawSceneDetails(room?'ruins-'+roomType:'arena');
+ if(!retreatDungeon())drawSceneDetails(room?(room.landmark==='mosaic'?'ruins-landmark':'ruins-'+roomType):'arena');
  if(room){
+  if(room.landmark)drawDungeonLandmark(room.landmark);
   drawPassages(dungeon.passages,dungeonPassageOpen,'thresholds');
   if(room.type==='treasure')drawDungeonChest(room.opened);
  }
@@ -844,7 +855,69 @@ function inWaterSanctuary(){return dungeon.active&&dungeon.region==='water';}
 function retreatDungeon(){return inRootCave()||inWaterSanctuary();}
 const caveRoomNames={entrance:'Seuil',combat:'Galerie',treasure:'Niche du coffre',boss:'Scarabée des racines'};
 const waterRoomNames={entrance:'Seuil',combat:'Galerie inondée',treasure:'Vasque du coffre',boss:'Tortue d’ardoise'};
-function dungeonRoomLabel(room){return (inWaterSanctuary()?waterRoomNames:inRootCave()?caveRoomNames:roomLabels)[room.type];}
+/* One authored landmark on a main passage; all encounters and links remain procedural. */
+const dungeonLandmarks={ruins:'mosaic',cave:'roots',water:'balcony'};
+const landmarkNames={mosaic:'Mosaïque effacée',roots:'Galerie des racines nouées',balcony:'Balcon des eaux'};
+const landmarkArt=new Map();
+function makeLandmark(kind){
+ const c=document.createElement('canvas');c.width=640;c.height=320;
+ const a=c.getContext('2d');if(!a)return null;
+ const R=(x,y,w,h,t)=>{a.fillStyle=t;a.fillRect(Math.round(x),Math.round(y-40),Math.round(w),Math.round(h));};
+ const P=(points,fill)=>{a.fillStyle=fill;a.beginPath();a.moveTo(...points[0]);for(const pt of points.slice(1))a.lineTo(...pt);a.closePath();a.fill();};
+ if(kind==='roots'){
+  // Floor silhouettes slope inward but leave a clear open centre and visible thresholds.
+  for(const [x,side] of [[85,1],[555,-1]]){
+   const poly=(pts,color)=>P(pts.map(([u,v])=>[x+u*side,v]),color);
+   poly([[0,56],[39,54],[71,82],[96,116],[131,131],[151,158],[127,155],[108,148],[84,140],[61,117],[46,115],[58,137],[37,127],[12,98],[-15,82]],'#20313b');
+   poly([[2,57],[34,56],[63,81],[89,111],[123,134],[144,153],[124,149],[91,135],[72,116],[46,103],[28,79]],'#95734f');
+   poly([[8,60],[31,60],[58,83],[84,107],[113,128],[136,148],[105,135],[81,121],[68,102],[46,91],[31,71]],'#b78d5a');
+   poly([[41,88],[66,108],[79,136],[70,133],[58,114],[46,104],[34,104]],'#604c3e');
+   for(let i=0;i<5;i++){
+    const u=15+i*19,v=68+i*15;
+    R(x+u*side-3,v,6,2,'#d0a774');
+   }
+  }
+  for(const [x,y] of [[190,135],[447,140],[206,167],[418,170]])scenicPlants(R,x,y,.81,['#263246','#464b48','#617765','#89ad92',null],x>320?-1:1);
+ }else if(kind==='balcony'){
+  P([[157,47],[483,47],[513,76],[480,118],[436,135],[204,135],[160,118],[127,76]],'#24485c');
+  P([[159,47],[481,47],[502,74],[473,108],[424,124],[216,124],[167,108],[138,74]],'#32738a');
+  P([[175,50],[466,50],[479,72],[450,97],[408,111],[230,111],[190,98],[162,73]],'#245c75');
+  for(let i=0;i<28;i++){
+   const x=171+(i*79)%291,y=58+(i*27)%40;
+   R(x,y,4+i%9,1,i%3===0?'#84c4c6a9':'#5fa8b496');
+  }
+  for(const x of [180,225,270,315,360,405,450]){
+   R(x,125,35,7,'#88a4a8');R(x,132,35,5,'#4c6878');
+   R(x+4,114,10,14,'#536e81');R(x+3,112,12,4,'#a4babc');
+   R(x+5,118,2,9,'#b6cbcc');
+  }
+  R(192,121,259,3,'#b2c4bd');R(190,124,261,2,'#647f86');
+ }else{
+  scenicMedallion(R,320,154,1.95,['#9d9681b8','#495240a8','#687357b9','#d4c38baf'],true);
+  for(let i=0;i<38;i++){
+   const x=275+i*43%93,y=139+i*17%28;
+   R(x,y,3+i%3,2,i%5===0?'#cab78270':i%4===0?'#79905a80':'#535d4884');
+  }
+  for(const x of [179,230,410,461]){
+   const y=x===179||x===461?137:165;
+   scenicStone(R,x,y,1.12,['#28393196','#727b70','#535d54','#adb191','#71925e']);
+   R(x-8,y-8,20,3,'#a8a482');R(x-4,y-5,4,9,'#92927a');
+  }
+ }
+ return c;
+}
+function drawDungeonLandmark(kind){
+ if(!landmarkArt.has(kind))landmarkArt.set(kind,makeLandmark(kind));
+ const asset=landmarkArt.get(kind);
+ if(asset)g.drawImage(asset,0,40);
+}
+function dungeonRoomLabel(room){
+ return dungeonRoomLabelForRegion(room,dungeon.region);
+}
+function dungeonRoomLabelForRegion(room,region){
+ const label=(region==='water'?waterRoomNames:region==='cave'?caveRoomNames:roomLabels)[room.type];
+ return room.landmark?label+' · '+landmarkNames[room.landmark]:label;
+}
 function dungeonGenerator(seed,region='ruins'){
   let s=(Math.trunc(seed)>>>0)||1;
   const rand=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -883,6 +956,8 @@ function dungeonGenerator(seed,region='ruins'){
   const ambush=append('combat',forkX,forkY-1,forkAt,true,(cave?2:3)+Math.floor(rand()*2));
   append('treasure',forkX,forkY-2,ambush,true);
   append('boss',x+1,y,previous,false,1);
+  // The role is fixed, not the location or direction of the room.
+  rooms[1].landmark=dungeonLandmarks[region]??dungeonLandmarks.ruins;
   return rooms;
 }
 function dungeonRoom(){return dungeon.rooms[dungeon.index];}
@@ -1000,7 +1075,7 @@ function createRoomEnemies(room){
 }
 function loadDungeonRoom(index,from=null){
   if(!Number.isInteger(index)||index<0||index>=dungeon.rooms.length)return false;
-  dungeon.index=index;lastImpact=null;
+  dungeon.index=index;dungeon.campFrom=from?.id??null;lastImpact=null;
   const room=dungeonRoom();
   dungeon.passages=roomPassages(room);
   const entry=dungeon.passages.find(d=>d.leaveCave||d.leaveWater);
@@ -1011,7 +1086,7 @@ function loadDungeonRoom(index,from=null){
   es=room.cleared?[]:createRoomEnemies(room);
   room.visited=true;
   room.cleared=dungeon.cleared=es.length===0;
-  refreshDungeonUI();
+  secureDungeonCamp();refreshDungeonUI();
   return true;
 }
 function dungeonTravel(id,fromId=dungeon.index){
@@ -1025,7 +1100,7 @@ function dungeonTravel(id,fromId=dungeon.index){
   return moved;
 }
 function enterDungeon(seed=Date.now()){
-  reset();dungeon.active=true;dungeon.region='ruins';dungeon.finished=false;dungeon.coins=0;dungeon.seed=seed;
+  reset();dungeon.active=true;dungeon.region='ruins';dungeon.reflected=false;dungeon.finished=false;dungeon.coins=0;dungeon.seed=seed;
   $('potionStatus').textContent='';
   dungeon.rooms=dungeonGenerator(seed);dungeon.notice='';dungeon.mapOpen=true;return loadDungeonRoom(0);
 }
@@ -1052,7 +1127,7 @@ function syncPotionButton(){
 function drinkPotion(){
   if(!canDrinkPotion())return false;
   const healed=Math.min(potionHeal,playerMaxHp()-p.hp);
-  p.hp+=healed;dungeon.potionReady=false;
+  p.hp+=healed;dungeon.potionReady=false;rememberSpentPotion();
   sparkle(p.x,p.y-12,'#b1e388',12);
   $('potionStatus').textContent='Tu récupères '+healed+' PV.';
   syncPotionButton();
@@ -1104,7 +1179,7 @@ attack=function(){
    const room=dungeonRoom();
    room.cleared=dungeon.cleared=true;
    if(hit&&room.type==='boss'&&dungeon.region==='ruins')recordGuardianVictory();
-   refreshDungeonUI();
+   secureDungeonCamp();refreshDungeonUI();
   }
 };
 const arenaUpdate=update;
@@ -1146,7 +1221,7 @@ function lockWaterCharge(b){
  const limitY=dy>.001?(281-b.y)/dy:dy<-.001?(115-b.y)/dy:Infinity;
  b.angle=a;b.dx=dx;b.dy=dy;b.span=Math.max(0,Math.min(turtleCharge.maxDistance,limitX,limitY));
  b.fromX=b.x;b.fromY=b.y;b.travel=0;b.contact=false;
- setWaterBossPhase(b,'wind',turtleCharge.windup);
+ setWaterBossPhase(b,'wind',warningTime(turtleCharge.windup));
 }
 function updateWaterBoss(b,dt){
  b.flash=Math.max(0,b.flash-dt);
@@ -1157,7 +1232,7 @@ function updateWaterBoss(b,dt){
   const rx=p.x-b.fromX,ry=p.y-b.fromY;
   const along=Math.max(previous,Math.min(b.travel,rx*b.dx+ry*b.dy));
   if(!b.contact&&inv<=0&&Math.hypot(rx-b.dx*along,ry-b.dy*along)<=turtleCharge.radius){
-   p.hp=Math.max(0,p.hp-turtleCharge.damage);b.contact=true;inv=.65;
+   p.hp=Math.max(0,p.hp-enemyDamage(turtleCharge.damage));b.contact=true;inv=.65;
   }
   if(b.travel>=b.span)setWaterBossPhase(b,'open',turtleCharge.rest);
   return;
@@ -1485,7 +1560,7 @@ ws[0].kind=0;ws[1].kind=1;
 ws[0].rarity=0;ws[1].rarity=0;
 let bagOpen=false,marketOpen=false,forgeOpen=false,questOpen=false,saveFailed=false,walletGold=0;
 const questReward=30,forestQuestReward=45,questStates=['offered','active','ready','claimed'];
-let guardianQuest='offered',forestQuest='offered',fountainQuest='dry';
+let guardianQuest='offered',forestQuest='offered',fountainQuest='dry',bridgeOpen=false,forgeWorkshop=false;
 const fountainStates=['dry','stone','flowing'];
 const goldLimit=999999,ownedStarter=[true,true];
 const forgeCosts=[20,40],forgeBonus=2;
@@ -1499,7 +1574,7 @@ function validLoot(w){
 function saveInventory(){
  try{
   if(!slotWritable)return false;
-  localStorage.setItem(slotKey(activeSlot),JSON.stringify({items:ws.slice(2),equipped:weapon,gold:walletGold,starters:ownedStarter,starterForge:ws.slice(0,2).map(w=>forgeLevel(w.forge)),guardianQuest,forestQuest,fountainQuest,experience}));
+  localStorage.setItem(slotKey(activeSlot),JSON.stringify({items:ws.slice(2),equipped:weapon,gold:walletGold,starters:ownedStarter,starterForge:ws.slice(0,2).map(w=>forgeLevel(w.forge)),guardianQuest,forestQuest,fountainQuest,experience,bridgeOpen,forgeWorkshop,easierCombat}));
   saveFailed=false;return true;
  }catch{saveFailed=true;return false;}
 }
@@ -1507,8 +1582,8 @@ function loadInventory({available,data}=readSaveSlot(activeSlot)){
  // Clear persistent state before applying another slot, including fields absent from old saves.
  ws.splice(2);
  for(let i=0;i<2;i++){ownedStarter[i]=true;ws[i].forge=0;}
- walletGold=0;weapon=0;guardianQuest=forestQuest='offered';fountainQuest='dry';
- experience=0;levelNoticeUntil=0;$('levelStatus').textContent='';
+ walletGold=0;weapon=0;guardianQuest=forestQuest='offered';fountainQuest='dry';bridgeOpen=false;forgeWorkshop=false;
+ experience=0;levelNoticeUntil=0;easierCombat=false;$('levelStatus').textContent='';
  slotWritable=available;saveFailed=!available;
  if(!data)return;
  let ordinary=0,hasSpear=false;
@@ -1527,6 +1602,8 @@ function loadInventory({available,data}=readSaveSlot(activeSlot)){
  if(questStates.includes(data.forestQuest))forestQuest=data.forestQuest;
  if(fountainStates.includes(data.fountainQuest))fountainQuest=data.fountainQuest;
  if(validXp(data.experience))experience=data.experience;
+ easierCombat=data.easierCombat===true;
+ bridgeOpen=data.bridgeOpen===true&&ownsScarabSpear();
  if(Array.isArray(data.starters)&&data.starters.length===2&&data.starters.every(x=>typeof x==='boolean')){
   ownedStarter[0]=data.starters[0];ownedStarter[1]=data.starters[1];
  }
@@ -1534,6 +1611,7 @@ function loadInventory({available,data}=readSaveSlot(activeSlot)){
  const first=ws.findIndex((w,i)=>ownedWeapon(i));
  if(first<0)ownedStarter[0]=true;
  weapon=ownedWeapon(data.equipped)?data.equipped:Math.max(0,first);
+ forgeWorkshop=data.forgeWorkshop===true||ws.some(w=>forgeLevel(w.forge)>0);
 }
 function generateLoot(boss=false,random=Math.random){
  const roll=random(), rarity=boss?(roll<.05?3:roll<.30?2:1):(roll<.01?3:roll<.10?2:roll<.40?1:0);
@@ -1568,7 +1646,22 @@ function bagPart(tag,klass,label,parent){
  if(parent)parent.appendChild(e);
  return e;
 }
+function adventureGoal(){
+ if(fountainQuest==='stone')return ['Ramener la Pierre de source','Village : donne la pierre à la Doyenne.'];
+ if(fountainQuest==='flowing'){
+  if(!bridgeOpen)return ['Chapitre terminé · Passerelle facultative','Clairière : à droite, avance vers le loquet avec la Lance du Scarabée équipée.'];
+  return ['Chapitre terminé','Rejoue les donjons depuis le village ou rejoins la Clairière par la passerelle.'];
+ }
+ if(ownsScarabSpear())return ['Retrouver la Pierre de source','Sanctuaire des eaux, au nord du village : vaincs la Tortue et prends la sortie éclairée.'];
+ if(caveUnlocked())return ['Récupérer la Lance du Scarabée','Grotte, à l’est de la Clairière : vaincs le Scarabée et prends la sortie éclairée.'];
+ if(forestQuest==='active')return ['Vaincre le Gardien de la forêt','Sors au sud du village et traverse la Lisière puis le Sous-bois jusqu’à la Clairière.'];
+ if(guardianQuest==='active')return ['Vaincre le Gardien des ruines','Prends le passage de droite du village et avance de salle en salle.'];
+ if(guardianQuest==='ready'||forestQuest==='ready')return ['Récupérer la récompense','Parle à la Doyenne au village.'];
+ return [guardianQuest==='claimed'?'Partir vers la forêt':'Rencontrer la Doyenne','Au village, ouvre le dialogue de la Doyenne pour accepter une quête.'];
+}
 function renderBag(){
+ const [goal,where]=adventureGoal();
+ $('journalGoal').textContent=goal;$('journalWhere').textContent=where;
  const level=heroLevel(),complete=level===levelCap;
  const into=experience-xpForLevel(level),needed=complete?1:xpForLevel(level+1)-xpForLevel(level);
  $('xpReadout').textContent='Niveau '+level+' · '+(complete?'niveau maximum':into+'/'+needed+' XP')+' · '+playerMaxHp()+' PV max · +'+(level-1)+' dégât'+(level===2?'':'s');
@@ -1666,7 +1759,10 @@ dungeonDoor=function(){
   if(forestState.active)forestState.notice=dungeon.notice;
  }
  refreshDungeonUI();
- if(treasure)$('dungeonInfo').textContent+=' · '+item.n+(saveFailed?' · Sauvegarde indisponible':'');
+ if(treasure){
+  secureDungeonCamp();
+  $('dungeonInfo').textContent+=' · '+item.n+(saveFailed?' · Sauvegarde indisponible':'');
+ }
  }
  return result;
 };
@@ -1689,7 +1785,10 @@ const villagePassages=[
  {...passageGeometry[2],label:'Forêt',scene:'forest',width:144,y:336,labelY:283,threshold:311,spawnX:320,spawnY:273}
 ];
 const waterGate={...passageGeometry[0],x:407,y:132,labelX:407,labelY:189,threshold:157,width:83,label:'Sanctuaire',scene:'water',spawnX:407,spawnY:217};
-function openVillagePassages(){return ownsScarabSpear()?[...villagePassages,waterGate]:villagePassages;}
+const villageBridge={...passageGeometry[2],x:508,y:337,labelX:508,labelY:298,width:83,threshold:311,label:'Clairière',scene:'bridge',spawnX:508,spawnY:275};
+function openVillagePassages(){
+ return [...villagePassages,...(ownsScarabSpear()?[waterGate]:[]),...(bridgeOpen?[villageBridge]:[])];
+}
 /* The first two screens are always safe. Progress in the clearing is its own quest. */
 const forestState={active:false,index:0,boss:null,notice:''};
 const forestGuardianRoom=2;
@@ -1736,7 +1835,7 @@ function updateForestGuardian(dt){
   const move=forestMoves[b.move];
   b.mode='strike';b.time=.24;
   if(inv<=0&&forestAttackHits(b,move,p.x,p.y)){
-   p.hp=Math.max(0,p.hp-move.damage);
+   p.hp=Math.max(0,p.hp-enemyDamage(move.damage));
    inv=.65;
    if(p.hp===0)enterVillage('Retour au village · sans pénalité');
   }
@@ -1745,7 +1844,7 @@ function updateForestGuardian(dt){
  if(b.time>0)b.time=Math.max(0,b.time-dt);
  if(d<=67&&b.time===0){
   b.move=b.next;b.next=1-b.next;b.angle=Math.atan2(dy,dx);
-  b.mode='wind';b.time=forestMoves[b.move].wind;
+  b.mode='wind';b.time=warningTime(forestMoves[b.move].wind);
  }else if(d>45&&d<236){
   // Remain in the clearing and never stand in the retreat passage.
   const step=Math.min(d-45,dt*62);
@@ -1899,13 +1998,56 @@ function makeForestBackdrop(index){
 function forestRoom(){return forestRooms[forestState.index];}
 const caveEntrance={...forestExit(1,-2,'Grotte des racines'),scene:'cave',width:116,labelX:550};
 function caveUnlocked(){return forestQuest==='ready'||forestQuest==='claimed';}
+const forestBridge={...passageGeometry[1],y:292,labelX:547,labelY:298,width:64,label:'Village',scene:'bridge'};
+const bridgeLatch={x:595,y:292};
 function forestPassages(){
- return forestState.index===forestGuardianRoom&&caveUnlocked()?[...forestRoom().exits,caveEntrance]:forestRoom().exits;
+ const exits=forestRoom().exits;
+ if(forestState.index!==forestGuardianRoom)return exits;
+ return [...exits,...(caveUnlocked()?[caveEntrance]:[]),...(bridgeOpen&&!forestBattle()?[forestBridge]:[])];
+}
+function bridgeVisible(){return forestState.index===forestGuardianRoom&&!forestBattle()&&ownsScarabSpear();}
+function tryBridgeLatch(dx){
+ if(!bridgeVisible()||bridgeOpen||dx<=.18||charge<100||slash>0||!isScarabSpear(ws[weapon])||
+    !weaponHits(ws[weapon],bridgeLatch.x-p.x,bridgeLatch.y-p.y,p.a,false))return false;
+ bridgeOpen=true;
+ if(!saveInventory()){
+  bridgeOpen=false;
+  forestState.notice='Sauvegarde indisponible : réessaie en avançant.';refreshDungeonUI();
+  return false;
+ }
+ charge=0;heavy=false;strikeAngle=p.a;slash=.22;
+ forestState.notice='Passerelle abaissée !';
+ combatFeedback('guard',ws[weapon],false,bridgeLatch);
+ refreshDungeonUI();return true;
+}
+function drawForestBridge(){
+ const {x,y}=bridgeLatch;
+ if(bridgeOpen){
+  px(561,y-18,79,42,'#263d3d');px(568,y-15,72,33,'#917452');
+  for(let i=571;i<640;i+=8){px(i,y-15,2,34,'#c09861');px(i+2,y+7,4,1,'#674b39');}
+  px(568,y-16,72,3,'#d3ad74');px(568,y+15,72,3,'#d3ad74');
+ }else{
+  px(x-5,y-23,50,45,'#294a49');px(x-8,y+13,53,4,'#598677');
+  px(x+14,y-28,8,56,'#5f4b39');px(x+16,y-27,3,54,'#997950');
+  px(x-7,y-10,15,20,'#253632');px(x-5,y-8,11,16,'#817150');
+  px(x-3,y-5,7,10,'#b3a073');px(x-1,y-3,3,6,'#f1cb83');
+  const label='Loquet';
+  g.save();px(535,y-16,43,13,'#172a27f3');g.fillStyle='#ffe0a2';g.font='bold 9px monospace';g.fillText(label,539,y-7);g.restore();
+ }
+}
+function enterBridgeFromVillage(){
+ if(!bridgeOpen||!enterForest(forestGuardianRoom))return false;
+ p.x=530;p.y=forestBridge.y;p.a=Math.PI;return true;
+}
+function exitBridgeToVillage(){
+ if(!bridgeOpen||!enterVillage())return false;
+ p.x=villageBridge.spawnX;p.y=villageBridge.spawnY;p.a=-Math.PI/2;return true;
 }
 function forestGuide(){
  const exits=forestPassages().map(d=>d.arrow+' '+d.label).join(' · ');
  if(forestBattle())return 'Repli : '+exits;
  if(forestState.notice)return exits+' · '+forestState.notice;
+ if(bridgeVisible()&&!bridgeOpen)return exits+' · Avance vers le loquet avec la lance équipée';
  if(forestState.index===forestGuardianRoom&&forestQuest==='ready')return exits+' · Retourne voir la Doyenne';
  return exits;
 }
@@ -1922,7 +2064,7 @@ function enterWaterSanctuary(seed){
 }
 function startRegionalExpedition(region,seed){
  // Random by default. Guarantee a different consecutive layout per region.
- let attempt=0, random=seed===undefined;
+ let attempt=0, random=seed===undefined,reflected=false;
  if(random)seed=Math.floor(Math.random()*4294967296);
  let rooms=dungeonGenerator(seed,region);
  while(random&&caveLayout(rooms)===lastRegionalLayout[region]&&attempt++<16){
@@ -1931,11 +2073,11 @@ function startRegionalExpedition(region,seed){
  }
  if(random&&caveLayout(rooms)===lastRegionalLayout[region]){
   // Reflection of a connected layout always changes at least one signed coordinate.
-  rooms=rooms.map(r=>({...r,x:-r.x,y:-r.y}));
+  rooms=rooms.map(r=>({...r,x:-r.x,y:-r.y}));reflected=true;
  }
  lastRegionalLayout[region]=caveLayout(rooms);
  villageState.active=false;forestState.active=false;forestState.boss=null;forestState.notice='';
- dungeon.active=true;dungeon.region=region;dungeon.rooms=rooms;dungeon.seed=seed;
+ dungeon.active=true;dungeon.region=region;dungeon.rooms=rooms;dungeon.seed=seed;dungeon.reflected=reflected;
  dungeon.finished=false;dungeon.coins=0;dungeon.notice='';dungeon.mapOpen=true;
  $('potionStatus').textContent='';
  loadDungeonRoom(0);
@@ -1943,7 +2085,7 @@ function startRegionalExpedition(region,seed){
 }
 function exitRootCave(message=''){
  if(!inRootCave()||bagOpen)return false;
- dungeon.active=false;
+ discardCamp();dungeon.active=false;
  forestState.active=true;villageState.active=false;es=[];
  v2.particles=[];v2.shake=0;v2.hitGlow=0;
  dungeon.notice=forestState.notice=message;
@@ -1957,7 +2099,9 @@ function drawForest(){
  const bg=forestBackdrops.get(i);
  if(bg){g.imageSmoothingEnabled=false;g.drawImage(bg,0,40);}
  else px(0,40,640,320,forestColors[i].grass[0]);
+ if(bridgeVisible())drawForestBridge();
  for(const d of forestPassages()){
+  if(d.scene==='bridge'){drawPassages([d],true);continue;}
   if(d.scene==='cave'){
    // Worn ground leads to the mouth; the label and threshold share its axis.
    for(let j=0;j<9;j++){
@@ -1999,11 +2143,11 @@ function loadForestRoom(index,from=null,keepNotice=false){
  p.a=from?Math.atan2(from.dy,from.dx):Math.PI/2;
  refreshDungeonUI();fadeScene();return true;
 }
-function enterForest(){
+function enterForest(index=0){
  if(!villageState.active||bagOpen||marketOpen||forgeOpen||questOpen)return false;
  villageState.active=false;dungeon.active=false;dungeon.notice='';forestState.active=true;
  joyStop();keys={};reset();es=[];
- return loadForestRoom(0);
+ return loadForestRoom(index);
 }
 function blockedByForestTree(x,y){
  return forestRoom().trees.some(([tx,ty,k])=>Math.abs(x-tx)<9*k&&Math.abs(y-ty)<7*k);
@@ -2029,9 +2173,11 @@ function updateForest(dt){
  };
  if(!stops(nx,p.y))p.x=nx;
  if(!stops(p.x,ny))p.y=ny;
+ if(dt>0&&tryBridgeLatch(dx))return;
  const passage=dt>0&&forestPassages().find(d=>dx*d.dx+dy*d.dy>.18&&atPassage(d,p.x,p.y));
  if(passage){
-  if(passage.to===-1)enterVillage();
+  if(passage.scene==='bridge')exitBridgeToVillage();
+  else if(passage.to===-1)enterVillage();
   else if(passage.scene==='cave')enterRootCave();
   else loadForestRoom(passage.to,passage);
  }else updateForestGuardian(dt);
@@ -2063,9 +2209,10 @@ refreshDungeonUI=function(){
  $('restart').disabled=fighting||regional;
  $('bag').disabled=!safeEquip();$('swap').disabled=!safeEquip();
  if(home){
+  if(currentCamp())$('savesButton').textContent+=' ↶';
   $('dungeon').textContent='Donjon';
   $('dungeonInfo').textContent=dungeon.notice||'Village de Brumelande';
-  $('villageGuide').textContent=fountainQuest==='stone'?'Pierre de source : rapporte-la à la Doyenne.':'Traverse un passage : ← Arène · ↓ Forêt · Donjon →'+(ownsScarabSpear()?' · ↑ Sanctuaire':'');
+  $('villageGuide').textContent=fountainQuest==='stone'?'Pierre de source : rapporte-la à la Doyenne.':'Traverse un passage : ← Arène · ↓ Forêt · Donjon →'+(ownsScarabSpear()?' · ↑ Sanctuaire':'')+(bridgeOpen?' · ↓ Clairière':'');
  }
 };
 function enterVillage(message='',withFade=true){
@@ -2073,6 +2220,7 @@ function enterVillage(message='',withFade=true){
  const changed=!villageState.active;
  const entrance=changed&&withFade?openVillagePassages().find(d=>d.scene===(inWaterSanctuary()?'water':forestState.active||inRootCave()?'forest':dungeon.active?'dungeon':'arena')):null;
  forestState.active=false;forestState.boss=null;
+ if(dungeon.active)discardCamp();
  dungeon.active=false;
  dungeon.potionReady=true;
  $('potionStatus').textContent='';
@@ -2124,6 +2272,7 @@ update=function(dt){
    if(passage.scene==='arena')enterArena();
    else if(passage.scene==='forest')enterForest();
    else if(passage.scene==='water')enterWaterSanctuary();
+   else if(passage.scene==='bridge')enterBridgeFromVillage();
    else enterDungeon(Date.now());
   }
  }
@@ -2147,6 +2296,24 @@ function fallbackVillage(){
   px(x,90,110,57,'#755742');px(x-8,68,124,36,'#724139');
   px(x,63,108,10,'#a25944');px(x+15,110,14,16,'#ebc278');
   px(x+70,111,20,34,'#40352a');px(x+29,109,14,3,'#554031');
+ }
+}
+function drawVillageProgress(){
+ if(forgeWorkshop){
+  const x=153,y=165,P=(u,v,w,h,c)=>px(x+u,y+v,w,h,c);
+  shadow(x,y+13,29);
+  P(-26,4,50,12,'#40352d');P(-24,1,47,10,'#694f35');P(-23,-2,45,5,'#b08652');
+  P(-20,10,5,9,'#4e392d');P(13,10,5,9,'#4e392d');
+  P(-13,-3,19,4,'#586266');P(-16,-9,25,5,'#4b5659');P(-13,-10,20,2,'#a2a59a');P(-9,-7,11,6,'#676e6a');
+  P(10,-6,9,3,'#e1ba7e');P(15,-3,4,5,'#a67042');
+  P(22,-6,13,16,'#4a4339');P(24,-7,10,4,'#8e7757');P(25,-3,7,5,'#cc7245');
+  P(26,-2,4,2,'#f3b068');P(23,8,11,3,'#695440');
+ }
+ if(fountainQuest==='flowing'){
+  for(const [x,y,dir] of [[462,225,1],[489,236,-1],[467,248,1]]){
+   scenicFlowers(px,x,y,dir);
+   scenicPlants(px,x+12,y-3,.6,['#3d4d3272','#3b552e','#5c763e','#829751','#eac86d'],dir);
+  }
  }
 }
 function drawVillageFountain(){
@@ -2188,6 +2355,7 @@ draw=function(){
  drawSceneDetails('village');
  const routes=openVillagePassages();
  drawPassages(routes,true,'thresholds');
+ drawVillageProgress();
  drawVillageFountain();
  drawElder();
  knight();
@@ -2298,11 +2466,11 @@ function upgradeWeapon(expectedWeapon,expectedLevel){
  const w=ws[weapon],level=forgeLevel(w.forge);
  if(expectedLevel!==level)return 'unavailable';
  if(level>=forgeCosts.length)return 'max';
- const cost=forgeCosts[level],previous=w.forge;
+ const cost=forgeCosts[level],previous=w.forge,previousWorkshop=forgeWorkshop;
  if(walletGold<cost)return 'poor';
- w.forge=level+1;walletGold-=cost;
+ w.forge=level+1;walletGold-=cost;forgeWorkshop=true;
  if(!saveInventory()){
-  w.forge=previous;walletGold+=cost;return 'unsaved';
+  w.forge=previous;walletGold+=cost;forgeWorkshop=previousWorkshop;return 'unsaved';
  }
  return 'upgraded';
 }
@@ -2317,7 +2485,7 @@ function renderForge(feedback=''){
  button.disabled=!cost||walletGold<cost;
  button.onclick=cost?()=>{
   const result=upgradeWeapon(index,level);
-  renderForge(result==='upgraded'?'Arme améliorée et sauvegardée.':marketFeedback(result));
+  renderForge(result==='upgraded'?'Arme améliorée et sauvegardée. L’établi du forgeron est installé au village.':marketFeedback(result));
   $('forgeStatus').focus?.();
  }:null;
 }
@@ -2560,6 +2728,74 @@ function fadeScene(){
 reducedMotion?.addEventListener?.('change',()=>{if(gentleEffects())cancelSceneFade();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelSceneFade();});
 
+/* Local safe-room checkpoint: reconstruct the generated plan, never trust saved geometry. */
+const campFormat=1,campKey=slot=>'brumelande.expedition.v1.slot'+slot;
+const campZones={ruins:'Ruines',cave:'Grotte',water:'Sanctuaire'};
+function decodeCamp(raw){
+ try{
+  if(typeof raw!=='string'||raw.length>1500)return null;
+  const c=JSON.parse(raw);
+  if(!c||c.version!==campFormat||!Object.hasOwn(campZones,c.region)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>4294967295||
+     typeof c.reflected!=='boolean'||(c.region==='ruins'&&c.reflected)||
+     typeof c.potion!=='boolean'||!Number.isInteger(c.hp)||c.hp<1||c.hp>playerMaxHp()||
+     !Number.isInteger(c.coins)||c.coins<0||c.coins>1000)return null;
+  const rooms=dungeonGenerator(c.seed,c.region);
+  if(c.reflected)for(const r of rooms){r.x=-r.x;r.y=-r.y;}
+  const validIds=a=>Array.isArray(a)&&a.length<=rooms.length&&new Set(a).size===a.length&&a.every(id=>Number.isInteger(id)&&!!rooms[id]);
+  if(!Number.isInteger(c.index)||!rooms[c.index]||!validIds(c.visited)||!validIds(c.cleared)||!validIds(c.opened)||
+     (c.from!==null&&(!Number.isInteger(c.from)||!rooms[c.index].links.includes(c.from)))||
+     !c.cleared.includes(c.index)||!c.cleared.every(i=>c.visited.includes(i)&&rooms[i].type!=='boss')||
+     !c.opened.every(i=>c.cleared.includes(i)&&rooms[i].type==='treasure'))return null;
+  for(const r of rooms){
+   r.visited=c.visited.includes(r.id);
+   r.cleared=c.cleared.includes(r.id);
+   r.opened=c.opened.includes(r.id);
+  }
+  return {c,rooms};
+ }catch{return null;}
+}
+function currentCamp(){
+ if(!slotWritable)return null;
+ try{
+  const result=decodeCamp(localStorage.getItem(campKey(activeSlot)));
+  if(!result||(result.c.region==='water'&&!ownsScarabSpear())||(result.c.region==='cave'&&!caveUnlocked()))return null;
+  return result;
+ }catch{return null;}
+}
+function writeCamp(c){
+ try{localStorage.setItem(campKey(activeSlot),JSON.stringify(c));return true;}catch{return false;}
+}
+function secureDungeonCamp(){
+ if(!dungeon.active||!dungeon.cleared||!slotWritable||saveFailed||p.hp<1||dungeonRoom().type==='boss')return false;
+ const ids=filter=>dungeon.rooms.filter(filter).map(r=>r.id);
+ return writeCamp({version:campFormat,region:dungeon.region,seed:dungeon.seed>>>0,reflected:!!dungeon.reflected,index:dungeon.index,
+   from:dungeon.campFrom??null,visited:ids(r=>r.visited),cleared:ids(r=>r.cleared),opened:ids(r=>r.opened),
+   hp:p.hp,coins:dungeon.coins,potion:dungeon.potionReady});
+}
+function rememberSpentPotion(){
+ if(secureDungeonCamp())return;
+ const camp=currentCamp();
+ if(camp&&dungeon.active&&camp.c.seed===(dungeon.seed>>>0)&&camp.c.region===dungeon.region)writeCamp({...camp.c,potion:false});
+}
+function discardCamp(){
+ try{localStorage.removeItem(campKey(activeSlot));}catch{}
+}
+function resumeDungeonCamp(){
+ if(!villageState.active||!savesOpen)return false;
+ const camp=currentCamp();
+ if(!camp){renderSaves();return false;}
+ const {c,rooms}=camp;
+ closeSaves();joyStop();keys={};reset();
+ villageState.active=false;forestState.active=false;forestState.boss=null;
+ Object.assign(dungeon,{active:true,region:c.region,rooms,seed:c.seed,reflected:c.reflected,coins:c.coins,
+   finished:false,notice:'',mapOpen:true,potionReady:c.potion});
+ p.hp=c.hp;
+ $('potionStatus').textContent='';
+ if(c.region!=='ruins')lastRegionalLayout[c.region]=caveLayout(rooms);
+ loadDungeonRoom(c.index,c.from===null?null:rooms[c.from]);
+ fadeScene();return true;
+}
+
 function renderSaves(){
  for(const slot of saveSlots){
   const {available,data}=readSaveSlot(slot);
@@ -2570,7 +2806,24 @@ function renderSaves(){
   $('saveDetail'+slot).textContent=!available?'Sauvegarde inaccessible':current?'En cours · '+walletGold+' or · Niv. '+heroLevel():data?'Continuer · '+gold+' or · Niv. '+heroLevel(validXp(data.experience)?data.experience:0):'Nouvelle partie';
  }
  $('savesStatus').textContent=saveFailed?'La progression de la partie en cours n’a pas pu être sauvegardée.':'';
+ $('easierMode').setAttribute('aria-pressed',String(easierCombat));
+ $('easierMode').textContent='Mode Doux : '+(easierCombat?'oui':'non');
+ const camp=currentCamp(),resume=$('resumeCamp');
+ resume.hidden=!camp;
+ if(camp)resume.textContent='Reprendre : '+campZones[camp.c.region]+' · '+dungeonRoomLabelForRegion(camp.rooms[camp.c.index],camp.c.region);
 }
+function toggleEasierMode(){
+ if(!savesOpen||!villageState.active)return false;
+ const old=easierCombat;easierCombat=!old;
+ if(!saveInventory()){
+  easierCombat=old;renderSaves();return false;
+ }
+ renderSaves();
+ $('savesStatus').textContent=easierCombat?'Mode Doux activé pour cette partie.':'Mode Normal activé pour cette partie.';
+ return true;
+}
+$('easierMode').onclick=toggleEasierMode;
+$('resumeCamp').onclick=resumeDungeonCamp;
 function openSaves(){
  if(!villageState.active||bagOpen||marketOpen||forgeOpen||questOpen||savesOpen)return false;
  savesPreviousPause=paused;paused=true;savesOpen=true;held=false;hold=0;joyStop();keys={};
@@ -2614,7 +2867,7 @@ $('saves').onkeydown=e=>{
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSaves();}
  if(e.key==='Tab'){
   const summary=$('saveTools').querySelector?.('summary');
-  const controls=[$('closeSaves'),...saveSlots.map(slot=>$('saveSlot'+slot)).filter(button=>!button.disabled),summary,
+  const controls=[$('closeSaves'),...saveSlots.map(slot=>$('saveSlot'+slot)).filter(button=>!button.disabled),$('easierMode'),...($('resumeCamp').hidden?[]:[$('resumeCamp')]),summary,
     ...($('saveTools').open?[$('installGame'),$('exportSaves'),$('importSaves')].filter(button=>!button.hidden):[])].filter(Boolean);
   const edge=e.shiftKey?controls.at(-1):controls[0];
   if(document.activeElement===(e.shiftKey?controls[0]:controls.at(-1))){e.preventDefault();edge.focus();}
@@ -2666,12 +2919,12 @@ function transferSlot(data){
  });
  if(items.length-spears>regularLootLimit)return invalid();
  const equipped=data.equipped??0,gold=data.gold??0,starters=data.starters??[true,true],starterForge=data.starterForge??[0,0];
- const q1=data.guardianQuest??'offered',q2=data.forestQuest??'offered',source=data.fountainQuest??'dry',xp=data.experience===undefined?0:data.experience;
+ const q1=data.guardianQuest??'offered',q2=data.forestQuest??'offered',source=data.fountainQuest??'dry',xp=data.experience===undefined?0:data.experience,bridge=data.bridgeOpen===undefined?false:data.bridgeOpen,workshop=data.forgeWorkshop===undefined?false:data.forgeWorkshop,easier=data.easierCombat===undefined?false:data.easierCombat;
  if(!Number.isInteger(equipped)||equipped<0||equipped>=items.length+2||!Number.isInteger(gold)||gold<0||gold>goldLimit||
     !Array.isArray(starters)||starters.length!==2||!starters.every(x=>typeof x==='boolean')||
     !Array.isArray(starterForge)||starterForge.length!==2||!starterForge.every(validRank)||
-    !questStates.includes(q1)||!questStates.includes(q2)||!fountainStates.includes(source)||!validXp(xp))return invalid();
- return {items,equipped,gold,starters,starterForge,guardianQuest:q1,forestQuest:q2,fountainQuest:source,...(xp?{experience:xp}:{})};
+    !questStates.includes(q1)||!questStates.includes(q2)||!fountainStates.includes(source)||!validXp(xp)||typeof bridge!=='boolean'||(bridge&&!spears)||typeof workshop!=='boolean'||typeof easier!=='boolean')return invalid();
+ return {items,equipped,gold,starters,starterForge,guardianQuest:q1,forestQuest:q2,fountainQuest:source,...(xp?{experience:xp}:{}),...(bridge?{bridgeOpen:bridge}:{}),...(workshop?{forgeWorkshop:workshop}:{}),...(easier?{easierCombat:easier}:{})};
 }
 function createSaveTransfer(){
  const slots=saveSlots.map(slot=>{
@@ -2680,7 +2933,7 @@ function createSaveTransfer(){
   return transferSlot(record.data);
  });
  if(!slots.some(Boolean))throw new Error('Il n’y a pas encore de progression à exporter.');
- const version=slots.some(slot=>slot?.experience)?3:slots.some(slot=>slot&&slot.fountainQuest!=='dry')?2:1;
+ const version=slots.some(slot=>slot?.bridgeOpen||slot?.forgeWorkshop||slot?.easierCombat)?4:slots.some(slot=>slot?.experience)?3:slots.some(slot=>slot&&slot.fountainQuest!=='dry')?2:1;
  return JSON.stringify({format:transferFormat,version,active:activeSlot,slots},null,2);
 }
 function restoreSaveTransfer(contents){
@@ -2689,10 +2942,10 @@ function restoreSaveTransfer(contents){
  let input,slots;
  try{
   input=JSON.parse(contents);
-  if(!input||input.format!==transferFormat||![1,2,3].includes(input.version)||!saveSlots.includes(input.active)||
+  if(!input||input.format!==transferFormat||![1,2,3,4].includes(input.version)||!saveSlots.includes(input.active)||
     !Array.isArray(input.slots)||input.slots.length!==saveSlots.length)return fail('Choisis un fichier exporté par Brumelande.');
   slots=input.slots.map(transferSlot);
-  if(input.version<3&&slots.some(slot=>slot?.experience))return fail('Fichier incompatible avec le format de progression. Rien n’a été modifié.');
+  if((input.version<4&&slots.some(slot=>slot?.bridgeOpen||slot?.forgeWorkshop||slot?.easierCombat))||(input.version<3&&slots.some(slot=>slot?.experience)))return fail('Fichier incompatible avec le format de progression. Rien n’a été modifié.');
  }catch{return fail('Le fichier de sauvegarde est illisible ou invalide. Rien n’a été modifié.');}
  if(!slots.some(Boolean))return fail('Ce fichier ne contient aucune partie.');
  let previous;

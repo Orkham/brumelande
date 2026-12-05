@@ -4,7 +4,16 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.19 (Son et impacts)
+## Version actuelle : V0.20 (La passerelle et les lieux marquants)
+
+- Une fois la **Lance du Scarabée** obtenue, équipe-la et marche vers le **loquet**, en bas à droite de la Clairière. Le héros l’atteint avec la lance chargée, sans nouveau bouton. La passerelle relie ensuite la Clairière au sud-est du village dans les deux sens, même avec une autre arme équipée.
+- Les **Ruines**, la **Grotte** et le **Sanctuaire** ont chacun une salle reconnaissable sur leur trajet principal : mosaïque effacée, galerie de grandes racines et balcon au-dessus de l’eau. Les directions et le reste du plan varient toujours. Aucun obstacle ou puzzle ajouté.
+- Le village change avec la partie : un **établi avec enclume et braises** apparaît dès la première amélioration d’arme ; la fontaine restaurée s’accompagne d’un petit jardin. Pas de taxe ou de gestion supplémentaire.
+- **Sac → Carnet d’aventure** rappelle l’objectif et où aller. Au village, **Parties → Mode Doux** réduit les dégâts des ennemis d’environ 30 % et allonge leurs avertissements de 25 %, uniquement dans cette partie. Désactivé par défaut ; mêmes récompenses.
+- Si tu fermes le jeu en donjon, **Parties → Reprendre** ramène à la dernière salle sûre de la partie. Le plan, les coffres déjà ouverts et la potion restante sont conservés. Un combat interrompu recommence ; l’XP déjà reçue ne disparaît pas. La reprise reste sur cet appareil, n’est pas incluse dans l’export et est effacée après un retour volontaire au village ou une défaite.
+- Ce détour est facultatif. Il ne permet pas de passer un boss, et reste propre à la partie. Les fichiers d’export avec la passerelle, l’établi ou le mode Doux nécessitent la V0.20 ou ultérieure à destination.
+
+## V0.19 : Son et impacts
 
 - Active le son avec **♪** dans la barre du haut. Le jeu reste silencieux par défaut ; le choix est conservé sur cet appareil. Après rechargement, le navigateur peut attendre le premier geste pour autoriser le son.
 - Mélodie originale au village et ambiances propres à l’arène, la forêt et chaque donjon ; tout fonctionne hors ligne. Les notes ne s’accumulent pas en arrière-plan.
