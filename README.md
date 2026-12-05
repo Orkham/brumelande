@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.17 (Expérience du héros)
+## Version actuelle : V0.18 (Décors et lisibilité)
+
+- Les décors 16 bits existants gagnent en profondeur : fleurs et pierres au village, sous-bois plus fourni, pavages et reliefs en arène et dans les Ruines, strates dans la Grotte, margelles et plantes d’eau au Sanctuaire.
+- Des flèches indiquent la direction des passages ouverts, même indépendamment de leur couleur. Le coffre vide se distingue du coffre fermé. Le décor de sol, les passages et le coffre se dessinent derrière les personnages.
+- Les détails sont dessinés une seule fois par décor et réutilisés ; aucun mouvement décoratif supplémentaire. Déplacements, combats, loot et sauvegardes inchangés.
+
+## V0.17 : Expérience du héros
 
 - Chaque ennemi vaincu rapporte de l’expérience : **4 XP** en arène, **8 XP** en donjon et **30 XP** pour un boss, y compris le Gardien de la forêt. Les premiers niveaux demandent 24, 36, puis 48 XP supplémentaires ; le maximum est le niveau 10.
 - Chaque niveau ajoute **5 PV max et 1 dégât de base** à toutes les armes. Le bonus de forge s’ajoute toujours au dégât de base, avant les effets de charge. Seuls les nouveaux PV sont rendus à la montée de niveau, sans soin complet.

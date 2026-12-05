@@ -400,11 +400,12 @@ test('Le rendu affiche la planche dans l’arène et le donjon, sans modifier la
   class SpriteImage { constructor(){this.complete=true;this.naturalWidth=270;this.naturalHeight=224;} }
   const {run,worldDraws}=boot(new Map(),SpriteImage);
   run('p.x=300;p.y=200;p.a=0;draw()');
-  assert.equal(worldDraws().length,1);
-  assert.deepEqual(worldDraws()[0].slice(1),[0,0,54,56,-27,-44,54,56]);
+  assert.equal(worldDraws().length,2);
+  assert.deepEqual(worldDraws()[1].slice(1),[0,0,54,56,-27,-44,54,56]);
   assert.equal(run('p.x'),300);
   run('enterDungeon(123);draw()');
-  assert.equal(worldDraws().length,2);
+  assert.equal(worldDraws().length,4);
+  assert.equal(worldDraws()[3].length,9);
 });
 
 test('Le décor embarqué est un WebP autonome, sans dépendance réseau', () => {
@@ -426,12 +427,14 @@ test('Le décor précède le héros et garde le même système de coordonnées d
   }
   const {run,worldDraws}=boot(new Map(),Artwork);
   run('draw()');
-  assert.equal(worldDraws().length,2);
+  assert.equal(worldDraws().length,3);
   assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
-  assert.equal(worldDraws()[1].length,9);
+  assert.deepEqual(worldDraws()[1].slice(1),[0,40]);
+  assert.equal(worldDraws()[2].length,9);
   run('enterDungeon(347);draw()');
-  assert.deepEqual(worldDraws()[2].slice(1),[0,40]);
-  assert.equal(worldDraws()[3].length,9);
+  assert.deepEqual(worldDraws()[3].slice(1),[0,40]);
+  assert.deepEqual(worldDraws()[4].slice(1),[0,40]);
+  assert.equal(worldDraws()[5].length,9);
   assert.equal(run('dungeon.index'),0);
 });
 
@@ -460,7 +463,8 @@ test('Un échec de décodage du décor rend la scène de secours et ne change pa
   const {run,worldDraws}=boot(new Map(),BrokenBackdrop);
   assert.equal(run('ruinsArtReady()'),false);
   assert.doesNotThrow(()=>run('draw()'));
-  assert.equal(worldDraws().length,1);
+  assert.equal(worldDraws().length,2);
+  assert.equal(worldDraws()[1].length,9);
   run('p.x=30; p.y=61; jx=-1; jy=-1; update(.1)');
   assert.equal(run('p.x'),24);
   assert.equal(run('p.y'),60);
@@ -517,7 +521,8 @@ test('Le gardien utilise une seule pose de boss, dans la même couche que les au
   }
   const {run,worldDraws}=boot(new Map(),Artwork);
   run('enterDungeon(347);dungeon.index=dungeon.rooms.length-1;es=createRoomEnemies(dungeonRoom());draw()');
-  assert.equal(worldDraws().length,3,'décor, gardien, héros ; pas de doublon du gardien');
+  assert.equal(worldDraws().length,4,'décor et détails, gardien et héros');
+  assert.equal(worldDraws().filter(a=>a[0].naturalWidth===222).length,1);
   const boss=worldDraws().find(a=>a[0].naturalWidth===222);
   assert.ok(boss);
   assert.deepEqual(boss.slice(1,5),[148,0,74,72]);
@@ -583,9 +588,9 @@ test('Le portrait de la nouvelle interface ne modifie pas les plans de rendu du 
  class Artwork {constructor(){this.complete=true;this.naturalWidth=270;this.naturalHeight=224;}}
  const {run,drawCalls,worldDraws}=boot(new Map(),Artwork);
  run('draw()');
- assert.equal(worldDraws().length,1);
- assert.equal(drawCalls.length,2);
- assert.deepEqual(drawCalls[1].slice(5),[10,7,26,20]);
+ assert.equal(worldDraws().length,2);
+ assert.equal(drawCalls.length,3);
+ assert.deepEqual(drawCalls[2].slice(5),[10,7,26,20]);
 });
 
 test('Le rendu économise environ la moitié des dessins à 120 Hz, pas des mises à jour du jeu', () => {
@@ -731,10 +736,11 @@ test('Le décor du village est embarqué et s’affiche derrière le héros en m
  }
  const {run,worldDraws}=boot(new Map(),Artwork,undefined,true);
  run('draw()');
- assert.equal(worldDraws().length,3);
+ assert.equal(worldDraws().length,4);
  assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
- assert.deepEqual(worldDraws()[1].slice(1),[304,146]);
- assert.equal(worldDraws()[2].length,9);
+ assert.deepEqual(worldDraws()[1].slice(1),[0,40]);
+ assert.deepEqual(worldDraws()[2].slice(1),[304,146]);
+ assert.equal(worldDraws()[3].length,9);
 });
 
 test('L’or du coffre est sauvegardé immédiatement, une seule fois, et survit à la défaite et au rechargement', () => {
@@ -2736,4 +2742,79 @@ test('Le transfert rejette l’XP invalide ou incompatible avant toute écriture
  game.ctx.badXpTransfer=JSON.stringify({...base,version:2,slots:[{items:[],experience:24},null,null]});
  assert.equal(game.run('restoreSaveTransfer(badXpTransfer).ok'),false);
  assert.equal(dest.size,0);
+});
+
+test('Les calques décoratifs sont mis en cache et réutilisés distinctement selon la scène',()=>{
+ const {run,drawCalls}=familyGame(new Map());
+ run('draw();draw()');
+ const village=run('sceneDetailCache.get("village")');
+ assert.equal(run('sceneDetailCache.size'),1);
+ assert.equal(drawCalls.filter(args=>args[0]===village).length,2);
+ assert.equal(run('sceneDetailCache.get("village").width'),640);
+ assert.equal(run('sceneDetailCache.get("village").height'),320);
+ run('enterArena();draw();enterDungeon(27);draw();enterVillage();draw()');
+ assert.equal(run('sceneDetailCache.size'),3);
+ assert.equal(run('sceneDetailCache.get("arena")===sceneDetailCache.get("ruins-entrance")'),false);
+ assert.equal(drawCalls.filter(args=>args[0]===village).length,3);
+});
+
+test('Les textures régionales sont déterministes, différentes et sans mutation du monde ni de la sauvegarde',()=>{
+ const storage=new Map(),{run}=familyGame(storage);
+ run('globalThis.stampBackdrop=fn=>{const hits=[];g.fillRect=(...args)=>hits.push([g.fillStyle,...args]);fn();return JSON.stringify(hits);};');
+ const a=run('stampBackdrop(()=>makeForestBackdrop(0))'),b=run('stampBackdrop(()=>makeForestBackdrop(1))');
+ assert.ok(a.length>10000);
+ assert.notEqual(a,b);
+ assert.equal(run('stampBackdrop(()=>makeForestBackdrop(0))'),a);
+ assert.notEqual(run('stampBackdrop(()=>makeRootCaveBackdrop("boss"))'),run('stampBackdrop(()=>makeWaterBackdrop("boss"))'));
+ run('enterDungeon(27);');
+ const snap='JSON.stringify({p,es,wave,charge,dungeon,forestState,experience})';
+ const before=run(snap);
+ run('draw();draw()');
+ assert.equal(run(snap),before);
+ assert.equal(storage.size,0);
+});
+
+test('Les passages lisibles dessinent un pictogramme dans la bonne direction sans déplacer la zone active',()=>{
+ const {run}=boot();
+ run('globalThis.labels=[];globalThis.rot=[];globalThis.coords=[];g.fillText=(label)=>labels.push(label);g.rotate=(v)=>rot.push(v);g.translate=(x,y)=>coords.push([x,y]);');
+ const check=run(`JSON.stringify(passageGeometry.map((d,i)=>{
+   labels.length=rot.length=coords.length=0;
+   const decorated={...d,label:'Passage'};
+   drawPassages([decorated],true,'thresholds');
+   const untouchedLabels=labels.length===0;
+   drawPassages([decorated],true,'labels');
+   return [labels[0],labels[1],rot[0],coords[0],untouchedLabels,atPassage({...d,width:120},d.dx?d.threshold:d.x,d.dy?d.threshold:d.y)];
+ }))`);
+ assert.deepEqual(JSON.parse(check),[
+  ['Passage','↑',0,[320,49],true,true],
+  ['Passage','→',Math.PI/2,[629,193],true,true],
+  ['Passage','↓',Math.PI,[320,344],true,true],
+  ['Passage','←',-Math.PI/2,[11,193],true,true]
+ ]);
+ run('labels.length=0;drawPassages(passageGeometry,false,"labels")');
+ assert.equal(run('labels.length'),0);
+});
+
+test('Les passages et le coffre sont au sol, les personnages devant et les libellés lisibles',()=>{
+ const {run}=boot();
+ const order=run(`JSON.stringify((()=>{
+   enterDungeon(27);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==='treasure'));
+   const trace=[];
+   drawSceneDetails=()=>trace.push('sol');
+   drawPassageThreshold=()=>trace.push('passage');
+   drawDungeonChest=()=>trace.push('coffre');
+   knight=()=>trace.push('héros');
+   drawPassageLabel=()=>trace.push('libellé');
+   draw();return trace;
+ })())`);
+ assert.deepEqual(JSON.parse(order),['sol','passage','coffre','héros','libellé']);
+});
+
+test('Le coffre vide présente un intérieur distinct du coffre fermé, sans effet sur la récompense',()=>{
+ const {run}=boot();
+ run('globalThis.inks=[];g.fillRect=()=>inks.push(g.fillStyle);drawDungeonChest(false)');
+ assert.equal(run('inks.includes("#342b29")'),false);
+ run('inks.length=0;drawDungeonChest(true)');
+ assert.equal(run('inks.includes("#342b29")'),true);
+ assert.equal(run('dungeon.coins'),0);
 });
