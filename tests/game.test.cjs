@@ -49,7 +49,7 @@ function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = fa
     document: doc,
     Image: SpriteImage,
     matchMedia: motionMedia,
-    localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+    localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     innerHeight: 360, innerWidth: 640,
     performance: { now: () => 0 },
     requestAnimationFrame() {},
@@ -2449,4 +2449,61 @@ test('La Tortue ne dépense pas la charge automatique avant qu’un flanc soit o
  run('p.x=autoTurtle.x;p.y=autoTurtle.y+36;update(.01)');
  assert.equal(run('autoTurtle.hp'),124);
  assert.equal(run('charge'),0);
+});
+
+test('Le transfert restitue les trois parties et leur sélection dans un stockage neuf',()=>{
+ const source=new Map([[legacyInventoryKey,oldFamilySave],[slot2Key,JSON.stringify({items:[],equipped:1,gold:12})],
+  [slot3Key,JSON.stringify({items:[],gold:8,forestQuest:'active'})],[activeSaveKey,'2']]);
+ const original=familyGame(source);
+ const exported=original.run('createSaveTransfer()');
+ assert.equal(original.run('activeSlot'),2);
+ const dest=new Map(), installed=familyGame(dest);
+ installed.ctx.fileContents=exported;
+ assert.ok(installed.run('restoreSaveTransfer(fileContents).ok'));
+ assert.equal(dest.get(activeSaveKey),'2');
+ assert.equal(familyGame(dest).run('walletGold+":"+weapon'),'12:1');
+ assert.equal(JSON.parse(dest.get(slot3Key)).forestQuest,'active');
+ assert.equal(pickSlot(familyGame(dest),1),true);
+ assert.equal(familyGame(dest).run('walletGold+":"+ws[weapon].id+":"+ws[weapon].forge+":"+guardianQuest'), '137:scarab-spear:1:claimed');
+ assert.equal(source.get(legacyInventoryKey),oldFamilySave);
+});
+
+test('Un fichier différent dans une partie occupée bloque l’import complet sans perte',()=>{
+ const source=familyGame(new Map([[legacyInventoryKey,oldFamilySave],[slot3Key,JSON.stringify({items:[],gold:8})]]));
+ const raw='{"items":[],"gold":3}',dest=new Map([[slot3Key,raw]]),installed=familyGame(dest);
+ installed.ctx.fileContents=source.run('createSaveTransfer()');
+ assert.match(installed.run('restoreSaveTransfer(fileContents).message'),/partie 3.*occupée/);
+ assert.equal(dest.has(legacyInventoryKey),false);
+ assert.equal(dest.get(slot3Key),raw);
+});
+
+test('Un import peut compléter un emplacement libre, mais ne touche pas à une copie identique',()=>{
+ const raw=oldFamilySave,small=JSON.stringify({items:[],gold:7});
+ const source=familyGame(new Map([[legacyInventoryKey,raw],[slot2Key,small],[activeSaveKey,'2']]));
+ const dest=new Map([[legacyInventoryKey,raw]]),installed=familyGame(dest);
+ installed.ctx.fileContents=source.run('createSaveTransfer()');
+ assert.equal(installed.run('restoreSaveTransfer(fileContents).imported.join()'),'2');
+ assert.equal(dest.get(legacyInventoryKey),raw);
+ assert.equal(dest.has(activeSaveKey),false);
+ assert.equal(installed.run('restoreSaveTransfer(fileContents).imported.length'),0);
+});
+
+test('Le transfert refuse les fichiers invalides et les parties vides ou illisibles',()=>{
+ const corrupt=new Map([[legacyInventoryKey,'{broken']]);
+ assert.throws(()=>familyGame(corrupt).run('createSaveTransfer()'),/inaccessible/);
+ const blank=familyGame(new Map());
+ assert.throws(()=>blank.run('createSaveTransfer()'),/pas encore/);
+ for(const file of ['not JSON','{"format":"other"}','{"format":"brumelande-saves","version":1,"active":1,"slots":[null,null,{"items":[],"gold":-5}]}','x'.repeat(400001)]){
+  blank.ctx.fileContents=file;
+  assert.equal(blank.run('restoreSaveTransfer(fileContents).ok'),false);
+ }
+});
+
+test('Si le stockage échoue pendant l’import, les ajouts déjà écrits sont annulés',()=>{
+ const source=familyGame(new Map([[legacyInventoryKey,oldFamilySave],[slot2Key,JSON.stringify({items:[],gold:2})]]));
+ const dest=new Map(),installed=familyGame(dest);
+ installed.ctx.fileContents=source.run('createSaveTransfer()');
+ installed.ctx.localStorage.setItem=(key,value)=>{if(key===slot2Key)throw Error('quota');dest.set(key,value);};
+ assert.equal(installed.run('restoreSaveTransfer(fileContents).ok'),false);
+ assert.equal(dest.size,0);
 });

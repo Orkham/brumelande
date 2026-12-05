@@ -4,7 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.14 (Attaques automatiques)
+## Version actuelle : V0.15 (Installation et hors ligne)
+
+- Sur iPhone : ouvre [Brumelande](https://orkham.github.io/brumelande/) dans Safari, touche **Partager → Sur l’écran d’accueil**, active **Ouvrir comme app web** si l’option apparaît, puis touche **Ajouter**. Sur un navigateur compatible sur Android ou ordinateur, utilise l’option d’installation du navigateur ou **Parties → Installation et transfert des parties → Installer** lorsqu’elle est proposée.
+- Lance une première fois le jeu **depuis l’icône avec Internet**. Au village, **Parties → Installation et transfert des parties** indique quand le hors ligne est prêt. Tu peux ensuite relancer sans réseau tant que le navigateur conserve les fichiers du jeu.
+- Pour récupérer tes anciennes parties dans l’app sur iPhone, ouvre **Parties → Installation et transfert des parties → Exporter les parties** dans Safari. Enregistre le fichier dans **Fichiers**, puis ouvre l’icône Brumelande et utilise **Importer un fichier** dans le même menu. Le transfert est local, sans compte ni synchronisation. Un conflit bloque tout l’import, sans remplacer de partie existante.
+- Le combat et le format des sauvegardes ne changent pas. En ligne, une nouvelle ouverture du jeu récupère la version publique ; hors ligne, l’app démarre avec la dernière version qu’elle a mise en cache.
+
+## V0.14 : Attaques automatiques
 
 - À **100 %**, le héros se tourne vers l’ennemi le plus proche à portée et lance un coup normal. La portée et la recharge dépendent toujours de l’arme. Hors de portée, la jauge reste pleine.
 - Le bouton **Attaque** et la touche **Espace** restent utilisables. Tant que tu maintiens la commande pour préparer un coup chargé, l’automatisme attend. Il attend aussi la fin de l’esquive. Face à la Tortue d’ardoise, il ne dépense pas la charge tant que le héros n’est pas à côté d’un flanc ouvert.
@@ -14,7 +21,7 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 - Au village, ouvre **Parties** pour passer entre les trois emplacements. Le numéro affiché indique la partie active ; chaque emplacement garde son or, ses armes et améliorations, ses quêtes et les accès débloqués.
 - La sauvegarde des versions précédentes reste en **Partie 1**, sans migration à faire. Les emplacements 2 et 3 commencent au village avec l’épée et la hache de départ. Après un rechargement, le jeu reprend la dernière partie utilisée, au village.
-- Les sauvegardes restent dans ce navigateur sur cet appareil : pas de synchronisation ni d’effacement depuis le jeu.
+- Les sauvegardes restent dans ce navigateur ou dans l’app installée : pas de synchronisation ni d’effacement depuis le jeu. Depuis la V0.15, tu peux les transférer par fichier.
 
 ## V0.12 : Sanctuaire des eaux
 
