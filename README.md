@@ -4,6 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.21 : un premier chapitre plus lisible
+
+- Au village, le guide indique le prochain objectif : la Doyenne pour la première quête, le passage de droite vers les ruines, puis la suite selon la progression. Les quêtes restent facultatives et les passages se traversent à pied.
+- La jauge indique **Recharge auto** ou **Auto prête**. Dans l’arène et le Sac, le jeu explique les deux conditions : jauge pleine et ennemi à portée. Le coup manuel, l’esquive et l’équilibrage ne changent pas.
+- Si une expédition est en pause, le village le signale. **Parties → Reprendre** est en haut de la fenêtre et ramène à la dernière salle sûre du profil actif. Un combat interrompu recommence. Les sauvegardes existantes restent compatibles.
+
 ## Version actuelle : V0.20 (La passerelle et les lieux marquants)
 
 - Une fois la **Lance du Scarabée** obtenue, équipe-la et marche vers le **loquet**, en bas à droite de la Clairière. Le héros l’atteint avec la lance chargée, sans nouveau bouton. La passerelle relie ensuite la Clairière au sud-est du village dans les deux sens, même avec une autre arme équipée.

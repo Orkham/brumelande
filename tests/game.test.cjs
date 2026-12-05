@@ -3117,3 +3117,79 @@ test('Le camp reconstruit une expédition régionale dont le plan a été réfl�
  assert.equal(restored.run('caveLayout(dungeon.rooms)'),before);
  assert.equal(restored.run('inWaterSanctuary()'),true);
 });
+
+test('Le village indique la première quête puis le passage à prendre sans imposer de parcours',()=>{
+ const game=familyGame(new Map()),{run,element}=game;
+ assert.match(element('villageGuide').textContent,/Première quête.*Doyenne/);
+ assert.equal(element('questButton').attrs['data-first-quest'],'true');
+ assert.equal(element('bag').onclick(),true);
+ assert.match(element('journalWhere').textContent,/Doyenne.*Gardien des ruines/);
+ element('closeBag').onclick();
+ assert.equal(element('questButton').onclick(),true);
+ assert.equal(element('forestQuestAction').hidden,false);
+ element('questAction').onclick();
+ assert.match(element('villageGuide').textContent,/Donjon → : traverse le passage à pied/);
+ assert.equal(element('questButton').attrs['data-first-quest'],'false');
+ assert.equal(run('guardianQuest+":"+forestQuest'),'active:offered');
+});
+
+test('Le carnet indique un retour pour les récompenses puis la quête forestière',()=>{
+ const {run,element}=familyGame(new Map());
+ run('guardianQuest="ready"; forestQuest="active"; refreshDungeonUI()');
+ assert.match(element('villageGuide').textContent,/Doyenne pour ta récompense/);
+ run('guardianQuest="claimed"; forestQuest="offered"; refreshDungeonUI()');
+ assert.match(element('villageGuide').textContent,/Doyenne.*quête pour la forêt/);
+ run('forestQuest="active"; refreshDungeonUI()');
+ assert.match(element('villageGuide').textContent,/↓ Forêt : rejoins la Clairière/);
+ run('forestQuest="claimed"; refreshDungeonUI()');
+ assert.match(element('villageGuide').textContent,/Grotte est à droite de la Clairière/);
+});
+
+test('La jauge distingue recharge, attaque auto prête et coup manuel chargé sans changer le combat',()=>{
+ const {run,element}=familyGame(new Map());
+ assert.equal(run('chargeMeterCopy().join("|")'),'PUISSANCE|100 %');
+ run('enterArena();p.x=300;p.y=170;es=[{x:400,y:170,hp:80,k:0,wind:0,cd:5}]');
+ assert.match(element('dungeonInfo').textContent,/À 100 %.*frappe tout seul.*à portée/);
+ assert.equal(run('chargeMeterCopy().join("|")'),'AUTO PRÊTE|100 %');
+ assert.equal(run('autoAttack()'),false);
+ run('es[0].x=320;held=true;hold=.69');
+ assert.equal(run('chargeMeterCopy().join("|")'),'COUP CHARGÉ|100 %');
+ assert.equal(run('autoAttack()'),false);
+ run('held=false');
+ assert.equal(run('autoAttack()'),true);
+ assert.equal(run('es[0].hp'),60);
+ assert.equal(run('chargeMeterCopy().join("|")'),'RECHARGE AUTO|0 %');
+});
+
+test('Le Sac explique l’attaque automatique et le coup manuel avant la première sortie',()=>{
+ const {element}=familyGame(new Map());
+ assert.equal(element('bag').onclick(),true);
+ assert.match(element('combatHelp').textContent,/À 100 %.*à portée.*Maintiens Attaque/);
+});
+
+test('Une reprise valide est visible dès le village et passe avant les choix de partie',()=>{
+ const storage=new Map(),initial=familyGame(storage);
+ assert.equal(initial.element('savesButton').onclick(),true);
+ assert.equal(initial.element('resumePanel').hidden,true);
+ initial.element('closeSaves').onclick();
+ initial.run('enterDungeon(27);dungeonTravel(dungeonRoom().next);p.hp=64');
+ const {element,ctx,run}=familyGame(storage);
+ assert.match(element('villageGuide').textContent,/Expédition en pause.*Parties/);
+ assert.equal(element('savesButton').onclick(),true);
+ assert.equal(element('resumePanel').hidden,false);
+ assert.equal(ctx.document.activeElement.id,'resumeCamp');
+ assert.match(element('resumeCamp').textContent,/Reprendre :/);
+ assert.equal(element('resumeCamp').onclick(),true);
+ assert.equal(run('dungeon.active&&dungeon.index===0&&dungeon.cleared'),true);
+});
+
+test('Le rappel de reprise ne suit pas le joueur vers un autre profil',()=>{
+ const storage=new Map(),initial=familyGame(storage);
+ initial.run('enterDungeon(27)');
+ const reloaded=familyGame(storage);
+ assert.ok(pickSlot(reloaded,2));
+ assert.match(reloaded.element('villageGuide').textContent,/Première quête/);
+ assert.doesNotMatch(reloaded.element('villageGuide').textContent,/Expédition en pause/);
+ assert.ok(pickSlot(reloaded,1));
+ assert.match(reloaded.element('villageGuide').textContent,/Expédition en pause/);
+});
