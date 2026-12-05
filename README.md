@@ -4,7 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.10 (Grotte des racines)
+## Version actuelle : V0.11 (Lance du Scarabée)
+
+- La première fois que tu bats le Scarabée des racines **et prends la sortie éclairée**, sa lance est ajoutée au sac. Le trophée est unique, ne peut pas être vendu et ne prend pas la place d’une autre arme. Les victoires suivantes donnent le butin habituel.
+- Équipe la lance dans le **Sac** ou avec le bouton de changement d’arme. Elle atteint plus loin que l’épée, mais ne touche que droit devant, même en charge. La forge du village peut aussi l’améliorer.
+
+## V0.10 : Grotte des racines
 
 - Bats le gardien de la forêt, puis traverse le nouveau passage à l’est de la **Clairière**. Il s’ouvre dès la victoire, sans attendre la récompense de la Doyenne.
 - Chaque nouvelle expédition propose un plan différent : un court trajet principal, un détour facultatif avec coffre, et le **Scarabée des racines** au fond. Les passages ouverts se traversent à pied. La mini-carte indique les salles découvertes.

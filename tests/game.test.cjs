@@ -1890,7 +1890,7 @@ test('Le détour donne une fois son coffre, le scarabée a son butin, et la quê
  assert.equal(run('dungeon.finished'),true);
  assert.equal(run('forestRoom().name'),'Clairière');
  assert.equal(run('p.hp'),pv);
- assert.match(element('forestGuide').textContent,/Grotte terminée !.*(Épée|Hache)/);
+ assert.match(element('forestGuide').textContent,/Grotte terminée !.*Lance du Scarabée/);
  assert.equal(run('ws.length'),4);
  assert.equal(run('walletGold'),gold);
  assert.equal(boot(data).run('ws.length'),4);
@@ -1929,4 +1929,137 @@ test('Le décor de la grotte est propre à chaque salle et le donjon des ruines 
  assert.equal(run('dungeon.cleared'),false);
  const room=run('dungeon.index');cavePass(run,'dungeonRoom().back');
  assert.equal(run('dungeon.index'),room);
+});
+
+function reachScarab(run){
+ walkIntoRootCave(run);
+ for(let i=0;i<5&&run('dungeonRoom().type!=="boss"');i++){
+  if(run('!dungeon.cleared'))clearCaveCombat(run);
+  cavePass(run,'dungeonRoom().next');
+ }
+ assert.equal(run('dungeonRoom().type'),'boss');
+ assert.ok(run('es[0].rootBoss'));
+}
+function leaveScarabWin(run){
+ clearCaveCombat(run);
+ cavePass(run,'null');
+ assert.equal(run('forestState.active'),true);
+}
+
+test('La lance est garantie au premier retour victorieux par la sortie du Scarabée, une seule fois après recharge', () => {
+ const data=caveSave('claimed');
+ let {run,element}=boot(data,undefined,undefined,true);
+ reachScarab(run);
+ cavePass(run,'null');
+ assert.equal(run('ownsScarabSpear()'),false);
+ clearCaveCombat(run);
+ assert.equal(run('ownsScarabSpear()'),false,'La victoire seule ne ramasse pas le butin');
+ assert.match(element('passageHint').textContent,/sortie éclairée.*Lance du Scarabée/);
+ cavePass(run,'dungeonRoom().back');
+ assert.equal(run('ownsScarabSpear()'),false,'Revenir sur ses pas ne débloque pas le trophée');
+ cavePass(run,'dungeonRoom().next');
+ assert.equal(run('dungeonRoom().type'),'boss');
+ cavePass(run,'null');
+ assert.equal(run('ws[2].n'),'Lance du Scarabée');
+ assert.equal(run('weapon'),0,'Le butin ne change pas l’arme équipée');
+ assert.match(element('forestGuide').textContent,/Grotte terminée !.*Lance du Scarabée/);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('ownsScarabSpear()'),true);
+ reachScarab(run);leaveScarabWin(run);
+ assert.equal(run('ws.filter(isScarabSpear).length'),1);
+ assert.equal(run('ws.length'),4);
+ assert.match(element('forestGuide').textContent,/Grotte terminée !.*(Épée|Hache)/);
+});
+
+test('Les Ruines et le coffre ordinaire de la grotte ne donnent pas la lance', () => {
+ const {run,element}=boot(caveSave('claimed'),undefined,undefined,true);
+ run('enterDungeon(41);loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id)');
+ clearCaveCombat(run);cavePass(run,'null');
+ assert.equal(run('ownsScarabSpear()'),false);
+ walkIntoRootCave(run);
+ run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="treasure").id)');
+ assert.equal(element('door').onclick(),true);
+ assert.equal(run('ownsScarabSpear()'),false);
+});
+
+test('Un échec de sauvegarde laisse la sortie à réessayer et ne duplique pas la lance', () => {
+ const data=caveSave('claimed');
+ const {run,element}=boot(data,undefined,undefined,true);
+ reachScarab(run);clearCaveCombat(run);
+ const save=Map.prototype.set.bind(data);
+ data.set=()=>{throw Error('quota');};
+ cavePass(run,'null');
+ assert.equal(run('inRootCave()'),true);
+ assert.equal(run('dungeon.finished'),false);
+ assert.equal(run('ownsScarabSpear()'),false);
+ assert.match(element('passageHint').textContent,/Sauvegarde indisponible.*passage de retour/);
+ data.set=save;
+ cavePass(run,'null');
+ assert.equal(boot(data).run('ws.filter(isScarabSpear).length'),1);
+});
+
+test('La lance conserve sa propre place si le sac est plein et ne peut pas être vendue', () => {
+ const items=Array.from({length:200},(_,i)=>({n:'Arme '+i,kind:0,d:30,t:1,r:50,rarity:1}));
+ const data=caveSave('claimed',{items,gold:100, equipped:201});
+ let {run,element}=boot(data,undefined,undefined,true);
+ reachScarab(run);leaveScarabWin(run);
+ assert.equal(run('regularLootCount()'),200);
+ assert.equal(run('ws.length'),203);
+ assert.equal(run('ws[201].n'),'Arme 199');
+ assert.equal(run('weapon'),201);
+ ({run,element}=boot(data,undefined,undefined,true));
+ run('openMarket()');
+ assert.equal(run('sellMarketItem(202)'),'unavailable');
+ assert.equal(run('buyMarketItem(0)'),'full');
+ assert.match(element('marketSales').textContent,/Lance du Scarabée.*Non revendable/);
+ run('closeMarket();grantLoot(true)');
+ assert.equal(run('ws.length'),203);
+ assert.equal(run('ws[202].n'),'Lance du Scarabée');
+ assert.equal(run('ws[201].n'),'Arme 199');
+});
+
+test('La lance apparaît dans le sac, dans le changement rapide et dans la forge, et reste équipée au rechargement', () => {
+ const data=caveSave('claimed',{gold:100});
+ let {run,element}=boot(data,undefined,undefined,true);
+ run('claimScarabSpear();openBag()');
+ assert.match(element('items').textContent,/Lance du Scarabée.*Coup droit/);
+ run('closeBag()');
+ for(const name of ['Hache','Lance','Épée','Hache','Lance']){
+  element('swap').onclick();
+  assert.equal(element('swap').textContent,name);
+ }
+ run('openForge()');
+ element('forgeUpgrade').onclick();
+ assert.equal(run('weaponDamage(ws[weapon])'),26);
+ ({run,element}=boot(data,undefined,undefined,true));
+ assert.equal(run('weaponName(ws[weapon])'),'Lance du Scarabée +1');
+ assert.equal(element('swap').textContent,'Lance');
+ assert.equal(run('walletGold'),80);
+});
+
+test('L’attaque de la lance atteint plus loin et ignore les cibles de côté ou derrière, même chargée', () => {
+ const {run,element}=boot();
+ run('claimScarabSpear();equipItem(2);p.x=300;p.y=200;p.a=0;charge=100;es=[{x:374,y:209,hp:100},{x:350,y:220,hp:100},{x:268,y:201,hp:100},{x:385,y:200,hp:100}]');
+ element('attack').onpointerdown({pointerId:6});element('attack').onpointerup();
+ assert.equal(run('JSON.stringify(es.map(e=>e.hp))'),'[76,100,100,100]');
+ run('p.x=300;p.y=200;p.a=0;charge=100;slash=0;hold=.7;es[0].x=374;es[0].y=209;attack()');
+ assert.equal(run('JSON.stringify(es.map(e=>e.hp))'),'[33,100,100,57]');
+ assert.equal(run('weaponHits(ws[0],74,0,0,false)'),false);
+ assert.equal(run('weaponHits(ws[2],0,-70,-Math.PI/2,false)'),true);
+ assert.equal(run('weaponHits(ws[2],13,-70,-Math.PI/2,true)'),false);
+});
+
+test('Dans le donjon et en forêt la lance utilise la même portée droite et son animation propre', () => {
+ const {run}=boot(caveSave('active'),undefined,undefined,true);
+ run('claimScarabSpear();equipItem(2);enterDungeon(30);dungeonTravel(dungeonRoom().next);p.x=320;p.y=193;p.a=0;charge=100;es=[{x:390,y:193,hp:100,max:100},{x:360,y:218,hp:100,max:100}];attack()');
+ assert.equal(run('JSON.stringify(es.map(e=>e.hp))'),'[76,100]');
+ assert.equal(run('heroMotion(0,0,false,0,.14,2).mode'),'spear');
+ assert.equal(run('heroMotion(0,0,false,0,.14,2).turn'),0);
+ assert.equal(run('strikeAngle'),0);
+ assert.doesNotThrow(()=>run('p.a=1;draw()'));
+ run('enterVillage();enterForest();loadForestRoom(2);p.x=forestState.boss.x-74;p.y=forestState.boss.y;p.a=0;charge=100;attack()');
+ assert.equal(run('forestState.boss.hp'),120);
+ run('p.a=Math.PI;charge=100;slash=0;hold=.7;attack()');
+ assert.equal(run('forestState.boss.hp'),120);
+ assert.doesNotThrow(()=>run('draw()'));
 });
