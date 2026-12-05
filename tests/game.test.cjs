@@ -1470,16 +1470,47 @@ test('Le nouveau passage sud du village ouvre la lisière au joystick, sans remp
  assert.match(element('forestGuide').textContent,/Village.*Sous-bois/);
 });
 
-test('Les trois écrans se traversent à pied dans les deux sens et le retour ramène devant la forêt', () => {
+function crossForestDivide(run,touch=true,south=true){
+ run(`{
+  p.x=439;p.y=forestMap.divide+${south?-2:2};
+  joyStop();jx=0;jy=${touch?(south?1:-1):0};
+  keys=${touch?'{}':south?'{ArrowDown:true}':'{ArrowUp:true}'};
+  update(.04);
+ }`);
+}
+
+test('La limite Lisière–Sous-bois se franchit dans les deux sens sans fondu ni remise à zéro', () => {
  const {run,element}=boot(new Map(),undefined,undefined,true);
  const calls=recordSceneFades(element);
  stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
- for(const index of [1,2,1,0]){
-  stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',index%2===0);
-  assert.equal(run('forestState.index'),index);
-  assert.equal(run('forestRoom().exits.some(d=>atPassage(d,p.x,p.y))'),false);
- }
- stepInto(run,'forestRoom().exits.find(d=>d.to===-1)',true);
+ run('p.hp=83;charge=57');
+ crossForestDivide(run,true,true);
+ assert.equal(run('forestState.index'),1);
+ assert.equal(run('p.x'),439);
+ assert.equal(run('p.y'),463);
+ assert.equal(run('p.hp'),83);
+ assert.equal(run('jy'),1);
+ assert.ok(run('charge')>57&&run('charge')<100);
+ assert.match(element('dungeonInfo').textContent,/Sous-bois/);
+ crossForestDivide(run,false,false);
+ assert.equal(run('forestState.index'),0);
+ assert.equal(run('p.y'),457);
+ assert.match(element('dungeonInfo').textContent,/Lisière/);
+ assert.equal(calls.length,1);
+});
+
+test('Les seules transitions de carte en forêt restent le village et la Clairière',()=>{
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const calls=recordSceneFades(element);
+ walkToClearing(run);
+ assert.equal(run('forestState.index'),2);
+ assert.equal(run('p.x'),108);
+ stepInto(run,'forestPassages().find(d=>d.to===1)',true);
+ assert.equal(run('forestState.index'),1);
+ assert.equal(run('p.x'),876);
+ assert.equal(run('p.y'),665);
+ assert.equal(run('forestPassages().some(d=>atPassage(d,p.x,p.y))'),false);
+ stepInto(run,'forestPassages().find(d=>d.to===-1)',true);
  assert.equal(run('forestState.active'),false);
  assert.equal(run('villageState.active'),true);
  assert.equal(run('p.x'),320);
@@ -1488,7 +1519,7 @@ test('Les trois écrans se traversent à pied dans les deux sens et le retour ra
  assert.equal(run('jy'),0);
  assert.equal(element('forestGuide').hidden,true);
  assert.equal(element('merchantButton').hidden,false);
- assert.equal(calls.length,6);
+ assert.equal(calls.length,4);
 });
 
 test('En forêt, le sac fonctionne, les murs restent fermés et aucun combat ne commence', () => {
@@ -1499,22 +1530,41 @@ test('En forêt, le sac fonctionne, les murs restent fermés et aucun combat ne 
  assert.equal(run('roll'),0);
  assert.equal(run('openQuest()'),false);
  assert.equal(run('openBag()'),true);
- stepInto(run,'forestRoom().exits.find(d=>d.to===1)',true);
+ crossForestDivide(run);
  assert.equal(run('forestState.index'),0);
  run('closeBag()');
- stepInto(run,'forestRoom().exits.find(d=>d.to===1)',true,100);
- assert.equal(run('forestState.index'),0);
+ stepInto(run,'forestPassages().find(d=>d.to===-1)',true,110);
+ assert.equal(run('villageState.active'),false);
  run('p.x=300;p.y=170;jx=1;jy=0;update(.05)');
  assert.ok(run('p.x')>300);
 });
 
-test('Les trois décors sont distincts et mis en cache sans recréer les images à chaque image', () => {
- const {run}=boot(new Map(),undefined,undefined,true);
+test('La Lisière et le Sous-bois partagent un décor en cache, la Clairière garde le sien', () => {
+ const {run,drawCalls}=boot(new Map(),undefined,undefined,true);
  run('enterForest();draw();draw()');
+ const world=drawCalls.find(d=>d[0]?.width===960&&d[0].height===960)?.[0];
+ assert.ok(world);
+ crossForestDivide(run);
+ run('draw()');
  assert.equal(run('forestBackdrops.size'),1);
- run('loadForestRoom(1);draw();loadForestRoom(2);draw();loadForestRoom(0);draw()');
- assert.equal(run('forestBackdrops.size'),3);
- assert.equal(run('new Set(forestBackdrops.values()).size'),3);
+ assert.deepEqual(drawCalls.filter(d=>d[0]===world).at(-1).slice(1),[119,275,640,360,0,0,640,360]);
+ stepInto(run,'forestPassages().find(d=>d.to===2)',true);
+ run('draw()');
+ assert.equal(run('forestBackdrops.size'),2);
+ assert.equal(run('forestBackdrops.get(2).width'),640);
+});
+
+test('La caméra suit les deux axes en pixels entiers, sans sortir du décor',()=>{
+ const {run}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run('JSON.stringify(forestCamera(24,60))'),'{"x":0,"y":0}');
+ assert.equal(run('JSON.stringify(forestCamera(419.6,401.3))'),'{"x":100,"y":213}');
+ assert.equal(run('JSON.stringify(forestCamera(936,936))'),'{"x":320,"y":600}');
+});
+
+test('Les troncs de la grande carte bloquent le héros en coordonnées monde',()=>{
+ const {run}=boot(new Map(),undefined,undefined,true);
+ run('enterForest();const [tx,ty,tk]=forestMap.trees.find(([x,y])=>x>680&&x<900&&y>500&&y<800);p.x=tx-9*tk-2;p.y=ty;jx=1;jy=0;update(.04)');
+ assert.ok(run('tx>640&&p.x===tx-9*tk-2&&blockedByForestTree(tx,ty)'));
 });
 
 test('Le sprite de la Doyenne conserve une palette commune avec le portrait et est mis en cache', () => {
@@ -1557,12 +1607,13 @@ function startForestQuest(run, element){
 }
 function walkToClearing(run){
  stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
- for(const index of [1,2])stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',true);
+ stepInto(run,'forestPassages().find(d=>d.to===2)',true);
  run('joyStop();keys={}');
  assert.equal(run('forestRoom().name'),'Clairière');
 }
 function walkHomeFromClearing(run){
- for(const index of [1,0,-1])stepInto(run,'forestRoom().exits.find(d=>d.to==='+index+')',true);
+ stepInto(run,'forestPassages().find(d=>d.to===1)',true);
+ stepInto(run,'forestPassages().find(d=>d.to===-1)',true);
  assert.equal(run('villageState.active'),true);
 }
 function defeatForestGuardian(run,element){
@@ -1574,7 +1625,7 @@ function defeatForestGuardian(run,element){
  assert.equal(run('forestQuest'),'ready');
 }
 
-test('La clairière est paisible avant la quête et les deux premiers écrans le restent toujours', () => {
+test('La clairière est paisible avant la quête et le sentier reste toujours paisible', () => {
  const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:0,gold:14,guardianQuest:'claimed'})]]);
  let {run,element}=boot(data,undefined,undefined,true);
  assert.equal(run('forestQuest'),'offered');
@@ -1588,9 +1639,9 @@ test('La clairière est paisible avant la quête et les deux premiers écrans le
  assert.equal(run('forestQuest'),'active');
  stepInto(run,'villagePassages.find(d=>d.scene==="forest")',true);
  assert.equal(run('forestState.boss'),null);
- stepInto(run,'forestRoom().exits[1]',true);assert.equal(run('forestRoom().name'),'Sous-bois');
+ crossForestDivide(run);assert.equal(run('forestRoom().name'),'Sous-bois');
  assert.equal(run('forestState.boss'),null);
- stepInto(run,'forestRoom().exits[1]',true);assert.equal(run('forestRoom().name'),'Clairière');
+ stepInto(run,'forestPassages().find(d=>d.to===2)',true);assert.equal(run('forestRoom().name'),'Clairière');
  assert.ok(run('forestBattle()'));
  assert.equal(element('attack').disabled,false);
  assert.equal(element('dodge').disabled,false);
@@ -1656,7 +1707,7 @@ test('Le repli par le sous-bois reste ouvert : le gardien revient intact, sans m
  assert.equal(run('p.hp'),76);
  assert.equal(run('forestBattle()'),false);
  assert.equal(element('attack').disabled,true);
- stepInto(run,'forestRoom().exits[1]',true);
+ stepInto(run,'forestPassages().find(d=>d.to===2)',true);
  assert.equal(run('forestState.boss.hp'),144);
  assert.equal(run('forestQuest'),'active');
  assert.equal(run('walletGold'),0);
@@ -2761,10 +2812,10 @@ test('Les calques décoratifs sont mis en cache et réutilisés distinctement se
 test('Les textures régionales sont déterministes, différentes et sans mutation du monde ni de la sauvegarde',()=>{
  const storage=new Map(),{run}=familyGame(storage);
  run('globalThis.stampBackdrop=fn=>{const hits=[];g.fillRect=(...args)=>hits.push([g.fillStyle,...args]);fn();return JSON.stringify(hits);};');
- const a=run('stampBackdrop(()=>makeForestBackdrop(0))'),b=run('stampBackdrop(()=>makeForestBackdrop(1))');
+ const a=run('stampBackdrop(()=>makeForestBackdrop("map"))'),b=run('stampBackdrop(()=>makeForestBackdrop(2))');
  assert.ok(a.length>10000);
  assert.notEqual(a,b);
- assert.equal(run('stampBackdrop(()=>makeForestBackdrop(0))'),a);
+ assert.equal(run('stampBackdrop(()=>makeForestBackdrop("map"))'),a);
  assert.notEqual(run('stampBackdrop(()=>makeRootCaveBackdrop("boss"))'),run('stampBackdrop(()=>makeWaterBackdrop("boss"))'));
  run('enterDungeon(27);');
  const snap='JSON.stringify({p,es,wave,charge,dungeon,forestState,experience})';
@@ -3192,4 +3243,23 @@ test('Le rappel de reprise ne suit pas le joueur vers un autre profil',()=>{
  assert.doesNotMatch(reloaded.element('villageGuide').textContent,/Expédition en pause/);
  assert.ok(pickSlot(reloaded,1));
  assert.match(reloaded.element('villageGuide').textContent,/Expédition en pause/);
+});
+
+test('Le sentier guidé relie les sorties sans croiser de tronc et le HUD ne défile pas',()=>{
+ const {run}=boot(new Map(),undefined,undefined,true);
+ assert.equal(run(`forestMap.route.slice(1).every(([bx,by],i)=>{
+  const [ax,ay]=forestMap.route[i];
+  return Array.from({length:31},(_,j)=>j/30).every(t=>
+   forestTrail(ax+(bx-ax)*t,ay+(by-ay)*t)&&!blockedByForestTree(ax+(bx-ax)*t,ay+(by-ay)*t));
+ })`),true);
+ assert.equal(run('forestTrailSigns.map(s=>s.label).join("|")'),'Village|Sous-bois|Clairière');
+ run(`enterForest();p.x=500;p.y=466;
+ const renderStack=[];let depth=0;
+ g.save=()=>++depth;g.restore=()=>--depth;
+ g.translate=(x,y)=>renderStack.push({depth,x,y});
+ const savedHud=drawUiHud;let hudDepth=-1;
+ drawUiHud=()=>{hudDepth=depth;savedHud()};
+ draw();`);
+ assert.equal(run('renderStack.some(e=>e.depth===1&&e.x===-180&&e.y===-278)'),true);
+ assert.equal(run('hudDepth===0&&depth===0'),true);
 });

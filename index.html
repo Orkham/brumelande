@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.21"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.22"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
 :root{--ui-ink:#111f23;--ui-panel:#192d2e;--ui-gold:#d9aa65;--ui-light:#fff1cf;--ui-muted:#b1c2ba}
 button{color:var(--ui-light)}
 button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
@@ -1808,7 +1808,7 @@ const villageBridge={...passageGeometry[2],x:508,y:337,labelX:508,labelY:298,wid
 function openVillagePassages(){
  return [...villagePassages,...(ownsScarabSpear()?[waterGate]:[]),...(bridgeOpen?[villageBridge]:[])];
 }
-/* The first two screens are always safe. Progress in the clearing is its own quest. */
+/* The continuous forest trail is safe. Progress in the clearing is its own quest. */
 const forestState={active:false,index:0,boss:null,notice:''};
 const forestGuardianRoom=2;
 const forestMoves=[
@@ -1917,16 +1917,55 @@ function forestExit(side,to,label){
  return {...passageGeometry[side],to,label,width:144};
 }
 const forestRooms=[
- {name:'Lisière',seed:63,exits:[forestExit(0,-1,'Village'),forestExit(2,1,'Sous-bois')],
-  trees:[[45,119,1.3],[117,132,1.25],[203,110,1.25],[441,114,1.3],[520,134,1.4],[598,118,1.35],[65,214,1.35],[155,208,1.35],[481,217,1.3],[578,211,1.45],[109,310,1.35],[213,300,1.17],[444,303,1.18],[549,304,1.4]],
-  path:(x,y)=>Math.abs(x-320-Math.sin(y*.025)*12)<67},
- {name:'Sous-bois',seed:105,exits:[forestExit(0,0,'Lisière'),forestExit(1,2,'Clairière')],
-  trees:[[39,110,1.45],[121,126,1.45],[207,101,1.3],[430,121,1.35],[513,111,1.55],[603,114,1.36],[61,212,1.65],[148,213,1.4],[77,308,1.45],[184,315,1.5],[270,302,1.3],[395,310,1.4],[498,295,1.33],[593,304,1.5]],
-  path:(x,y)=>(y<230&&Math.abs(x-320-Math.sin(y*.027)*14)<64)||(x>285&&Math.abs(y-193-Math.sin(x*.027)*12)<68)},
+ {name:'Lisière'},
+ {name:'Sous-bois'},
  {name:'Clairière',seed:163,exits:[forestExit(3,1,'Sous-bois')],
   trees:[[47,116,1.3],[132,123,1.23],[215,105,1.18],[433,120,1.3],[514,130,1.38],[589,130,1.4],[588,228,1.45],[72,296,1.2],[160,311,1.26],[256,321,1.15],[428,319,1.25],[519,316,1.25],[595,321,1.3]],
   path:(x,y)=>(x<318&&Math.abs(y-193-Math.sin(x*.02)*9)<60)||((x-334)/166)**2+((y-210)/99)**2<1}
 ];
+/* V0.22: one continuous world, with the old scene transition only at its outer exits. */
+const forestMap={width:960,height:960,divide:460,eastY:665,seed:105,
+ route:[[320,0],[320,218],[443,355],[438,493],[360,614],[440,708],[640,708],[780,665],[960,665]]};
+function forestTrailDistance(x,y){
+ let closest=Infinity;
+ for(let i=1;i<forestMap.route.length;i++){
+  const [ax,ay]=forestMap.route[i-1],[bx,by]=forestMap.route[i];
+  const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+  closest=Math.min(closest,(x-ax-t*dx)**2+(y-ay-t*dy)**2);
+ }
+ return Math.sqrt(closest);
+}
+function forestTrail(x,y){return forestTrailDistance(x,y)<69+Math.sin(x*.035+y*.027)*5;}
+function forestWorldTrees(){
+ const trees=[];
+ let seed=63871;
+ const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>9)%n;};
+ for(let y=37;y<forestMap.height;y+=73)for(let x=28;x<forestMap.width;x+=69){
+  const u=Math.min(946,x+rnd(25)-10),v=Math.min(948,y+rnd(31)-11);
+  const walkingClearance=u>864||v<150?103:100;
+  if(forestTrailDistance(u,v)<walkingClearance|| (u>492&&u<639&&v>532&&v<625))continue;
+  trees.push([u,v,1.05+rnd(55)/100]);
+ }
+ return trees.sort((a,b)=>a[1]-b[1]);
+}
+forestMap.trees=forestWorldTrees();
+const forestTrailSigns=[
+ {x:384,y:200,label:'Village',arrow:'↑'},
+ {x:516,y:427,label:'Sous-bois',arrow:'↓'},
+ {x:650,y:642,label:'Clairière',arrow:'→'}
+];
+const forestMapExits=[
+ {...forestExit(0,-1,'Village'),y:40,threshold:69,labelY:99,width:126},
+ {...forestExit(1,forestGuardianRoom,'Clairière'),x:949,y:forestMap.eastY,threshold:927,labelX:865,labelY:forestMap.eastY,width:126}
+];
+function inForestMap(){return forestState.index!==forestGuardianRoom;}
+function forestMapArea(y){return y<forestMap.divide?0:1;}
+function forestCamera(x=p.x,y=p.y){
+ return {
+  x:Math.round(Math.max(0,Math.min(forestMap.width-640,x-320))),
+  y:Math.round(Math.max(0,Math.min(forestMap.height-360,y-188)))
+ };
+}
 const forestColors=[
  {grass:['#345647','#385b49','#41644b','#496b4e'],trail:['#65734d','#69774f','#747e53','#7b8356'],leaf:['#203c35','#2d5542','#3f6b49','#528457','#71995c'],flower:'#e6ce88'},
  {grass:['#253f39','#2a473c','#315044','#3b5946'],trail:['#526349','#56694d','#5f6e4d','#66724d'],leaf:['#182f2e','#25453b','#315744','#3f6d4d','#5c8057'],flower:'#b7afcf'},
@@ -1934,10 +1973,13 @@ const forestColors=[
 ];
 const forestBackdrops=new Map();
 function makeForestBackdrop(index){
- const c=document.createElement('canvas');c.width=640;c.height=320;
+ const map=index==='map',xMax=map?forestMap.width:640,yMax=map?forestMap.height:360,yBase=map?0:40;
+ const c=document.createElement('canvas');c.width=xMax;c.height=yMax-yBase;
  const ctx=c.getContext('2d');if(!ctx)return null;
- const room=forestRooms[index],theme=forestColors[index];
- const pixel=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y-40),Math.round(w),Math.round(h));};
+ const room=map?{...forestMap,path:forestTrail}:forestRooms[index];
+ // Blend the brighter edge into the denser woods over a band, not an abrupt horizontal seam.
+ const themeAt=(x,y)=>map?forestColors[(((Math.imul(Math.floor(x/8)+1,17)^Math.imul(Math.floor(y/8)+3,23))&31)*6+y>forestMap.divide+96)?1:0]:forestColors[index];
+ const pixel=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y-yBase),Math.round(w),Math.round(h));};
  const oval=(x,y,rx,ry,color)=>{
   for(let dy=-ry;dy<ry;dy+=3){
    const w=Math.sqrt(Math.max(0,1-(dy/ry)**2))*rx;
@@ -1948,12 +1990,14 @@ function makeForestBackdrop(index){
  let seed=room.seed;
  const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n;};
  const pick=arr=>arr[rnd(arr.length)];
- for(let y=40;y<360;y+=8)for(let x=0;x<640;x+=8){
+ for(let y=yBase;y<yMax;y+=8)for(let x=0;x<xMax;x+=8){
+  const theme=themeAt(x,y);
   const palette=room.path(x+4,y+4)?theme.trail:theme.grass;
   pixel(x,y,8,8,pick(palette));
  }
- for(let i=0;i<850;i++){
-  const x=rnd(318)*2,y=43+rnd(155)*2;
+ for(let i=0;i<(map?3350:850);i++){
+  const x=rnd(xMax/2-2)*2,y=yBase+3+rnd((yMax-yBase)/2-5)*2;
+  const theme=themeAt(x,y);
   if(room.path(x,y)){
    if(rnd(4)===0)pixel(x,y,3+rnd(8),2,pick(theme.trail));
   }else if(rnd(5)===0){
@@ -1965,6 +2009,18 @@ function makeForestBackdrop(index){
    if(rnd(4)===0)pixel(x+4,y-3,2,4,theme.leaf[3]);
   }
  }
+ if(map){
+  // A small mossy glade marks the eastern bend without blocking the trail.
+  oval(567,578,66,34,'#c4ba6b29');oval(553,569,31,16,'#e1cc7d23');
+  for(const [x,y,k] of [[535,571,1.35],[549,589,.87],[576,563,1.45],[599,586,1.09],[568,610,.73]]){
+   scenicStone(pixel,x,y,k,['#1a342eb3','#637666','#435c53','#819384','#638153']);
+   scenicPlants(pixel,x-11,y+3,k*.7,['#1a342e99','#526f4d','#79945b','#9eac68','#e2c47e'],-1);
+  }
+  for(const d of forestTrailSigns){
+   pixel(d.x-3,d.y-13,6,24,'#594333');pixel(d.x+1,d.y-11,2,20,'#897048');
+   pixel(d.x-10,d.y-14,20,11,'#4e4631');pixel(d.x-8,d.y-13,16,2,'#b09866');
+  }
+ }
  if(index===2){
   // Warm pools of light, edged with low mossy stones and wildflowers.
   oval(340,199,119,65,'#d7c97b26');oval(357,181,70,42,'#ead88a33');
@@ -1973,8 +2029,8 @@ function makeForestBackdrop(index){
    oval(x,y+3,9,4,'#596849');pixel(x-6,y-3,12,6,'#909276');pixel(x-3,y-5,7,3,'#b4b392');pixel(x+1,y+1,6,2,'#647855');
   }
  }
- const plantTheme=['#182e2a99',theme.leaf[1],theme.leaf[3],theme.leaf[4],theme.flower];
- for(let y=83;y<357;y+=38)for(let x=28;x<616;x+=41){
+ for(let y=yBase+43;y<yMax-3;y+=38)for(let x=28;x<xMax-24;x+=41){
+  const theme=themeAt(x,y),plantTheme=['#182e2a99',theme.leaf[1],theme.leaf[3],theme.leaf[4],theme.flower];
   const u=x+rnd(19),v=y+rnd(14);
   if(room.path(u,v)||room.path(u-18,v)||room.path(u+18,v)||
      room.trees.some(([tx,ty])=>Math.abs(tx-u)<23&&Math.abs(ty-v)<12))continue;
@@ -1982,6 +2038,7 @@ function makeForestBackdrop(index){
   else scenicStone(pixel,u,v,.6,['#1a342eb3','#637666','#435c53','#819384','#638153']);
  }
  for(const [x,y,k] of room.trees){
+  const theme=themeAt(x,y);
   oval(x,y+4,27*k,8*k,'#1b372e88');
   pixel(x-6*k,y-43*k,12*k,45*k,'#4c4435');
   pixel(x-5*k,y-34*k,4*k,34*k,'#746041');
@@ -2007,7 +2064,7 @@ function makeForestBackdrop(index){
    }
   }
  }
- if(index!==1){
+ if(!map){
   for(const x of (index===2?[240,305,366]:[268,376])){
    for(let y=47;y<258;y+=4)pixel(x+(y-47)*.34,y,index===2?14:7,4,'#f8eab31a');
   }
@@ -2020,8 +2077,8 @@ function caveUnlocked(){return forestQuest==='ready'||forestQuest==='claimed';}
 const forestBridge={...passageGeometry[1],y:292,labelX:547,labelY:298,width:64,label:'Village',scene:'bridge'};
 const bridgeLatch={x:595,y:292};
 function forestPassages(){
+ if(inForestMap())return forestMapExits;
  const exits=forestRoom().exits;
- if(forestState.index!==forestGuardianRoom)return exits;
  return [...exits,...(caveUnlocked()?[caveEntrance]:[]),...(bridgeOpen&&!forestBattle()?[forestBridge]:[])];
 }
 function bridgeVisible(){return forestState.index===forestGuardianRoom&&!forestBattle()&&ownsScarabSpear();}
@@ -2063,6 +2120,7 @@ function exitBridgeToVillage(){
  p.x=villageBridge.spawnX;p.y=villageBridge.spawnY;p.a=-Math.PI/2;return true;
 }
 function forestGuide(){
+ if(inForestMap())return forestState.index===0?'↑ Village · Suis le sentier vers le Sous-bois ↓':'← Suis le sentier vers le Village · Clairière →';
  const exits=forestPassages().map(d=>d.arrow+' '+d.label).join(' · ');
  if(forestBattle())return 'Repli : '+exits;
  if(forestState.notice)return exits+' · '+forestState.notice;
@@ -2113,11 +2171,22 @@ function exitRootCave(message=''){
  return loadForestRoom(forestGuardianRoom,{dx:-1,dy:0},true);
 }
 function drawForest(){
- const i=forestState.index;
- if(!forestBackdrops.has(i))forestBackdrops.set(i,makeForestBackdrop(i));
- const bg=forestBackdrops.get(i);
- if(bg){g.imageSmoothingEnabled=false;g.drawImage(bg,0,40);}
- else px(0,40,640,320,forestColors[i].grass[0]);
+ const map=inForestMap(),key=map?'map':forestGuardianRoom;
+ if(!forestBackdrops.has(key))forestBackdrops.set(key,makeForestBackdrop(key));
+ const bg=forestBackdrops.get(key),camera=map?forestCamera():null;
+ g.save();
+ if(bg){
+  g.imageSmoothingEnabled=false;
+  if(map)g.drawImage(bg,camera.x,camera.y,640,360,0,0,640,360);
+  else g.drawImage(bg,0,40);
+ }else px(0,0,640,360,forestColors[forestState.index].grass[0]);
+ if(map){
+  g.translate(-camera.x,-camera.y);
+  for(const sign of forestTrailSigns){
+   if(sign.x>=camera.x-55&&sign.x<=camera.x+695&&sign.y>=camera.y-16&&sign.y<=camera.y+380)
+    drawPassageLabel({...sign,labelX:sign.x,labelY:sign.y-23});
+  }
+ }
  if(bridgeVisible())drawForestBridge();
  for(const d of forestPassages()){
   if(d.scene==='bridge'){drawPassages([d],true);continue;}
@@ -2150,6 +2219,7 @@ function drawForest(){
  if(boss&&p.y<boss.y)drawForestGuardian(boss);
  drawPlayerStrike(true);
  drawCombatFeedback();
+ g.restore();
  drawUiHud();
  if(paused&&!bagOpen){px(0,142,640,74,'#172321ee');g.save();g.textAlign='center';text('PAUSE',320,173,20);text('Ⅱ pour reprendre',320,195);g.restore();}
 }
@@ -2157,8 +2227,16 @@ function loadForestRoom(index,from=null,keepNotice=false){
  forestState.index=index;lastImpact=null;if(!keepNotice)forestState.notice='';
  forestState.boss=index===forestGuardianRoom&&forestQuest==='active'?newForestGuardian():null;
  held=false;hold=slash=roll=inv=cd=0;
- p.x=from?.dx?320-from.dx*212:320;
- p.y=from?.dy===-1?267:from?.dx?193:109;
+ if(index===forestGuardianRoom){
+  p.x=from?.dx?320-from.dx*212:320;
+  p.y=from?.dy===-1?267:from?.dx?193:109;
+ }else if(index===1&&from?.dx===-1){
+  p.x=876;p.y=forestMap.eastY;
+ }else if(index===1){
+  p.x=438;p.y=493;
+ }else{
+  p.x=320;p.y=116;
+ }
  p.a=from?Math.atan2(from.dy,from.dx):Math.PI/2;
  refreshDungeonUI();fadeScene();return true;
 }
@@ -2169,7 +2247,7 @@ function enterForest(index=0){
  return loadForestRoom(index);
 }
 function blockedByForestTree(x,y){
- return forestRoom().trees.some(([tx,ty,k])=>Math.abs(x-tx)<9*k&&Math.abs(y-ty)<7*k);
+ return (inForestMap()?forestMap.trees:forestRoom().trees).some(([tx,ty,k])=>Math.abs(x-tx)<9*k&&Math.abs(y-ty)<7*k);
 }
 function updateForest(dt){
  const x=jx+Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
@@ -2182,7 +2260,10 @@ function updateForest(dt){
  }
  slash=Math.max(0,slash-dt);
  const dx=roll>0?Math.cos(p.a):x/Math.max(1,m),dy=roll>0?Math.sin(p.a):y/Math.max(1,m);
- const speed=(roll>0?280:125)*dt,nx=Math.max(24,Math.min(616,p.x+dx*speed)),ny=Math.max(60,Math.min(330,p.y+dy*speed));
+ const speed=(roll>0?280:125)*dt,map=inForestMap();
+ const nx=Math.max(24,Math.min((map?forestMap.width:640)-24,p.x+dx*speed));
+ const ny=Math.max(60,Math.min((map?forestMap.height-24:330),p.y+dy*speed));
+
  const stops=(tx,ty)=>{
   if(blockedByForestTree(tx,ty))return true;
   const b=forestState.boss;
@@ -2192,6 +2273,9 @@ function updateForest(dt){
  };
  if(!stops(nx,p.y))p.x=nx;
  if(!stops(p.x,ny))p.y=ny;
+ if(map&&forestMapArea(p.y)!==forestState.index){
+  forestState.index=forestMapArea(p.y);refreshDungeonUI();
+ }
  if(dt>0&&tryBridgeLatch(dx))return;
  const passage=dt>0&&forestPassages().find(d=>dx*d.dx+dy*d.dy>.18&&atPassage(d,p.x,p.y));
  if(passage){

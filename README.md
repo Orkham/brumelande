@@ -4,6 +4,11 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.22 : la forêt défile
+
+- La Lisière et le Sous-bois forment une carte continue de **960 × 960 pixels**. Le jeu garde sa fenêtre de 640 × 360 pixels : la caméra suit le héros sur les deux axes, les commandes et les jauges restent en place, et il n’y a plus de fondu entre les deux secteurs.
+- Depuis le passage sud du village, suis le sentier et les panneaux jusqu’à la Clairière. Les passages vers le village et la Clairière se franchissent toujours à pied ; les combats, la Grotte, la passerelle, les autres cartes et les sauvegardes restent inchangés.
+
 ## V0.21 : un premier chapitre plus lisible
 
 - Au village, le guide indique le prochain objectif : la Doyenne pour la première quête, le passage de droite vers les ruines, puis la suite selon la progression. Les quêtes restent facultatives et les passages se traversent à pied.
