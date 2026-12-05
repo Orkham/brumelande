@@ -2818,3 +2818,76 @@ test('Le coffre vide présente un intérieur distinct du coffre fermé, sans eff
  assert.equal(run('inks.includes("#342b29")'),true);
  assert.equal(run('dungeon.coins'),0);
 });
+
+function mockGameAudio(game){
+ const calls=[],params=()=>({
+  value:0,setValueAtTime:(...args)=>calls.push(['value',...args]),
+  exponentialRampToValueAtTime:(...args)=>calls.push(['ramp',...args]),
+  setTargetAtTime:(...args)=>calls.push(['target',...args])
+ });
+ class AudioContext{
+  constructor(){this.currentTime=1;this.state='running';this.destination={};calls.push(['context']);}
+  createGain(){return {gain:params(),connect(){},disconnect(){}};}
+  createOscillator(){
+   return {frequency:params(),connect(){},disconnect(){},start(t){calls.push(['tone',this.type,t]);},stop(t){calls.push(['stop',t]);}};
+  }
+ }
+ game.ctx.window={AudioContext};
+ return calls;
+}
+
+test('Le son reste muet jusqu’à activation et le bouton mémorise le choix localement',()=>{
+ const storage=new Map(),game=familyGame(storage),audio=mockGameAudio(game);
+ game.run('soundTick("active");combatSound("hit",0,false)');
+ assert.equal(audio.length,0);
+ assert.equal(game.element('sound').attrs['aria-pressed'],'false');
+ assert.equal(game.element('sound').onclick(),true);
+ assert.equal(game.element('sound').attrs['aria-pressed'],'true');
+ game.run('soundTick("active")');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,2);
+ assert.equal(storage.get('brumelande.sound.v1'),'on');
+ assert.equal(game.element('sound').onclick(),false);
+ game.run('soundTick("active");combatSound("hit",0,false)');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,2);
+ assert.equal(audio.filter(e=>e[0]==='target').at(-1)[1],0);
+ assert.equal(storage.get('brumelande.sound.v1'),'off');
+});
+
+test('Les ambiances changent de zone et ne rattrapent pas les notes manquées en arrière-plan',()=>{
+ const game=familyGame(new Map()),audio=mockGameAudio(game);
+ game.element('sound').onclick();
+ game.run('soundTick("active");soundTick("active");');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,2);
+ game.run('document.hidden=true;audioState.context.currentTime=87;soundTick("hidden");combatSound("hit",0,false);');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,2);
+ game.run('document.hidden=false;enterDungeon(27);soundTick("active");soundTick("active");');
+ assert.equal(game.run('audioState.scene'),'ruins');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,4);
+ game.run('audioState.context.currentTime=92;soundTick("still")');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,4);
+});
+
+test('Un coup normal, un coup chargé et une parade ont des sons distincts sans effet de combat',()=>{
+ const game=boot(),audio=mockGameAudio(game);
+ game.element('sound').onclick();
+ const notes=expression=>{
+  audio.length=0;game.run(expression);
+  return audio.filter(e=>e[0]==='value'&&e[1]>20).map(e=>e[1]);
+ };
+ assert.notDeepEqual(notes('combatSound("hit",0,false)'),notes('combatSound("hit",1,false)'));
+ assert.notDeepEqual(notes('combatSound("hit",1,false)'),notes('combatSound("hit",2,false)'));
+ assert.equal(notes('combatSound("hit",2,true)').length,2);
+ assert.notDeepEqual(notes('combatSound("hit",2,true)'),notes('combatSound("guard",2,true)'));
+});
+
+test('Un choc sur la carapace fermée est visible sans infliger de dégâts ou d’XP',()=>{
+ const game=familyGame(waterSave()),{run}=game;
+ reachWaterBoss(run);
+ const before=run('experience');
+ run('const shell=es[0];keys={};joyStop();shell.phase="guard";p.x=shell.x-29;p.y=shell.y;p.a=0;charge=100;hold=.8;slash=0;attack()');
+ assert.equal(run('shell.hp'),144);
+ assert.equal(run('experience'),before);
+ assert.equal(run('lastImpact.kind+":"+lastImpact.charged'),'guard:true');
+ run('enterVillage()');
+ assert.equal(run('lastImpact'),null);
+});

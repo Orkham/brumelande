@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.18 (Décors et lisibilité)
+## Version actuelle : V0.19 (Son et impacts)
+
+- Active le son avec **♪** dans la barre du haut. Le jeu reste silencieux par défaut ; le choix est conservé sur cet appareil. Après rechargement, le navigateur peut attendre le premier geste pour autoriser le son.
+- Mélodie originale au village et ambiances propres à l’arène, la forêt et chaque donjon ; tout fonctionne hors ligne. Les notes ne s’accumulent pas en arrière-plan.
+- Les trois armes ont des sons distincts. Un coup chargé se distingue d’un coup normal et un coup bloqué par la carapace de la Tortue produit un signal visuel et sonore différent. Pas de modification des dégâts, de la charge ni de l’attaque automatique.
+
+## V0.18 : Décors et lisibilité
 
 - Les décors 16 bits existants gagnent en profondeur : fleurs et pierres au village, sous-bois plus fourni, pavages et reliefs en arène et dans les Ruines, strates dans la Grotte, margelles et plantes d’eau au Sanctuaire.
 - Des flèches indiquent la direction des passages ouverts, même indépendamment de leur couleur. Le coffre vide se distingue du coffre fermé. Le décor de sol, les passages et le coffre se dessinent derrière les personnages.
