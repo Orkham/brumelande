@@ -2228,3 +2228,129 @@ test('Les salles du Sanctuaire chargent des décors distincts et les zones préc
  assert.equal(run('dungeon.region'),'ruins');
  assert.equal(run('dungeon.passages.some(d=>d.leaveWater)'),false);
 });
+
+const legacyInventoryKey='brumelande.inventory.v1';
+const activeSaveKey='brumelande.active-slot.v1';
+const slot2Key=legacyInventoryKey+'.slot2';
+const slot3Key=legacyInventoryKey+'.slot3';
+const oldFamilySave=JSON.stringify({
+  items:[{id:'scarab-spear',kind:2,forge:1}],equipped:2,gold:137,starters:[false,true],
+  starterForge:[0,2],guardianQuest:'claimed',forestQuest:'ready'
+});
+function familyGame(storage){
+  return boot(storage,undefined,undefined,true);
+}
+function pickSlot(game,slot){
+  assert.equal(game.element('savesButton').onclick(),true);
+  return game.element('saveSlot'+slot).onclick();
+}
+
+test('V0.13 reprend la sauvegarde V0.12 telle quelle dans le premier emplacement',()=>{
+  const storage=new Map([[legacyInventoryKey,oldFamilySave]]);
+  const game=familyGame(storage);
+  assert.equal(game.element('savesButton').textContent,'Parties · 1');
+  assert.equal(game.run('activeSlot+":"+walletGold+":"+guardianQuest+":"+forestQuest'), '1:137:claimed:ready');
+  assert.equal(game.run('ws[weapon].id+":"+ws[weapon].forge+":"+ws[1].forge+":"+ownedStarter[0]'), 'scarab-spear:1:2:false');
+  assert.ok(game.run('openVillagePassages().some(p=>p.scene==="water")'));
+  assert.equal(game.element('savesButton').onclick(),true);
+  assert.match(game.element('saveDetail1').textContent,/En cours · 137 or/);
+  assert.equal(game.element('saveDetail2').textContent,'Nouvelle partie');
+  assert.equal(game.element('saveDetail3').textContent,'Nouvelle partie');
+  game.element('closeSaves').onclick();
+  assert.deepEqual([...storage],[[legacyInventoryKey,oldFamilySave]]);
+});
+
+test('Les trois parties isolent réellement or, quêtes, accès et équipement, même après rechargement',()=>{
+  const storage=new Map([[legacyInventoryKey,oldFamilySave]]);
+  let game=familyGame(storage);
+  assert.equal(pickSlot(game,2),true);
+  assert.equal(game.run('walletGold+":"+guardianQuest+":"+forestQuest+":"+ws.length+":"+weapon+":"+ws[1].forge+":"+ownedStarter[0]'),'0:offered:offered:2:0:0:true');
+  assert.ok(!game.run('openVillagePassages().some(p=>p.scene==="water")'));
+  assert.equal(game.run('openQuest();const questReply=advanceGuardianQuest();closeQuest();questReply'),'Quête acceptée.');
+  assert.equal(game.run('walletGold=41;ws[1].forge=1;equipItem(1)'),true);
+  assert.equal(pickSlot(game,3),true);
+  assert.equal(game.run('walletGold+":"+weapon+":"+ws[1].forge+":"+guardianQuest'),'0:0:0:offered');
+  game.run('walletGold=9;openQuest();advanceQuest(true);closeQuest()');
+  game=familyGame(storage);
+  assert.equal(game.run('activeSlot+":"+walletGold+":"+guardianQuest+":"+forestQuest+":"+villageState.active'),'3:9:offered:active:true');
+  assert.equal(pickSlot(game,2),true);
+  assert.equal(game.run('walletGold+":"+weapon+":"+ws[1].forge+":"+guardianQuest+":"+forestQuest'),'41:1:1:active:offered');
+  assert.equal(pickSlot(game,1),true);
+  assert.equal(game.run('walletGold+":"+ws[weapon].id+":"+guardianQuest+":"+forestQuest'),'137:scarab-spear:claimed:ready');
+  assert.equal(storage.get(legacyInventoryKey),oldFamilySave);
+  assert.equal(JSON.parse(storage.get(slot2Key)).gold,41);
+  assert.equal(JSON.parse(storage.get(slot3Key)).gold,9);
+  assert.equal(storage.get(activeSaveKey),'1');
+});
+
+test('Changer de partie nettoie les commandes, les effets et l’expédition précédente',()=>{
+  const game=familyGame(new Map());
+  game.run('jx=1;p.hp=42;held=true;keys.ArrowUp=true;dungeon.rooms.push({type:"boss"});dungeon.coins=12;dungeon.potionReady=false;forestState.index=2;lastRegionalLayout.cave="old";v2.particles.push({x:1});heavy=true;');
+  assert.equal(pickSlot(game,3),true);
+  assert.ok(game.run('villageState.active&&p.hp===100&&p.x===320&&!paused&&!held&&!jx&&!jy&&!Object.keys(keys).length&&!dungeon.active&&!dungeon.rooms.length&&!dungeon.coins&&dungeon.potionReady&&!forestState.index&&!lastRegionalLayout.cave&&!v2.particles.length&&!heavy'));
+});
+
+test('Le sélecteur est accessible seulement au village et Échap rend les commandes',()=>{
+  const game=familyGame(new Map());
+  game.run('enterArena()');
+  assert.equal(game.element('savesButton').hidden,true);
+  assert.equal(game.element('savesButton').onclick(),false);
+  game.run('enterVillage("",false)');
+  assert.equal(game.element('savesButton').hidden,false);
+  assert.equal(game.element('savesButton').onclick(),true);
+  assert.equal(game.element('c').inert,true);
+  game.run('onkeydown({key:"ArrowRight"});update(.04)');
+  assert.equal(game.run('p.x'),320);
+  assert.equal(game.run('!!keys.ArrowRight'),false);
+  game.element('saves').onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+  assert.equal(game.element('c').inert,false);
+  assert.equal(game.element('saves').hidden,true);
+  assert.equal(game.run('paused'),false);
+  assert.equal(game.run('document.activeElement.id'),'savesButton');
+});
+
+test('Une sauvegarde illisible est protégée et ne contamine pas les autres parties',()=>{
+  const bad='{"items":';
+  const storage=new Map([[legacyInventoryKey,oldFamilySave],[slot2Key,bad],[activeSaveKey,'2']]);
+  const game=familyGame(storage);
+  assert.equal(game.run('activeSlot'),1);
+  game.element('savesButton').onclick();
+  assert.equal(game.element('saveSlot2').disabled,true);
+  assert.match(game.element('saveDetail2').textContent,/inaccessible/);
+  assert.equal(game.element('saveSlot2').onclick(),false);
+  assert.equal(game.element('saveSlot3').onclick(),true);
+  assert.equal(game.run('saveInventory()'),true);
+  assert.equal(storage.get(slot2Key),bad);
+  assert.equal(storage.get(legacyInventoryKey),oldFamilySave);
+  const oldUnreadable=familyGame(new Map([[legacyInventoryKey,bad]]));
+  assert.equal(oldUnreadable.run('saveInventory()'),false);
+  assert.equal(oldUnreadable.run('localStorage.getItem(saveKey)'),bad);
+});
+
+test('Un échec de stockage ne change pas de partie et conserve la progression chargée',()=>{
+  const storage=new Map([[legacyInventoryKey,oldFamilySave]]);
+  const game=familyGame(storage);
+  game.ctx.localStorage.setItem=()=>{throw new Error('Stockage bloqué');};
+  assert.equal(pickSlot(game,2),false);
+  assert.match(game.element('savesStatus').textContent,/Stockage local indisponible/);
+  assert.equal(game.run('savesOpen&&activeSlot===1&&walletGold===137'),true);
+  game.run('walletGold=138;saveInventory()');
+  assert.equal(game.element('saveSlot2').onclick(),false);
+  assert.match(game.element('savesStatus').textContent,/Impossible de sauvegarder/);
+  game.ctx.localStorage.setItem=(k,v)=>storage.set(k,v);
+  assert.equal(game.element('saveSlot2').onclick(),true);
+  assert.equal(JSON.parse(storage.get(legacyInventoryKey)).gold,138);
+  assert.equal(game.run('activeSlot+":"+walletGold'),'2:0');
+});
+
+test('Une préférence invalide ne redirige jamais les écritures vers un emplacement imprévu',()=>{
+  const storage=new Map([[activeSaveKey,'01'],[legacyInventoryKey,oldFamilySave]]);
+  const game=familyGame(storage);
+  assert.equal(game.run('activeSlot'),1);
+  game.element('savesButton').onclick();
+  assert.equal(game.run('chooseSave(0)'),false);
+  assert.equal(game.run('chooseSave("2")'),false);
+  assert.equal(game.run('chooseSave(4)'),false);
+  assert.equal(game.run('activeSlot'),1);
+  assert.equal(storage.get(legacyInventoryKey),oldFamilySave);
+});

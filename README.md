@@ -4,7 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
-## Version actuelle : V0.12 (Sanctuaire des eaux)
+## Version actuelle : V0.13 (Trois sauvegardes)
+
+- Au village, ouvre **Parties** pour passer entre les trois emplacements. Le numéro affiché indique la partie active ; chaque emplacement garde son or, ses armes et améliorations, ses quêtes et les accès débloqués.
+- La sauvegarde des versions précédentes reste en **Partie 1**, sans migration à faire. Les emplacements 2 et 3 commencent au village avec l’épée et la hache de départ. Après un rechargement, le jeu reprend la dernière partie utilisée, au village.
+- Les sauvegardes restent dans ce navigateur sur cet appareil : pas de synchronisation ni d’effacement depuis le jeu.
+
+## V0.12 : Sanctuaire des eaux
 
 - Après la première sortie victorieuse face au Scarabée, la Doyenne indique un nouveau passage au **nord du village**. Les joueurs qui ont déjà la Lance du Scarabée peuvent y aller directement.
 - Les galeries de pierre bleue changent de plan à chaque expédition. Il y a un coffre en détour, pas d’énigme et le retour reste ouvert à pied, même pendant un combat.
