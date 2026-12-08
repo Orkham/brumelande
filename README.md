@@ -4,6 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.24 : XP de quête
+
+- En rendant compte à la **Doyenne** après avoir vaincu le Gardien des ruines : **+8 XP**, en plus des 30 pièces d’or. Pour le Gardien de la forêt : **+12 XP**, en plus des 45 pièces d’or.
+- En remettant la **Pierre de source** pour restaurer la fontaine : **+16 XP**. L’expérience des combats et les seuils de niveau n’ont pas changé.
+- Chaque bonus ne se verse qu’une fois par partie. Une quête déjà terminée ne paie pas à nouveau ; une récompense encore à réclamer inclut l’XP. La quête reste validable au niveau maximum et les anciennes sauvegardes sont compatibles.
+
 ## V0.23 : progression du héros visible en jeu
 
 - L’XP apparaît sous les PV, sans ouvrir le **Sac**. Le Sac donne le nombre de points restant avant le prochain niveau.

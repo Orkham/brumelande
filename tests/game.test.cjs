@@ -1367,7 +1367,7 @@ test('Le parcours de la quête sauvegarde acceptation, victoire et versement uni
  assert.equal(run('walletGold'),30);
  assert.equal(run('guardianQuest'),'claimed');
  assert.equal(element('questAction').hidden,true);
- assert.equal(element('questStatus').textContent,'Tu reçois 30 pièces d’or.');
+ assert.equal(element('questStatus').textContent,'Tu reçois 30 pièces d’or. +8 XP.');
  element('questAction').onclick();
  assert.equal(run('walletGold'),30);
  ({run}=boot(data,undefined,undefined,true));
@@ -1774,7 +1774,7 @@ test('Un échec de sauvegarde ne consomme ni la quête de la forêt ni sa récom
  assert.equal(run('forestQuest'),'ready');
  assert.equal(run('walletGold'),0);
  data.set=save;
- assert.equal(run('advanceQuest(true)'),'Tu reçois 45 pièces d’or.');
+ assert.equal(run('advanceQuest(true)'),'Tu reçois 45 pièces d’or. +12 XP.');
  assert.equal(boot(data).run('walletGold'),45);
 });
 
@@ -3333,4 +3333,98 @@ test('Une erreur Web Audio ne bloque ni la montée de niveau ni sa sauvegarde',(
  assert.equal(game.run('audioState.context.createOscillator=()=>{throw Error("Audio indisponible")};gainExperience(24)'),true);
  assert.equal(JSON.parse(storage.get(legacyInventoryKey)).experience,24);
  assert.equal(game.run('activeLevelNotice().level'),2);
+});
+
+test('Les Ruines et la forêt donnent l’XP lors de la remise, pas à l’acceptation ou une seconde fois',()=>{
+ const storage=new Map(),game=familyGame(storage),{run,element}=game;
+ element('questButton').onclick();element('questAction').onclick();assert.equal(run('experience'),0);
+ element('closeQuest').onclick();defeatGuardianForQuest(run);
+ assert.equal(run('experience'),30,'La victoire donne uniquement l’XP de boss');
+ run('enterVillage();openQuest()');
+ element('questAction').onclick();
+ assert.match(element('questStatus').textContent,/30 pièces d’or.*\+8 XP/);
+ assert.equal(run('experience'),38);
+ element('questAction').onclick();assert.equal(run('experience'),38);
+ element('closeQuest').onclick();startForestQuest(run,element);walkToClearing(run);defeatForestGuardian(run,element);
+ assert.equal(run('experience'),68);
+ walkHomeFromClearing(run);element('questButton').onclick();element('forestQuestAction').onclick();
+ assert.match(element('forestQuestStatus').textContent,/45 pièces d’or.*\+12 XP/);
+ assert.equal(JSON.parse(storage.get(legacyInventoryKey)).experience,80);
+ const next=familyGame(storage);
+ assert.equal(next.run('openQuest();advanceGuardianQuest()+advanceQuest(true)'), '');
+ assert.equal(next.run('experience'),80);
+});
+
+test('Les récompenses de quête, le niveau et les PV ne changent pas si la sauvegarde échoue',()=>{
+ const storage=waterSave({guardianQuest:'ready',forestQuest:'ready',fountainQuest:'stone',experience:21,gold:7});
+ const game=familyGame(storage),{run,element,ctx}=game,raw=storage.get(legacyInventoryKey);
+ game.element('questButton').onclick();run('p.hp=48');
+ ctx.localStorage.setItem=()=>{throw Error('quota');};
+ element('questAction').onclick();element('forestQuestAction').onclick();element('fountainQuestAction').onclick();
+ assert.equal(run('guardianQuest+":"+forestQuest+":"+fountainQuest+":"+experience+":"+walletGold+":"+p.hp'), 'ready:ready:stone:21:7:48');
+ assert.equal(run('activeLevelNotice()'),null);
+ assert.equal(element('levelStatus').textContent,'');
+ assert.equal(storage.get(legacyInventoryKey),raw);
+ let writes=0;ctx.localStorage.setItem=(k,v)=>{writes++;storage.set(k,v);};
+ element('questAction').onclick();
+ assert.equal(writes,1);
+ assert.match(element('questStatus').textContent,/\+8 XP.*Niveau 2 atteint/);
+ assert.equal(run('experience+":"+walletGold+":"+p.hp'),'29:37:53');
+ const saved=JSON.parse(storage.get(legacyInventoryKey));
+ assert.equal(saved.guardianQuest,'claimed');assert.equal(saved.experience,29);assert.equal(saved.gold,37);
+});
+
+test('La fontaine crédite 16 XP à la restauration, ne redonne rien et reste propre à la partie',()=>{
+ const storage=waterSave(),game=familyGame(storage);
+ finishWaterForFountain(game.run);
+ const bossTotal=game.run('experience');
+ cavePass(game.run,'null');
+ assert.equal(game.run('experience'),bossTotal,'La pierre seule ne verse pas l’XP de quête');
+ game.element('questButton').onclick();game.element('fountainQuestAction').onclick();
+ assert.match(game.element('fountainQuestStatus').textContent,/Chapitre terminé.*\+16 XP/);
+ assert.equal(game.run('restoreFountain()'),'');
+ const restored=familyGame(storage);
+ assert.equal(restored.run('experience+":"+fountainQuest'),(bossTotal+16)+':flowing');
+ assert.ok(pickSlot(restored,2));
+ assert.equal(restored.run('experience+":"+fountainQuest'),'0:dry');
+});
+
+test('Le plafond ne bloque pas une quête et les quêtes déjà terminées ne sont pas payées à nouveau',()=>{
+ const storage=waterSave({guardianQuest:'claimed',forestQuest:'ready',fountainQuest:'flowing',experience:646,gold:3});
+ const {run,element}=familyGame(storage);
+ element('questButton').onclick();
+ assert.equal(run('advanceGuardianQuest()+restoreFountain()'),'');
+ assert.equal(run('experience'),646);
+ element('forestQuestAction').onclick();
+ assert.match(element('forestQuestStatus').textContent,/\+2 XP.*Niveau 10/);
+ assert.equal(run('experience'),648);
+ assert.equal(run('walletGold'),48);
+ const capped=familyGame(waterSave({guardianQuest:'ready',fountainQuest:'stone',experience:648}));
+ capped.element('questButton').onclick();capped.element('questAction').onclick();capped.element('fountainQuestAction').onclick();
+ assert.doesNotMatch(capped.element('fountainQuestStatus').textContent,/XP/);
+ assert.equal(capped.run('guardianQuest+":"+fountainQuest+":"+experience'),'claimed:flowing:648');
+});
+
+test('Le dialogue annonce le bonus restant avant de le verser et ne le promet plus après la remise',()=>{
+ const {element}=familyGame(waterSave({guardianQuest:'ready',forestQuest:'ready',fountainQuest:'stone',experience:21}));
+ element('questButton').onclick();
+ assert.match(element('questGoal').textContent,/Bonus de quête.*\+8 XP/);
+ assert.match(element('forestQuestGoal').textContent,/Bonus de quête.*\+12 XP/);
+ assert.match(element('fountainQuestGoal').textContent,/Bonus de quête.*\+16 XP/);
+ element('questAction').onclick();
+ assert.doesNotMatch(element('questGoal').textContent,/XP/);
+ assert.match(element('questStatus').textContent,/\+8 XP.*Niveau 2 atteint/);
+ element('closeQuest').onclick();element('bag').onclick();
+ assert.match(element('xpReadout').textContent,/Niveau 2 · 5\/36 XP/);
+});
+
+test('Les primes de quête n’élargissent pas la plage des niveaux atteints à la fin du parcours principal',()=>{
+ const {run}=familyGame(new Map());
+ assert.ok(run(`Array.from({length:500},(_,i)=>i+1).every(i=>{
+  const mainXp=(region,seed)=>dungeonGenerator(seed,region).reduce((xp,r)=>xp+
+   (r.type==='boss'?bossXp:r.type==='combat'&&!r.detour?dungeonFoeXp*r.enemies:0),0);
+  const total=bossXp+mainXp('ruins',(i*2654435761)>>>0)+mainXp('cave',(i*2246822519+197)>>>0)+
+   mainXp('water',(i*3266489917+227)>>>0)+Object.values(questXpRewards).reduce((a,b)=>a+b,0);
+  return [5,6].includes(heroLevel(total));
+ })`));
 });
