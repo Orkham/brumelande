@@ -4,6 +4,12 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.23 : progression du héros visible en jeu
+
+- L’XP apparaît sous les PV, sans ouvrir le **Sac**. Le Sac donne le nombre de points restant avant le prochain niveau.
+- La montée affiche le niveau atteint et le gain de PV max et de dégâts de base. Trois notes l’annoncent si le son est activé.
+- Aucun changement aux récompenses d’XP, seuils, règles de soin, dégâts ou sauvegardes. Une partie chargée retrouve sa jauge sans rejouer la montée de niveau.
+
 ## V0.22 : la forêt défile
 
 - La Lisière et le Sous-bois forment une carte continue de **960 × 960 pixels**. Le jeu garde sa fenêtre de 640 × 360 pixels : la caméra suit le héros sur les deux axes, les commandes et les jauges restent en place, et il n’y a plus de fondu entre les deux secteurs.
@@ -15,7 +21,7 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 - La jauge indique **Recharge auto** ou **Auto prête**. Dans l’arène et le Sac, le jeu explique les deux conditions : jauge pleine et ennemi à portée. Le coup manuel, l’esquive et l’équilibrage ne changent pas.
 - Si une expédition est en pause, le village le signale. **Parties → Reprendre** est en haut de la fenêtre et ramène à la dernière salle sûre du profil actif. Un combat interrompu recommence. Les sauvegardes existantes restent compatibles.
 
-## Version actuelle : V0.20 (La passerelle et les lieux marquants)
+## V0.20 : La passerelle et les lieux marquants
 
 - Une fois la **Lance du Scarabée** obtenue, équipe-la et marche vers le **loquet**, en bas à droite de la Clairière. Le héros l’atteint avec la lance chargée, sans nouveau bouton. La passerelle relie ensuite la Clairière au sud-est du village dans les deux sens, même avec une autre arme équipée.
 - Les **Ruines**, la **Grotte** et le **Sanctuaire** ont chacun une salle reconnaissable sur leur trajet principal : mosaïque effacée, galerie de grandes racines et balcon au-dessus de l’eau. Les directions et le reste du plan varient toujours. Aucun obstacle ou puzzle ajouté.

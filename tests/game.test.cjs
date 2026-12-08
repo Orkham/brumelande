@@ -3263,3 +3263,74 @@ test('Le sentier guidé relie les sorties sans croiser de tronc et le HUD ne dé
  assert.equal(run('renderStack.some(e=>e.depth===1&&e.x===-180&&e.y===-278)'),true);
  assert.equal(run('hudDepth===0&&depth===0'),true);
 });
+
+test('Le HUD et le Sac partagent la progression du palier courant et les XP restantes',()=>{
+ const {element,run}=familyGame(new Map());
+ run('gainExperience(20)');
+ assert.equal(run('JSON.stringify(heroXpProgress())'),'{"level":1,"atCap":false,"into":20,"needed":24,"remaining":4}');
+ run(`globalThis.xpPaint=[];
+  g.fillRect=(...args)=>{if(g.fillStyle==='#c89b52')xpPaint.push(args)};
+  drawUiHud()`);
+ assert.equal(run('JSON.stringify(xpPaint.at(-1))'),'[69,30,66,4]');
+ run('gainExperience(4);openBag()');
+ assert.equal(element('xpMeter').max,36);
+ assert.equal(element('xpMeter').value,0);
+ assert.match(element('xpNext').textContent,/Encore 36 XP.*niveau 3/);
+ run('closeBag();gainExperience(10000);openBag()');
+ assert.equal(element('xpNext').textContent,'Niveau maximum atteint.');
+ assert.equal(run('heroXpProgress().atCap'),true);
+});
+
+test('Le gain d’XP sans niveau modifie la prochaine image même quand le jeu est en pause',()=>{
+ const {run}=familyGame(new Map());
+ assert.equal(run('paused=true;const originalXpFrame=stillFrameKey();gainExperience(4);stillFrameKey()!==originalXpFrame'),true);
+});
+
+test('Le passage de niveau affiche les gains réels et disparaît même quand le jeu est en pause',()=>{
+ const {run,ctx}=familyGame(new Map());
+ let now=42;
+ ctx.performance.now=()=>now;
+ run(`paused=true;p.hp=42;gainExperience(60);
+  globalThis.levelText=[];g.fillText=(label)=>levelText.push(label);drawLevelNotice();
+  const levelFrame=stillFrameKey()`);
+ assert.equal(run('p.hp'),52);
+ assert.equal(run('levelText.includes("Niveau 3 atteint !")'),true);
+ assert.equal(run('levelText.includes("+10 PV max · +2 dégâts de base")'),true);
+ now+=3201;
+ assert.equal(run('activeLevelNotice()'),null);
+ assert.equal(run('stillFrameKey()!==levelFrame'),true);
+ assert.equal(run('levelText.length=0;drawLevelNotice();levelText.includes("Niveau 3 atteint !")'),false);
+});
+
+test('Le jingle joue seulement lors d’un nouveau niveau, si le son est activé',()=>{
+ const game=familyGame(new Map()),audio=mockGameAudio(game);
+ game.run('gainExperience(24)');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,0);
+ game.element('sound').onclick();
+ game.run('gainExperience(35)');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,0);
+ game.run('gainExperience(1)');
+ assert.equal(audio.filter(e=>e[0]==='tone').length,3);
+ game.run('loadInventory();drawUiHud()');
+ assert.equal(game.run('heroLevel()'),3);
+ assert.equal(game.run('activeLevelNotice()'),null);
+ assert.equal(audio.filter(e=>e[0]==='tone').length,3);
+});
+
+test('Un aller simple par le chemin principal donne le niveau 2 avant le Gardien des ruines',()=>{
+ const {run}=familyGame(new Map());
+ assert.ok(run(`Array.from({length:500},(_,i)=>((i+1)*2654435761)>>>0).every(seed=>{
+  const beforeBoss=dungeonGenerator(seed,'ruins')
+   .filter(r=>r.type==='combat'&&!r.detour)
+   .reduce((xp,r)=>xp+dungeonFoeXp*r.enemies,0);
+  return heroLevel(beforeBoss)>=2;
+ })`));
+});
+
+test('Une erreur Web Audio ne bloque ni la montée de niveau ni sa sauvegarde',()=>{
+ const storage=new Map(),game=familyGame(storage);
+ mockGameAudio(game);game.element('sound').onclick();
+ assert.equal(game.run('audioState.context.createOscillator=()=>{throw Error("Audio indisponible")};gainExperience(24)'),true);
+ assert.equal(JSON.parse(storage.get(legacyInventoryKey)).experience,24);
+ assert.equal(game.run('activeLevelNotice().level'),2);
+});
