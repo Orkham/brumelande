@@ -4,6 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.26 : du village à la forêt sans coupure
+
+- Le village reprend le décor du prototype validé : maisons, fontaine et pont de bois. Suis le sentier qui longe la fontaine et traverse le pont vers la **Lisière**. Tu peux revenir avec le même joystick. La caméra suit le héros jusqu’au Sous-bois : seules les entrées de la Clairière, de l’Arène et des donjons gardent leur transition.
+- En exploration, seules les jauges de PV et d’XP, le joystick et le **Sac** restent au premier plan. Près de la Doyenne, **Parler** ouvre ses quêtes. Le menu **⋯** regroupe les autres commandes ; au village, il donne aussi accès au Marchand, au Forgeron et à **Parties → Reprendre**.
+- Pour les **Ruines**, suis les flèches dorées vers le passage au sud-est. L’Arène reste au sud-ouest. Le Sanctuaire au nord et le raccourci vers la Clairière restent soumis aux mêmes conditions qu’avant.
+- Les règles de combat, les récompenses, les trois parties et les reprises sont inchangées. Le décor est intégré au fichier du jeu et n’empêche pas de jouer hors connexion après l’installation.
+
 ## V0.25 : premiers pas, reprise et raccourci des Ruines
 
 - Après avoir accepté la première quête de la **Doyenne**, suis les flèches dorées vers le passage de droite. Le premier combat explique quand l’attaque se déclenche toute seule et confirme le premier coup automatique. Le bouton d’attaque reste utilisable.

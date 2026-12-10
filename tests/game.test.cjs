@@ -38,8 +38,14 @@ function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = fa
     set(target, key, val) { target[key] = val; return true; }
   });
   const doc = {
-    hidden: false,
-    createElement: tag => makeNode(tag),
+  hidden: false,
+  body: {classList: new class {
+   values=new Set();
+   contains(key){return this.values.has(key);}
+   remove(key){this.values.delete(key);}
+   toggle(key,next=!this.values.has(key)){if(next)this.values.add(key);else this.values.delete(key);return next;}
+  }},
+  createElement: tag => makeNode(tag),
     get activeElement() {return activeElement;},
     getElementById: element,
     addEventListener() {},
@@ -828,11 +834,11 @@ test('Le joystick déplace le héros dans la place sans dépasser ses bords, le 
  const initial=run('p.x');
  run('jx=1;update(.1)');
  assert.ok(run('p.x')>initial);
- run('p.x=600;p.y=154;jx=1;jy=-1;update(.2)');
- assert.equal(run('p.x'),608);
- assert.equal(run('p.y'),153);
- run('openBag();jx=-1;update(.4)');
- assert.equal(run('p.x'),608);
+ run('p.x=23;p.y=489;jx=-1;jy=0;update(.1);update(.1);update(.1)');
+ assert.ok(run('p.x>=12&&p.x<16&&villageState.active'));
+ const stopped=run('p.x');
+ run('openBag();jx=1;update(.4)');
+ assert.equal(run('p.x'),stopped);
 });
 
 test('On peut partir en donjon et retourner manuellement au village, y compris depuis l’arène', () => {
@@ -883,17 +889,18 @@ test('Le décor du village est embarqué et s’affiche derrière le héros en m
  class Artwork {
   set src(value){
    this.complete=true;
-   this.naturalWidth=value.startsWith('data:image/webp')?640:270;
-   this.naturalHeight=this.naturalWidth===640?320:224;
+   this.naturalWidth=value==='data:image/webp;base64,'+path[1]?940:270;
+   this.naturalHeight=this.naturalWidth===940?529:224;
   }
  }
  const {run,worldDraws}=boot(new Map(),Artwork,undefined,true);
  run('draw()');
- assert.equal(worldDraws().length,4);
- assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
- assert.deepEqual(worldDraws()[1].slice(1),[0,40]);
- assert.deepEqual(worldDraws()[2].slice(1),[304,146]);
- assert.equal(worldDraws()[3].length,9);
+ const renders=worldDraws().filter(a=>a.length!==9||a[3]!==104);
+ assert.equal(renders.length,3);
+ assert.deepEqual(renders[0].slice(1),[0,0]);
+ assert.deepEqual(renders[1].slice(1),[280,227]);
+ assert.equal(renders[2].length,9);
+ assert.equal(renders[0][0].naturalWidth,940);
 });
 
 test('L’or du coffre est sauvegardé immédiatement, une seule fois, et survit à la défaite et au rechargement', () => {
@@ -1377,16 +1384,10 @@ test('Le décor distingue les passages éclairés ouverts de la grille fermée',
 });
 
 function walkVillageGate(run,scene,joystick=false,tangent=0){
- run(`{
-  const gate=villagePassages.find(d=>d.scene==="${scene}");
-  p.x=gate.threshold-2*gate.dx;p.y=gate.y+${tangent};
-  jx=${joystick}?gate.dx:0;jy=0;
-  keys=${joystick}?{}:{ArrowRight:gate.dx>0,ArrowLeft:gate.dx<0};
-  update(.04);
- }`);
+ stepInto(run,`villagePassages.find(d=>d.scene==="${scene}")`,joystick,tangent);
 }
 
-test('Le village permet d’aller à gauche vers l’arène ou à droite vers le donjon, sans raccourci', () => {
+test('Le village mène à l’arène et au donjon en traversant leurs ouvertures', () => {
  const {run,element}=boot(new Map(),undefined,undefined,true);
  assert.equal(run('p.x'),320);
  assert.equal(element('dungeon').hidden,true);
@@ -1397,15 +1398,15 @@ test('Le village permet d’aller à gauche vers l’arène ou à droite vers le
  assert.equal(run('es.length'),2);
  assert.equal(element('dungeon').hidden,false);
  element('village').onclick();
- assert.equal(run('p.x'),98);
+ assert.equal(run('p.x'),run('villagePassages[0].spawnX'));
  walkVillageGate(run,'dungeon',true);
  assert.equal(run('dungeon.active'),true);
  assert.equal(run('dungeon.index'),0);
  assert.equal(run('dungeon.potionReady'),true);
  assert.equal(element('dungeon').hidden,false);
  element('village').onclick();
- assert.equal(run('p.x'),542);
- assert.equal(run('p.y'),246);
+ assert.equal(run('p.x'),run('villagePassages[1].spawnX'));
+ assert.equal(run('p.y'),run('villagePassages[1].spawnY'));
 });
 
 test('Le retour devant la porte ne renvoie pas dans la même zone sans un nouveau déplacement', () => {
@@ -1413,17 +1414,17 @@ test('Le retour devant la porte ne renvoie pas dans la même zone sans un nouvea
  walkVillageGate(run,'dungeon',true);
  run('p.hp=0;update(.016);');
  assert.equal(run('villageState.active'),true);
- assert.equal(run('p.x'),542);
+ assert.equal(run('p.x'),run('villagePassages[1].spawnX'));
  assert.equal(run('jx'),0);
  assert.equal(run('Object.keys(keys).length'),0);
  run('update(.5)');
  assert.equal(run('dungeon.active'),false);
- assert.equal(run('p.x'),542);
+ assert.equal(run('p.x'),run('villagePassages[1].spawnX'));
  walkVillageGate(run,'dungeon');
  run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);es=[];dungeonRoom().cleared=dungeon.cleared=true');
  walkThrough(run,'null',true);
  assert.equal(run('villageState.active'),true);
- assert.equal(run('p.x'),542);
+ assert.equal(run('p.x'),run('villagePassages[1].spawnX'));
 });
 
 test('Les murs et les menus du village ne déclenchent pas de départ, et les services restent disponibles', () => {
@@ -1461,13 +1462,14 @@ function holdTouchJoystick(run,x,y,seconds,id=46){
   joy.onpointerup({pointerId:${id}});
  }`);
 }
-test('Un geste tactile légèrement de biais depuis le centre franchit chaque passage du village', () => {
+test('Une légère diagonale au joystick franchit chacune des deux sorties du village', () => {
  const {run}=boot(new Map(),undefined,undefined,true);
- holdTouchJoystick(run,40,9,3);
- assert.equal(run('dungeon.active'),true,'Une légère diagonale ne doit pas rater la porte du donjon');
- run('enterVillage();p.x=320;p.y=246');
- holdTouchJoystick(run,-40,-9,3);
- assert.equal(run('villageState.active'),false,'Même tolérance pour le départ vers l’arène');
+ run('p.x=483;p.y=370');
+ holdTouchJoystick(run,8,39,.63);
+ assert.equal(run('dungeon.active'),true,'Une légère diagonale ne doit pas rater le donjon');
+ run('enterVillage();p.x=92;p.y=426');
+ holdTouchJoystick(run,-39,8,.75);
+ assert.equal(run('villageState.active'),false,'Même tolérance vers l’arène');
  assert.equal(run('dungeon.active'),false);
 });
 
@@ -1504,7 +1506,7 @@ test('Le chemin doré vers le donjon apparaît à l’acceptation et se suit au 
  const game=familyGame(new Map()),{run,element}=game;
  run(`globalThis.introPaint=[];g.fillRect=(...args)=>introPaint.push([g.fillStyle,...args]);
   globalThis.routeArrows=()=>{introPaint.length=0;draw();
-   return [416,469,521].every(x=>introPaint.some(([c,px,y])=>c==='#ffde87'&&px===x-7&&y===243));
+   return introPaint.filter(([c])=>c==='#ffde87').length>=12;
   };`);
  assert.equal(run('routeArrows()'),false);
  element('questButton').onclick();element('questAction').onclick();element('closeQuest').onclick();
@@ -1514,7 +1516,7 @@ test('Le chemin doré vers le donjon apparaît à l’acceptation et se suit au 
  assert.equal(run('villageRuinsTrail||routeArrows()'),false);
  assert.match(element('villageGuide').textContent,/Forêt : rejoins la Clairière/);
  run("forestQuest='offered';paintVillageGuide()");
- holdTouchJoystick(run,40,0,3);
+ walkVillagePath(run,[[352,324],[406,349],[468,369],[494,411],[494,428]],46);
  assert.equal(run('dungeon.active&&dungeon.region==="ruins"&&dungeon.index===0'),true);
  assert.equal(element('firstCombatHint').hidden,true);
 });
@@ -1551,7 +1553,7 @@ test('La victoire réelle aux Ruines allume la lanterne même sans quête, sans 
  assert.equal(run('guardianQuest'), 'offered');
  assert.equal(run('ruinsLanternLit()'),true);
  run(`globalThis.lanternPixels=[];g.fillRect=(...args)=>lanternPixels.push([g.fillStyle,...args]);draw()`);
- assert.equal(run(`lanternPixels.some(([color,x,y])=>color==='#fff0a8'&&x===561&&y===217)`),true);
+ assert.equal(run(`lanternPixels.some(([color,x,y])=>color==='#fff0a8'&&x===531&&y===394)`),true);
  assert.equal(familyGame(storage).run('ruinsLanternLit()'),true);
  assert.equal(pickSlot(game,2),true);
  assert.equal(run('ruinsLanternLit()'),false);
@@ -1678,21 +1680,38 @@ function stepInto(run,passageExpression,touch=false,tangent=0){
  }`);
 }
 
-test('Le nouveau passage sud du village ouvre la lisière au joystick, sans remplacer les anciens', () => {
+// Steer with the actual touch handlers, keeping the same pointer until the route finishes.
+function walkVillagePath(run,points,id=87){
+ run(`{
+  const path=${JSON.stringify(points)},joy=$('joy');
+  joy.onpointerdown({button:0,pointerType:'touch',pointerId:${id},clientX:50,clientY:50,currentTarget:joy});
+  for(const [x,y] of path){
+   let frames=0;
+   while(villageState.active&&Math.hypot(p.x-x,p.y-y)>2.6&&frames++<130){
+    const dx=x-p.x,dy=y-p.y,k=40/Math.hypot(dx,dy);
+    joy.onpointermove({pointerId:${id},clientX:50+dx*k,clientY:50+dy*k});update(.02);
+   }
+   if(frames>=130)throw Error('Trajet bloqué vers '+x+','+y+' depuis '+p.x+','+p.y);
+   if(!villageState.active)break;
+  }
+  joy.onpointerup({pointerId:${id}});
+ }`);
+}
+const mainTrail=[[413,320],[503,292],[576,279],[623,269],[671,254],[718,224],[782,184],[853,170],[903,135],[916,122],[943,122]];
+function approachVillageElder(run,viaBridge=false){
+ walkVillagePath(run,viaBridge?[[915,122],...mainTrail.slice(0,-2).reverse(),[343,311],[318,295]]:[[425,279],[349,278],[319,289]]);
+ assert.equal(run('nearVillageElder()'),true);
+}
+test('Le sentier franchit le pont au joystick et raccorde la Lisière sans changer d’écran', () => {
  const {run,element}=boot(new Map(),undefined,undefined,true);
- assert.match(html,/Arène · ↓ Forêt · Donjon/);
- assert.equal(run('villagePassages.filter(d=>d.scene==="forest").length'),1);
- holdTouchJoystick(run,3,40,.75);
- assert.equal(run('forestState.active'),true);
- assert.equal(run('villageState.active'),false);
- assert.equal(run('dungeon.active'),false);
- assert.equal(run('forestRoom().name'),'Lisière');
- assert.equal(element('dungeon').hidden,true);
+ const fades=recordSceneFades(element);
+ walkVillagePath(run,mainTrail);
+ assert.equal(run('forestState.active&&forestState.index===0&&!villageState.active&&!dungeon.active'),true);
  assert.equal(element('attack').disabled,true);
  assert.equal(element('questButton').hidden,true);
  assert.match(element('forestGuide').textContent,/Village.*Sous-bois/);
+ assert.equal(fades.length,0);
 });
-
 function crossForestDivide(run,touch=true,south=true){
  run(`{
   p.x=439;p.y=forestMap.divide+${south?-2:2};
@@ -1719,10 +1738,10 @@ test('La limite Lisière–Sous-bois se franchit dans les deux sens sans fondu n
  assert.equal(run('forestState.index'),0);
  assert.equal(run('p.y'),457);
  assert.match(element('dungeonInfo').textContent,/Lisière/);
- assert.equal(calls.length,1);
+ assert.equal(calls.length,0);
 });
 
-test('Les seules transitions de carte en forêt restent le village et la Clairière',()=>{
+test('Seule la Clairière conserve une transition depuis le grand sentier',()=>{
  const {run,element}=boot(new Map(),undefined,undefined,true);
  const calls=recordSceneFades(element);
  walkToClearing(run);
@@ -1736,13 +1755,13 @@ test('Les seules transitions de carte en forêt restent le village et la Clairi�
  stepInto(run,'forestPassages().find(d=>d.to===-1)',true);
  assert.equal(run('forestState.active'),false);
  assert.equal(run('villageState.active'),true);
- assert.equal(run('p.x'),320);
- assert.equal(run('p.y'),273);
- assert.equal(run('jx'),0);
+ assert.equal(run('p.x'),937);
+ assert.equal(run('p.y'),122);
+ assert.equal(run('jx'),-1);
  assert.equal(run('jy'),0);
  assert.equal(element('forestGuide').hidden,true);
  assert.equal(element('merchantButton').hidden,false);
- assert.equal(calls.length,4);
+ assert.equal(calls.length,2);
 });
 
 test('En forêt, le sac fonctionne, les murs restent fermés et aucun combat ne commence', () => {
@@ -1770,7 +1789,7 @@ test('La Lisière et le Sous-bois partagent un décor en cache, la Clairière ga
  crossForestDivide(run);
  run('draw()');
  assert.equal(run('forestBackdrops.size'),1);
- assert.deepEqual(drawCalls.filter(d=>d[0]===world).at(-1).slice(1),[119,275,640,360,0,0,640,360]);
+ assert.deepEqual(drawCalls.filter(d=>d[0]===world).at(-1).slice(1),[0,0]);
  stepInto(run,'forestPassages().find(d=>d.to===2)',true);
  run('draw()');
  assert.equal(run('forestBackdrops.size'),2);
@@ -1779,9 +1798,9 @@ test('La Lisière et le Sous-bois partagent un décor en cache, la Clairière ga
 
 test('La caméra suit les deux axes en pixels entiers, sans sortir du décor',()=>{
  const {run}=boot(new Map(),undefined,undefined,true);
- assert.equal(run('JSON.stringify(forestCamera(24,60))'),'{"x":0,"y":0}');
- assert.equal(run('JSON.stringify(forestCamera(419.6,401.3))'),'{"x":100,"y":213}');
- assert.equal(run('JSON.stringify(forestCamera(936,936))'),'{"x":320,"y":600}');
+ assert.equal(run('JSON.stringify(overworldCamera(24,60))'),'{"x":0,"y":0}');
+ assert.equal(run('JSON.stringify(overworldCamera(419.6,401.3))'),'{"x":170,"y":156}');
+ assert.equal(run('JSON.stringify(overworldCamera(1880,957))'),'{"x":1260,"y":604}');
 });
 
 test('Les troncs de la grande carte bloquent le héros en coordonnées monde',()=>{
@@ -1797,7 +1816,7 @@ test('Le sprite de la Doyenne conserve une palette commune avec le portrait et e
  const sprites=drawCalls.filter(d=>d[0]&&d[0].width===32&&d[0].height===40);
  assert.equal(sprites.length,2);
  assert.equal(sprites[0][0],sprites[1][0]);
- assert.deepEqual(sprites[0].slice(1),[304,146]);
+ assert.deepEqual(sprites[0].slice(1),[280,227]);
  const paints=JSON.parse(run(`JSON.stringify([paintElderSprite,paintElderPortrait].map(paint=>{
   const colors=[];
   paint({fillRect(){colors.push(this.fillStyle)}});
@@ -1838,6 +1857,7 @@ function walkHomeFromClearing(run){
  stepInto(run,'forestPassages().find(d=>d.to===1)',true);
  stepInto(run,'forestPassages().find(d=>d.to===-1)',true);
  assert.equal(run('villageState.active'),true);
+ approachVillageElder(run,true);
 }
 function defeatForestGuardian(run,element){
  // Isolate damage and the finishing hit from the attack timing tests.
@@ -1936,7 +1956,7 @@ test('Le repli par le sous-bois reste ouvert : le gardien revient intact, sans m
  assert.equal(run('walletGold'),0);
 });
 
-test('Une défaite renvoie à la sortie sud du village sans perte d’or, d’arme ni de quête', () => {
+test('Une défaite renvoie près du pont du village sans perte d’or, d’arme ni de quête', () => {
  const data=new Map([['brumelande.inventory.v1',JSON.stringify({items:[],equipped:1,gold:65,guardianQuest:'ready',starterForge:[0,1]})]]);
  const {run,element}=boot(data,undefined,undefined,true);
  startForestQuest(run,element);walkToClearing(run);
@@ -1944,7 +1964,7 @@ test('Une défaite renvoie à la sortie sud du village sans perte d’or, d’ar
  assert.equal(run('villageState.active'),true);
  assert.equal(run('forestState.boss'),null);
  assert.equal(run('p.hp'),100);
- assert.equal(run('p.y'),273);
+ assert.equal(run('p.y'),run('villagePassages[2].spawnY'));
  assert.equal(run('weapon'),1);
  assert.equal(run('ws[1].forge'),1);
  assert.equal(run('walletGold'),65);
@@ -2184,7 +2204,7 @@ test('Une défaite dans la grotte conserve le coffre déjà acquis et ramène pr
  run('dungeon.potionReady=false;p.hp=0;update(.016)');
  assert.equal(run('villageState.active'),true);
  assert.equal(run('p.hp'),100);
- assert.equal(run('p.y'),273);
+ assert.equal(run('p.y'),run('villagePassages[2].spawnY'));
  assert.equal(run('dungeon.potionReady'),true);
  assert.equal(run('walletGold'),71);
  assert.equal(run('forestQuest'),'ready');
@@ -2402,7 +2422,7 @@ test('Le Sanctuaire varie à chaque tentative et le repli physique depuis un com
   assert.equal(run('dungeon.index'),id);
   cavePass(run,'dungeonRoom().back');cavePass(run,'null');
   assert.equal(run('villageState.active'),true);
-  assert.equal(run('p.x'),407);assert.equal(run('p.y'),217);
+  assert.equal(run('p.x'),run('waterGate.spawnX'));assert.equal(run('p.y'),run('waterGate.spawnY'));
   enterWaterByFoot(run);
   assert.notEqual(run('caveLayout(dungeon.rooms)'),a);
   assert.equal(run('dungeon.rooms.filter(r=>r.visited).length'),1);
@@ -2490,7 +2510,7 @@ test('En cas de défaite, le retour se fait au nord sans perdre le coffre, l’�
  const gold=run('walletGold');
  run('loadDungeonRoom(dungeon.rooms.find(r=>r.type==="boss").id);const b=es[0];p.x=b.x+15;p.y=b.y;p.hp=4;update(1.2);update(.95);update(.04)');
  assert.equal(run('villageState.active'),true);
- assert.equal(run('p.hp'),100);assert.equal(run('p.x'),407);
+ assert.equal(run('p.hp'),100);assert.equal(run('p.x'),run('waterGate.spawnX'));
  assert.equal(run('walletGold'),gold);
  assert.equal(run('weapon'),2);
  assert.equal(run('ownsScarabSpear()'),true);
@@ -2862,7 +2882,7 @@ test('Un échec de sauvegarde laisse la sortie et la remise de la Pierre réessa
  assert.match(game.element('passageHint').textContent,/non sauvegardée/);
  game.ctx.localStorage.setItem=(k,v)=>storage.set(k,v);
  assert.equal(game.run('dungeonDoor()'),true);
- game.element('questButton').onclick();
+ approachVillageElder(game.run);game.element('questButton').onclick();
  game.ctx.localStorage.setItem=()=>{throw Error('quota');};
  game.element('fountainQuestAction').onclick();
  assert.equal(game.run('fountainQuest'),'stone');
@@ -3018,18 +3038,13 @@ test('Le transfert rejette l’XP invalide ou incompatible avant toute écriture
  assert.equal(dest.size,0);
 });
 
-test('Les calques décoratifs sont mis en cache et réutilisés distinctement selon la scène',()=>{
- const {run,drawCalls}=familyGame(new Map());
+test('Le village réutilise le fond intégré, sans allouer un calque par image, et les calques des donjons restent distincts',()=>{
+ const {run}=familyGame(new Map());
  run('draw();draw()');
- const village=run('sceneDetailCache.get("village")');
- assert.equal(run('sceneDetailCache.size'),1);
- assert.equal(drawCalls.filter(args=>args[0]===village).length,2);
- assert.equal(run('sceneDetailCache.get("village").width'),640);
- assert.equal(run('sceneDetailCache.get("village").height'),320);
+ assert.equal(run('sceneDetailCache.size'),0);
  run('enterArena();draw();enterDungeon(27);draw();enterVillage();draw()');
- assert.equal(run('sceneDetailCache.size'),3);
+ assert.equal(run('sceneDetailCache.size'),2);
  assert.equal(run('sceneDetailCache.get("arena")===sceneDetailCache.get("ruins-entrance")'),false);
- assert.equal(drawCalls.filter(args=>args[0]===village).length,3);
 });
 
 test('Les textures régionales sont déterministes, différentes et sans mutation du monde ni de la sauvegarde',()=>{
@@ -3192,7 +3207,7 @@ test('La passerelle est franchissable dans les deux sens sans la lance une fois 
  assert.equal(run('bridgeOpen'),true);
  run('equipItem(0);p.x=611;p.y=292;keys={ArrowRight:true};update(.04)');
  assert.equal(run('villageState.active && p.x===villageBridge.spawnX'),true);
- run('p.x=villageBridge.x;p.y=309;keys={ArrowDown:true};update(.04)');
+ stepInto(run,'villageBridge',true);
  assert.equal(run('forestState.active&&forestState.index===forestGuardianRoom&&p.y===forestBridge.y'),true);
 });
 test('La passerelle est propre à la partie et les sauvegardes sans lance ne peuvent pas l’activer',()=>{
@@ -3454,7 +3469,7 @@ test('Le village indique la première quête puis le passage à prendre sans imp
  assert.equal(element('questButton').onclick(),true);
  assert.equal(element('forestQuestAction').hidden,false);
  element('questAction').onclick();
- assert.match(element('villageGuide').textContent,/Donjon → : traverse le passage à pied/);
+ assert.match(element('villageGuide').textContent,/Donjon : suis les flèches dorées et franchis le passage à pied/);
  assert.equal(element('questButton').attrs['data-first-quest'],'false');
  assert.equal(run('guardianQuest+":"+forestQuest'),'active:offered');
 });
@@ -3466,7 +3481,7 @@ test('Le carnet indique un retour pour les récompenses puis la quête forestiè
  run('guardianQuest="claimed"; forestQuest="offered"; refreshDungeonUI()');
  assert.match(element('villageGuide').textContent,/Doyenne.*quête pour la forêt/);
  run('forestQuest="active"; refreshDungeonUI()');
- assert.match(element('villageGuide').textContent,/↓ Forêt : rejoins la Clairière/);
+ assert.match(element('villageGuide').textContent,/Forêt : rejoins la Clairière par le pont/);
  run('forestQuest="claimed"; refreshDungeonUI()');
  assert.match(element('villageGuide').textContent,/Grotte est à droite de la Clairière/);
 });
@@ -3532,10 +3547,10 @@ test('Le sentier guidé relie les sorties sans croiser de tronc et le HUD ne dé
  const renderStack=[];let depth=0;
  g.save=()=>++depth;g.restore=()=>--depth;
  g.translate=(x,y)=>renderStack.push({depth,x,y});
- const savedHud=drawUiHud;let hudDepth=-1;
- drawUiHud=()=>{hudDepth=depth;savedHud()};
+ const savedHud=drawQuietHud;let hudDepth=-1;
+ drawQuietHud=()=>{hudDepth=depth;savedHud()};
  draw();`);
- assert.equal(run('renderStack.some(e=>e.depth===1&&e.x===-180&&e.y===-278)'),true);
+ assert.equal(run('renderStack.some(e=>e.depth===1&&e.x===-1190&&e.y===-225)'),true);
  assert.equal(run('hudDepth===0&&depth===0'),true);
 });
 
@@ -3615,7 +3630,7 @@ test('Les Ruines et la forêt donnent l’XP lors de la remise, pas à l’accep
  element('questButton').onclick();element('questAction').onclick();assert.equal(run('experience'),0);
  element('closeQuest').onclick();defeatGuardianForQuest(run);
  assert.equal(run('experience'),30,'La victoire donne uniquement l’XP de boss');
- run('enterVillage();openQuest()');
+ run('enterVillage()');approachVillageElder(run);element('questButton').onclick();
  element('questAction').onclick();
  assert.match(element('questStatus').textContent,/30 pièces d’or.*\+8 XP/);
  assert.equal(run('experience'),38);
@@ -3655,7 +3670,7 @@ test('La fontaine crédite 16 XP à la restauration, ne redonne rien et reste pr
  const bossTotal=game.run('experience');
  cavePass(game.run,'null');
  assert.equal(game.run('experience'),bossTotal,'La pierre seule ne verse pas l’XP de quête');
- game.element('questButton').onclick();game.element('fountainQuestAction').onclick();
+ approachVillageElder(game.run);game.element('questButton').onclick();game.element('fountainQuestAction').onclick();
  assert.match(game.element('fountainQuestStatus').textContent,/Chapitre terminé.*\+16 XP/);
  assert.equal(game.run('restoreFountain()'),'');
  const restored=familyGame(storage);
@@ -3702,4 +3717,92 @@ test('Les primes de quête n’élargissent pas la plage des niveaux atteints à
    mainXp('water',(i*3266489917+227)>>>0)+Object.values(questXpRewards).reduce((a,b)=>a+b,0);
   return [5,6].includes(heroLevel(total));
  })`));
+});
+
+
+test('Un seul toucher maintenu traverse le pont, la jonction puis revient, sans saut, soin ni écriture de sauvegarde',()=>{
+ const storage=new Map(),{run,element}=familyGame(storage);
+ const fades=recordSceneFades(element);
+ const initial=[...storage];
+ const route=JSON.stringify(mainTrail.slice(0,-1).concat([[966,122],[966,122],[916,122]],mainTrail.slice(0,-2).reverse(),[[334,309]]));
+ const stats=JSON.parse(run(`JSON.stringify((()=>{
+  const joy=$('joy'),id=48,points=${route};
+  const get=()=>[p.x+(villageState.active?0:villageMap.width),p.y+(villageState.active?0:villageMap.forestOffsetY)];
+  const stats={seams:0,bridge:false,held:true,maxStep:0,maxCamera:0,returned:false};
+  p.hp=71;
+  joy.onpointerdown({button:0,pointerType:'touch',pointerId:id,clientX:50,clientY:50,currentTarget:joy});
+  for(const [x,y] of points){
+   let frames=0,a=get();
+   while(Math.hypot(x-a[0],y-a[1])>2.6&&frames++<130){
+    const dx=x-a[0],dy=y-a[1],k=42/Math.hypot(dx,dy),old=villageState.active;
+    const c=overworldCamera(...a);
+    joy.onpointermove({pointerId:id,clientX:50+dx*k,clientY:50+dy*k});update(.02);
+    const b=get(),d=overworldCamera(...b);
+    stats.maxStep=Math.max(stats.maxStep,Math.hypot(b[0]-a[0],b[1]-a[1]));
+    stats.maxCamera=Math.max(stats.maxCamera,Math.hypot(d.x-c.x,d.y-c.y));
+    stats.held&&=joyPointer===id;
+    stats.seams+=old!==villageState.active;
+    stats.bridge||=villageState.active&&villageLocation()==='Pont';
+    a=b;
+   }
+   if(frames>=130)throw Error('Trajet bloqué vers '+x+','+y+' depuis '+a);
+  }
+  stats.returned=villageState.active&&p.hp===71;
+  joy.onpointerup({pointerId:id});return stats;
+ })())`));
+ assert.equal(stats.seams,2);assert.equal(stats.bridge,true);
+ assert.equal(stats.held,true);assert.equal(stats.returned,true);
+ assert.ok(stats.maxStep<=2.500001&&stats.maxCamera<=Math.sqrt(13));
+ assert.equal(fades.length,0);
+ assert.deepEqual([...storage],initial);
+});
+
+test('Les silhouettes de collision protègent l’eau, la fontaine et la lisière hors du sentier',()=>{
+ const {run}=familyGame(new Map());
+ assert.equal(run('villageTerrain(649,271)'), 'pont');
+ assert.equal(run('villageTerrain(643,200)'), 'eau');
+ assert.equal(run('overworldTreeOrTerrain(643,200)'),true);
+ assert.equal(run('overworldTreeOrTerrain(201,322)'),true);
+ assert.equal(run('overworldTreeOrTerrain(296,264)'),true);
+ assert.equal(run('overworldTreeOrTerrain(942,175)'),true);
+ assert.equal(run('overworldTreeOrTerrain(942,122)'),false);
+ run('p.x=550;p.y=226');
+ holdTouchJoystick(run,40,0,2.1);
+ assert.ok(run('p.x<665&&villageState.active&&villageTerrain(p.x,p.y)!=="eau"'));
+});
+
+test('Parler n’est proposé et actif que près de la Doyenne ; les menus restent accessibles',()=>{
+ const {run,element,ctx}=familyGame(new Map());
+ assert.equal(ctx.document.body.classList.contains('quiet'),true);
+ assert.equal(element('villageMenu').attrs['aria-expanded'],'false');
+ assert.equal(element('questButton').hidden,false);
+ walkVillagePath(run,[[411,322]]);
+ assert.equal(element('questButton').hidden,true);
+ assert.equal(element('questButton').onclick(),false);
+ assert.equal(element('villageMenu').onclick(),true);
+ assert.equal(element('villageMenu').attrs['aria-expanded'],'true');
+ assert.equal(element('savesButton').onclick(),true);
+ assert.equal(element('saves').hidden,false);
+ element('closeSaves').onclick();
+ assert.equal(element('merchantButton').onclick(),true);
+ element('closeMarket').onclick();
+ walkVillagePath(run,[[348,309],[321,300]]);
+ assert.equal(element('questButton').hidden,false);
+ assert.equal(element('questButton').onclick(),true);
+ assert.equal(element('quest').hidden,false);
+ element('closeQuest').onclick();
+ run('enterDungeon(27)');
+ assert.equal(element('villageMenu').hidden,true);
+ assert.equal(ctx.document.body.classList.contains('quiet'),false);
+ assert.equal(ctx.document.body.classList.contains('exploration-menu'),false);
+});
+
+test('Un décor non décodé ne bloque ni la caméra ni les portes, la version garde une page autonome',()=>{
+ class BrokenArt{set src(value){this.complete=true;this.naturalWidth=0;}}
+ const {run}=boot(new Map(),BrokenArt,undefined,true);
+ assert.equal(run('villageArtReady()'),false);
+ assert.doesNotThrow(()=>run('draw()'));
+ walkVillagePath(run,mainTrail);
+ assert.equal(run('forestState.active'),true);
+ assert.doesNotMatch(html,/<script[^>]+src=/i);
 });
