@@ -4,6 +4,14 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.25 : premiers pas, reprise et raccourci des Ruines
+
+- Après avoir accepté la première quête de la **Doyenne**, suis les flèches dorées vers le passage de droite. Le premier combat explique quand l’attaque se déclenche toute seule et confirme le premier coup automatique. Le bouton d’attaque reste utilisable.
+- Après une première victoire contre le **Gardien des ruines**, la lanterne près du passage s’allume et reste allumée dans cette partie, même si tu n’avais pas accepté la quête. Les récompenses de quête ne changent pas.
+- **Parties → Reprendre** affiche le nom du donjon, l’objectif de l’expédition et la dernière salle sûre. La reprise conserve les mêmes règles : un combat interrompu recommence.
+- En revisitant les **Ruines**, vide la salle de la **Mosaïque effacée**, équipe la **Lance du Scarabée** et avance vers le loquet avec la jauge pleine. Traverse ensuite la petite porte éclairée. Le raccourci s’utilise dans les deux sens et reste ouvert si tu reprends cette expédition. Le trajet normal reste ouvert ; le raccourci ne contourne pas le boss et ne donne ni butin ni XP.
+- Les anciennes sauvegardes et reprises restent compatibles. Pour conserver l’allumage de la lanterne après un transfert d’une partie ayant vaincu le Gardien sans accepter la quête, utilise la V0.25 ou une version ultérieure à destination.
+
 ## V0.24 : XP de quête
 
 - En rendant compte à la **Doyenne** après avoir vaincu le Gardien des ruines : **+8 XP**, en plus des 30 pièces d’or. Pour le Gardien de la forêt : **+12 XP**, en plus des 45 pièces d’or.

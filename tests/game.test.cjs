@@ -200,6 +200,159 @@ test('Le donjon démarre à son entrée, vide et accessible', () => {
   assert.equal(run('es.length'),0);
 });
 
+test('Le raccourci des Ruines trouve deux côtés libres sans modifier le plan principal', () => {
+  const {run}=boot();
+  assert.ok(run(`(()=>{
+    for(let i=1;i<=500;i++){
+      const rooms=dungeonGenerator(i*7919,'ruins');
+      for(const [a,b] of [[1,3],[3,1]]){
+        const edge=ruinsShortcutGeometry(rooms[a],rooms);
+        if(!edge||edge.id!==b||rooms[a].links.includes(b)||rooms[a].links.some(id=>{
+          const regular=directionTo(rooms[a],rooms[id]);
+          return regular.dx===edge.dx&&regular.dy===edge.dy;
+        }))return false;
+      }
+      if(rooms[1].next!==2||rooms[2].next!==3||rooms.at(-1).type!=='boss')return false;
+    }
+    return true;
+  })()`));
+  run('enterRootCave(123);loadDungeonRoom(1)');
+  assert.equal(run('dungeon.passages.some(d=>d.ruinsShortcut)'),false);
+  run('enterWaterSanctuary(123);loadDungeonRoom(1)');
+  assert.equal(run('dungeon.passages.some(d=>d.ruinsShortcut)'),false);
+});
+
+function placeNearShortcutLatch(game, distance=35, offset=0){
+  return game.run(`(()=>{
+    const edge=dungeon.passages.find(d=>d.ruinsShortcut);
+    const latch=ruinsShortcutLatch(edge);
+    p.x=latch.x-edge.dx*${distance}+edge.dy*${offset};
+    p.y=latch.y-edge.dy*${distance}-edge.dx*${offset};
+    return true;
+  })()`);
+}
+function walkShortcut(game, sign=1, ms=.032, steps=1){
+  const [dx,dy]=JSON.parse(game.run('JSON.stringify(dungeon.passages.filter(d=>d.ruinsShortcut).map(({dx,dy})=>[dx,dy])[0])'));
+  const joy=game.element('joy');
+  const ev={currentTarget:joy,pointerId:72,button:0,clientX:50,clientY:50,preventDefault(){}};
+  joy.onpointerdown(ev);
+  joy.onpointermove({...ev,clientX:50+dx*40*sign,clientY:50+dy*40*sign});
+  game.run(`for(let i=0;i<${steps};i++)update(${ms}); void 0`);
+  joy.onpointerup(ev);
+}
+function clearMosaic(game){
+  game.run('enterDungeon(123);dungeonTravel(dungeonRoom().next);es=[];dungeonRoom().cleared=dungeon.cleared=true;secureDungeonCamp();refreshDungeonUI()');
+}
+
+test('Le loquet scellé des Ruines ne gêne pas le parcours normal à l’épée',()=>{
+  const game=boot();
+  clearMosaic(game);
+  assert.match(game.element('passageHint').textContent,/Reviens avec la Lance du Scarabée/);
+  assert.equal(game.run('dungeonTravel(3)'),false);
+  placeNearShortcutLatch(game);
+  walkShortcut(game,1,.032,25);
+  assert.equal(game.run('dungeon.index'),1);
+  assert.equal(game.run('dungeon.shortcutOpen'),false);
+  assert.equal(game.run('dungeonTravel(2)'),true);
+});
+
+test('Le loquet s’ouvre en avançant au joystick, avec lance, portée et charge',()=>{
+  const game=boot();
+  game.run('claimScarabSpear()');
+  clearMosaic(game);
+  assert.match(game.element('passageHint').textContent,/Équipe la Lance/);
+  placeNearShortcutLatch(game);
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'posséder la lance ne suffit pas');
+  game.run('equipItem(2)');
+  placeNearShortcutLatch(game,95);
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'trop éloigné');
+  placeNearShortcutLatch(game,35,32);
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'hors de l’axe');
+  placeNearShortcutLatch(game);
+  walkShortcut(game,-1);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'il faut avancer vers le loquet');
+  placeNearShortcutLatch(game);
+  game.run('charge=50');
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'la jauge doit être pleine');
+  game.run('charge=100;dungeonRoom().cleared=dungeon.cleared=false');
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),false,'les sorties du combat restent bloquées');
+  game.run('dungeonRoom().cleared=dungeon.cleared=true');
+  walkShortcut(game);
+  assert.equal(game.run('dungeon.shortcutOpen'),true);
+  assert.match(game.element('passageHint').textContent,/Raccourci ouvert/);
+});
+
+test('Franchir le raccourci ne donne ni butin ni XP et la reprise conserve le chemin',()=>{
+  const storage=new Map(),game=boot(storage);
+  game.run('claimScarabSpear();equipItem(2)');
+  clearMosaic(game);
+  const old=game.run('walletGold+":"+experience+":"+dungeon.coins+":"+ws.length');
+  placeNearShortcutLatch(game);walkShortcut(game);
+  assert.equal(game.run('currentCamp().c.shortcutOpen'),true);
+  game.run('equipItem(0)');
+  walkShortcut(game,1,.032,25);
+  assert.equal(game.run('dungeon.index'),3);
+  assert.equal(game.run('dungeon.rooms[2].visited'),false);
+  assert.equal(game.run('walletGold+":"+experience+":"+dungeon.coins+":"+ws.length'),old);
+  assert.ok(game.run('!dungeon.cleared&&es.length>0&&currentCamp().c.index===1'));
+  game.run('es=[];dungeonRoom().cleared=dungeon.cleared=true;secureDungeonCamp();refreshDungeonUI()');
+  assert.equal(game.run('currentCamp().c.from'),1);
+  const reopened=boot(storage,undefined,undefined,true);
+  assert.equal(resumeViaMenu(reopened),true);
+  assert.equal(reopened.run('dungeon.index'),3);
+  assert.equal(reopened.run('dungeon.shortcutOpen'),true);
+  assert.ok(reopened.run(`(()=>{
+    const d=dungeon.passages.find(p=>p.ruinsShortcut);
+    return p.x===320+d.dx*205&&p.y===(d.dy<0?107:d.dy>0?265:193);
+  })()`));
+  let oldCamp=JSON.parse(storage.get(reopened.run('campKey(activeSlot)')));
+  delete oldCamp.shortcutOpen;
+  reopened.ctx.invalidCamp=JSON.stringify(oldCamp);
+  assert.equal(reopened.run('decodeCamp(invalidCamp)'),null,'aucun franchissement virtuel dans un ancien camp fermé');
+  placeNearShortcutLatch(reopened);walkShortcut(reopened,1,.032,25);
+  assert.ok(reopened.run('dungeon.index===1&&dungeon.cleared&&es.length===0'));
+  assert.equal(reopened.run('walletGold+":"+experience+":"+dungeon.coins+":"+ws.length'),old);
+  reopened.run('enterDungeon(123)');
+  assert.equal(reopened.run('dungeon.shortcutOpen'),false);
+});
+
+test('Le raccourci ouvert appartient à une seule save et à une seule expédition',()=>{
+  const storage=new Map(),game=boot(storage);
+  game.run('claimScarabSpear();equipItem(2)');
+  clearMosaic(game);placeNearShortcutLatch(game);walkShortcut(game);
+  assert.equal(game.run('currentCamp().c.shortcutOpen'),true);
+  const reopened=boot(storage,undefined,undefined,true);
+  assert.ok(pickSlot(reopened,2));
+  assert.equal(reopened.run('currentCamp()'),null);
+  clearMosaic(reopened);
+  assert.equal(reopened.run('dungeon.shortcutOpen'),false);
+  assert.equal(reopened.run('dungeonTravel(3)'),false);
+  reopened.run('enterVillage()');
+  assert.ok(pickSlot(reopened,1));
+  assert.equal(resumeViaMenu(reopened),true);
+  assert.ok(reopened.run('dungeon.index===1&&dungeon.shortcutOpen'));
+});
+
+test('Le raccourci ne se débloque pas si la sauvegarde du camp échoue',()=>{
+  const game=boot(),{run,ctx}=game;
+  run('claimScarabSpear();equipItem(2)');
+  clearMosaic(game);placeNearShortcutLatch(game);
+  const write=ctx.localStorage.setItem;
+  ctx.localStorage.setItem=()=>{throw Error('quota');};
+  walkShortcut(game);
+  assert.equal(run('dungeon.shortcutOpen'),false);
+  assert.equal(run('charge'),100);
+  assert.match(game.element('passageHint').textContent,/Sauvegarde indisponible/);
+  ctx.localStorage.setItem=write;
+  walkShortcut(game);
+  assert.equal(run('dungeon.shortcutOpen'),true);
+});
+
 test('Une porte ne peut pas être franchie si des ennemis restent vivants', () => {
   const { run } = boot();
   run('enterDungeon(123);dungeonTravel(dungeonRoom().next)');
@@ -1345,6 +1498,76 @@ test('La quête est facultative : aucune récompense de quête sans acceptation'
  assert.match(element('questGoal').textContent,/30 pièces d’or/);
  assert.equal(element('questAction').textContent,'Accepter la quête');
  assert.equal(run('walletGold'),0);
+});
+
+test('Le chemin doré vers le donjon apparaît à l’acceptation et se suit au joystick',()=>{
+ const game=familyGame(new Map()),{run,element}=game;
+ run(`globalThis.introPaint=[];g.fillRect=(...args)=>introPaint.push([g.fillStyle,...args]);
+  globalThis.routeArrows=()=>{introPaint.length=0;draw();
+   return [416,469,521].every(x=>introPaint.some(([c,px,y])=>c==='#ffde87'&&px===x-7&&y===243));
+  };`);
+ assert.equal(run('routeArrows()'),false);
+ element('questButton').onclick();element('questAction').onclick();element('closeQuest').onclick();
+ assert.equal(run('villageRuinsTrail&&routeArrows()'),true);
+ assert.match(element('villageGuide').textContent,/flèches dorées/);
+ run("forestQuest='active';paintVillageGuide()");
+ assert.equal(run('villageRuinsTrail||routeArrows()'),false);
+ assert.match(element('villageGuide').textContent,/Forêt : rejoins la Clairière/);
+ run("forestQuest='offered';paintVillageGuide()");
+ holdTouchJoystick(run,40,0,3);
+ assert.equal(run('dungeon.active&&dungeon.region==="ruins"&&dungeon.index===0'),true);
+ assert.equal(element('firstCombatHint').hidden,true);
+});
+
+test('Le premier combat conseille de s’approcher et ne confirme que l’attaque réellement automatique',()=>{
+ const {run,element}=familyGame(new Map()),hint=element('firstCombatHint');
+ run('enterDungeon(88);update(.02)');
+ assert.equal(hint.hidden,true);
+ walkThrough(run,'dungeonRoom().next',true,0);
+ run(`performance.now=()=>0;joyStop();p.x=250;p.y=170;p.a=0;es=[{x:380,y:170,hp:100,max:100,wind:0,cd:5,k:0}];charge=100;update(.02)`);
+ assert.equal(hint.hidden,false);
+ assert.match(hint.textContent,/à portée.*100 %/);
+ assert.equal(run('es[0].hp'),100);
+ run('p.x=350;charge=60;attack();paintFirstCombatHint()');
+ assert.ok(run('es[0].hp')<100);
+ assert.match(hint.textContent,/Approche-toi/,'Un coup manuel ne valide pas la leçon');
+ run('globalThis.beforeAutoHp=es[0].hp;es[0].x=p.x+20;charge=100;slash=0;update(.02)');
+ assert.ok(run('es[0].hp<beforeAutoHp'));
+ assert.equal(run('charge'),0);
+ assert.match(hint.textContent,/Coup automatique/);
+ run('performance.now=()=>2500;update(.02)');
+ assert.equal(hint.hidden,true);
+ run('enterVillage();update(.02)');
+ assert.equal(hint.hidden,true);
+});
+
+test('La victoire réelle aux Ruines allume la lanterne même sans quête, sans récompenser celle-ci',()=>{
+ const storage=new Map(),game=familyGame(storage),{run}=game;
+ assert.equal(run('ruinsLanternLit()'),false);
+ run('enterDungeon(88);enterVillage()'); // no combat, never a victory
+ assert.equal(run('ruinsLanternLit()'),false);
+ defeatGuardianForQuest(run);
+ assert.equal(run('dungeon.cleared&&dungeonDoor()&&villageState.active'),true);
+ assert.equal(run('guardianQuest'), 'offered');
+ assert.equal(run('ruinsLanternLit()'),true);
+ run(`globalThis.lanternPixels=[];g.fillRect=(...args)=>lanternPixels.push([g.fillStyle,...args]);draw()`);
+ assert.equal(run(`lanternPixels.some(([color,x,y])=>color==='#fff0a8'&&x===561&&y===217)`),true);
+ assert.equal(familyGame(storage).run('ruinsLanternLit()'),true);
+ assert.equal(pickSlot(game,2),true);
+ assert.equal(run('ruinsLanternLit()'),false);
+ assert.equal(pickSlot(game,1),true);
+ assert.equal(run('ruinsLanternLit()'),true);
+ const newGame=familyGame(new Map());
+ newGame.ctx.exported=run('createSaveTransfer()');
+ assert.equal(newGame.run('restoreSaveTransfer(exported).ok'),true);
+ assert.equal(newGame.run('loadInventory();ruinsLanternLit()&&guardianQuest==="offered"'),true);
+});
+
+test('Une victoire de quête ancienne suffit à allumer la lanterne, sans changer l’export',()=>{
+ const game=familyGame(new Map([[legacyInventoryKey,JSON.stringify({items:[],guardianQuest:'claimed'})]]));
+ assert.equal(game.run('ruinsLanternLit()'),true);
+ assert.equal(game.run('JSON.parse(createSaveTransfer()).version'),1);
+ assert.equal(game.run('Object.hasOwn(JSON.parse(createSaveTransfer()).slots[0],"ruinsVictory")'),false);
 });
 
 test('Le parcours de la quête sauvegarde acceptation, victoire et versement unique de 30 pièces', () => {
@@ -3146,6 +3369,58 @@ test('La reprise est propre à la partie et effacée par la défaite ou un retou
  assert.equal(restored.run('currentCamp()'),null);
  restored.run('enterDungeon(34);exitDungeon()');
  assert.equal(restored.run('currentCamp()'),null);
+});
+
+test('Reprendre indique la Grotte, la quête en cours et la dernière salle sûre sans ouvrir le Sac',()=>{
+ const storage=caveSave('ready'),game=familyGame(storage);
+ walkIntoRootCave(game.run);
+ const restored=familyGame(storage);
+ const {element,run,ctx}=restored;
+ const before=storage.get('brumelande.expedition.v1.slot1');
+ assert.equal(element('savesButton').onclick(),true);
+ assert.equal(element('resumeCamp').textContent,'Reprendre : Grotte des racines · Récupérer la Lance du Scarabée');
+ assert.match(element('resumeHelp').textContent,/^Dernière salle sûre : .+\. Un combat interrompu recommence\.$/);
+ assert.equal(ctx.document.activeElement.id,'resumeCamp');
+ assert.equal(storage.get('brumelande.expedition.v1.slot1'),before);
+ assert.equal(run('bagOpen'),false);
+ assert.equal(element('resumeCamp').onclick(),true);
+ assert.equal(run('inRootCave()&&dungeon.index===0'),true);
+});
+
+test('Les objectifs de reprise n’annoncent pas de nouveau les récompenses déjà obtenues',()=>{
+ const scenarios=[
+  [caveSave('ready',{guardianQuest:'active'}),'enterDungeon(27)','Ruines · Trouver le Gardien des ruines'],
+  [caveSave('ready',{guardianQuest:'ready'}),'enterDungeon(27)','Ruines · Retourner voir la Doyenne'],
+  [caveSave('claimed',{guardianQuest:'claimed'}),'enterDungeon(27)','Ruines · Explorer les Ruines'],
+  [waterSave(),'startRegionalExpedition("cave",27)','Grotte des racines · Explorer la Grotte'],
+  [waterSave(),'enterWaterSanctuary(27)','Sanctuaire des eaux · Retrouver la Pierre de source'],
+  [waterSave({fountainQuest:'stone'}),'enterWaterSanctuary(27)','Sanctuaire des eaux · Rapporter la pierre à la Doyenne'],
+  [waterSave({fountainQuest:'flowing'}),'enterWaterSanctuary(27)','Sanctuaire des eaux · Explorer le Sanctuaire']
+ ];
+ for(const [storage,enter,objective] of scenarios){
+  const first=familyGame(storage);
+  first.run(enter);
+  const resumed=familyGame(storage);
+  assert.equal(resumed.element('savesButton').onclick(),true);
+  assert.equal(resumed.element('resumeCamp').textContent,'Reprendre : '+objective);
+ }
+});
+
+test('Changer de partie masque la reprise ou affiche uniquement l’objectif de cette partie',()=>{
+ const storage=caveSave('ready'),first=familyGame(storage);
+ walkIntoRootCave(first.run);
+ const restored=familyGame(storage);
+ assert.equal(pickSlot(restored,2),true);
+ assert.equal(restored.element('savesButton').onclick(),true);
+ assert.equal(restored.element('resumePanel').hidden,true);
+ restored.element('closeSaves').onclick();
+ restored.run('enterDungeon(27)');
+ const reloaded=familyGame(storage);
+ assert.equal(reloaded.element('savesButton').onclick(),true);
+ assert.equal(reloaded.element('resumeCamp').textContent,'Reprendre : Ruines · Explorer les Ruines');
+ assert.equal(reloaded.element('saveSlot1').onclick(),true);
+ assert.equal(reloaded.element('savesButton').onclick(),true);
+ assert.match(reloaded.element('resumeCamp').textContent,/^Reprendre : Grotte des racines/);
 });
 
 test('Une reprise corrompue est ignorée et n’efface pas la progression ordinaire',()=>{
