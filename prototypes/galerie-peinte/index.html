@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111a24">
+<title>Brumelande : la Galerie peinte</title>
+<link rel="stylesheet" href="../ruines/style.css">
+<link rel="stylesheet" href="ivoire.css">
+<script defer src="../ruines/ruins.js"></script><script defer src="galerie.js"></script><script defer src="art.js"></script><script defer src="../ruines/play.js"></script>
+</head>
+<body>
+<main id="stage" data-scene="seuil">
+ <canvas width="1152" height="648" id="world" aria-label="Les Ruines de Brumelande. Déplace le héros aux flèches ou au joystick."></canvas>
+ <header id="hud">
+  <div class="vital"><div class="hud-row"><span class="meter-icon"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20 4.8 13a4.7 4.7 0 0 1 6.6-6.7l.6.7.6-.7a4.7 4.7 0 0 1 6.6 6.7L12 20z"/></svg><span>PV</span></span> <span id="hpText">30 / 30</span></div><meter id="hp" min="0" max="30" value="30" aria-label="Points de vie"></meter>
+  <div class="hud-row charge"><span class="meter-icon"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 12l-7 8.5L5 12 12 3.5zM10 12l1.5 1.6 2.7-3.1"/></svg><span id="chargeText">Auto prête</span></span></div><meter id="charge" min="0" max="100" value="100" aria-label="Charge d’attaque"></meter></div>
+  <div class="where"><small>IVOIRE &amp; BRUME</small><span id="region">Le Seuil</span></div>
+  <button id="openMap" class="quiet" type="button" aria-haspopup="dialog"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 6.5 9 4.1l6 2.4 5.7-2.4v13.4L15 20l-6-2.5L3.3 20V6.5zM9 4.1v13.4m6-11V20"/></svg> Plan</button>
+ </header>
+ <p id="hint" role="status" hidden></p>
+ <div id="touch">
+  <div id="joy" aria-label="Joystick"><i></i><b></b></div>
+  <div class="fight-buttons">
+   <button id="dodge" class="circle" type="button" aria-label="Esquive"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m11 5.5 6.5 6.5-6.5 6.5M4.5 8l4 4-4 4m15-4h1"/></svg>Esquive</button>
+   <button id="attack" class="circle" type="button"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c8-.5 14-4.9 17-11M9 15c4.8-.9 7.5-2.9 9.5-6M17 3.5v4.2m-2.1-2.1h4.2"/></svg>Attaque</button>
+  </div>
+ </div>
+ <div id="shade" hidden></div>
+ <section id="intro" class="panel intro" aria-labelledby="introTitle">
+  <div class="kicker">BRUMELANDE <i></i> IVOIRE &amp; BRUME</div>
+  <h1 id="introTitle">La Galerie peinte</h1>
+  <p>Le même chemin. Une pierre plus douce, une lumière plus chaude.</p>
+  <p class="meta">Décor de la Mosaïque redessiné · Carte et combat inchangés</p>
+  <div class="row"><button id="start" type="button" class="primary">Explorer</button><button id="introMap" type="button" class="quiet">Voir le plan</button></div>
+  <p class="controls"><a href="../ruines/">Comparer avec la maquette d’origine</a></p>
+ </section>
+ <dialog id="map" aria-labelledby="mapTitle">
+  <div class="dialog-body">
+   <div class="dialog-head"><div><div class="kicker">BRUMELANDE · MAQUETTE DES RUINES</div><h2 id="mapTitle">De la mosaïque aux piliers</h2></div><button id="closeMap" class="quiet" type="button">Fermer</button></div>
+   <div id="diagram"></div>
+   <div class="legend"><span><i></i> Route principale</span><span class="alt"><i></i> Boucle facultative</span><span class="here"><i></i> Ta position</span></div>
+   <ol class="notes">
+     <li><b>Le Seuil.</b> L’arche est une ouverture, pas un bouton. Ici, on apprend à lire les passages.</li>
+     <li><b>La Mosaïque.</b> La rosace au sol sert de repère quand la caméra défile. Tout droit vers la sentinelle ; au nord, la citerne.</li>
+     <li><b>La Citerne.</b> Un détour derrière les arches, avec un bassin turquoise. Il rejoint la même salle par le haut, sans énigme ni objet obligatoire.</li>
+     <li><b>La Sentinelle.</b> Une rencontre courte pour voir le héros et le signal d’attaque se détacher du sol.</li>
+     <li><b>Le Belvédère.</b> La grille s’ouvre après la sentinelle. La vue annonce la Salle des piliers, qui n’est pas encore jouable.</li>
+   </ol>
+   <details><summary>Comparer avec les décors précédents</summary><figure><img src="../ruines/ruines-v027.webp" loading="lazy" alt="Décor d’origine des Ruines : pierres bleues et bordures de végétation autour d’une salle"><figcaption>V0.27 : décor d’une salle, vue fixe. <a href="../ruines/">Rejouer au même trajet avec le rendu d’origine de la maquette.</a> La Galerie peinte garde le même héros, les mêmes passages et les mêmes règles de combat.</figcaption></figure></details>
+  </div>
+ </dialog>
+ <section id="result" class="panel ending" hidden aria-labelledby="resultTitle">
+  <div class="kicker">BRUMELANDE <i></i> FIN DE LA MAQUETTE</div><h2 id="resultTitle" tabindex="-1"></h2><p id="resultText"></p>
+  <div class="row"><button type="button" id="resume" class="primary">Continuer à explorer</button><button type="button" id="reset" class="quiet">Recommencer</button><button type="button" id="resultMap" class="quiet">Voir le plan</button></div>
+ </section>
+ <aside class="rotate"><svg class="sigil" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19a8.6 8.6 0 0 0 11-10m1 4-1-4-3.8 1M9 5a8.6 8.6 0 0 0-4 9m-1.5-4.4L5 14l4-1.1"/></svg><strong>Tourne ton téléphone</strong><p>La maquette se joue en paysage.</p></aside>
+</main>
+</body>
+</html>

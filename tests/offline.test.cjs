@@ -72,6 +72,7 @@ test('Hors ligne, le jeu s’ouvre par son icône ou depuis un lien de version s
  assert.equal(app.request('https://orkham.github.io/autre/'),undefined);
  assert.equal(app.request(base+'README.md'),undefined);
  assert.equal(app.request(base+'prototypes/ruines/'),undefined);
+ assert.equal(app.request(base+'prototypes/galerie-peinte/'),undefined);
  assert.equal(app.request(base+'prototypes/ruines/ruins.js','same-origin'),undefined);
  assert.equal(app.request(base,'navigate','POST'),undefined);
 });
