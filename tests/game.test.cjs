@@ -8,7 +8,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
-function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = false) {
+function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = false, search = '') {
   const drawCalls=[];
   assert.ok(script, 'Le jeu doit contenir son script principal');
   const elements = new Map();
@@ -53,6 +53,7 @@ function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = fa
   };
   const ctx = vm.createContext({
     document: doc,
+    location: {search}, URLSearchParams,
     Image: SpriteImage,
     matchMedia: motionMedia,
     localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
@@ -3805,4 +3806,82 @@ test('Un décor non décodé ne bloque ni la caméra ni les portes, la version g
  walkVillagePath(run,mainTrail);
  assert.equal(run('forestState.active'),true);
  assert.doesNotMatch(html,/<script[^>]+src=/i);
+});
+
+test('Le lien ordinaire n’affiche pas la couverture et lit les anciennes sauvegardes',()=>{
+ const storage=waterSave({gold:81});
+ const game=boot(storage,undefined,undefined,true,'?v=nouvelle&presentation=0');
+ assert.match(html,/<section id="chapterScreen" role="dialog"[^>]+ hidden>/);
+ assert.equal(game.run('presentationMode||chapterScreenOpen||paused'),false);
+ assert.equal(game.run('saveKey'),legacyInventoryKey);
+ assert.equal(game.run('walletGold'),81);
+ assert.equal(storage.size,1);
+});
+
+test('La couverture de présentation arrête le jeu et reçoit le focus jusqu’à Jouer',()=>{
+ const {run,element,ctx}=boot(new Map(),undefined,undefined,true,'?presentation=1&v=0.27');
+ assert.equal(element('chapterScreen').hidden,false);
+ assert.equal(element('chapterScreen').attrs['data-scene'],'cover');
+ assert.match(element('chapterTitle').textContent,/Chroniques de Brumelande/);
+ assert.equal(element('chapterButton').textContent,'Jouer');
+ assert.equal(ctx.document.activeElement.id,'chapterButton');
+ for(const id of ['top','joy','c','villageGuide'])assert.equal(element(id).inert,true);
+ run("onkeydown({key:'ArrowRight'});update(.04);");
+ assert.equal(run("p.x===villageStart.x&&!keys.ArrowRight&&paused"),true);
+ element('chapterButton').onclick();
+ assert.equal(element('chapterScreen').hidden,true);
+ assert.equal(ctx.document.activeElement.id,'c');
+ assert.equal(run('villageState.active&&!paused&&!chapterScreenOpen'),true);
+ assert.equal(element('top').inert,false);
+});
+
+test('Sauvegardes, partie active, préférence audio et reprise de démonstration sont isolées',()=>{
+ const storage=waterSave({gold:81});
+ const old=storage.get(legacyInventoryKey);
+ storage.set('brumelande.active-slot.v1','1');
+ storage.set('brumelande.sound.v1','on');
+ const game=boot(storage,undefined,undefined,true,'?presentation=1');
+ const {run,element}=game;
+ assert.equal(run('walletGold'),0);
+ assert.equal(run('soundEnabled'),false);
+ element('chapterButton').onclick();
+ assert.equal(pickSlot(game,2),true);
+ run('walletGold=12;saveInventory();enterDungeon(101)');
+ assert.equal(JSON.parse(storage.get('brumelande.presentation.inventory.v1.slot2')).gold,12);
+ assert.equal(storage.get('brumelande.presentation.active-slot.v1'),'2');
+ assert.ok(storage.has('brumelande.presentation.expedition.v1.slot2'));
+ assert.equal(storage.has('brumelande.expedition.v1.slot2'),false);
+ assert.equal(storage.get('brumelande.active-slot.v1'),'1');
+ assert.equal(storage.get('brumelande.sound.v1'),'on');
+ assert.equal(storage.get(legacyInventoryKey),old);
+ const reload=boot(storage,undefined,undefined,true,'?presentation=1');
+ assert.equal(reload.run('activeSlot+":"+walletGold+":"+!!currentCamp()'),'2:12:true');
+});
+
+test('Remettre la pierre affiche une fin de chapitre après sauvegarde, sans rejouer au rechargement',()=>{
+ const storage=waterSave({fountainQuest:'stone',experience:21});
+ const game=familyGame(storage),{run,element,ctx}=game;
+ element('questButton').onclick();
+ element('fountainQuestAction').onclick();
+ assert.equal(run('questOpen'),false);
+ assert.equal(run('chapterScreenOpen&&paused&&villageState.active'),true);
+ assert.equal(JSON.parse(storage.get(legacyInventoryKey)).fountainQuest,'flowing');
+ assert.equal(element('chapterScreen').attrs['data-scene'],'ending');
+ assert.match(element('chapterTitle').textContent,/La fontaine coule à nouveau/);
+ assert.match(element('chapterFooter').textContent,/sauvegardée.*\+16 XP/);
+ assert.equal(ctx.document.activeElement.id,'chapterButton');
+ element('chapterButton').onclick();
+ assert.equal(run('chapterScreenOpen||paused||!villageState.active'),false);
+ const restored=familyGame(storage);
+ assert.equal(restored.run('chapterScreenOpen||fountainQuest!=="flowing"'),false);
+});
+
+test('La fin de chapitre ne s’affiche pas si la sauvegarde échoue',()=>{
+ const {run,element,ctx}=familyGame(waterSave({fountainQuest:'stone'}));
+ element('questButton').onclick();
+ ctx.localStorage.setItem=()=>{throw Error('quota');};
+ element('fountainQuestAction').onclick();
+ assert.equal(run('chapterScreenOpen||!questOpen||fountainQuest!=="stone"'),false);
+ assert.match(element('fountainQuestStatus').textContent,/Impossible de sauvegarder/);
+ assert.equal(ctx.document.activeElement.id,'fountainQuestStatus');
 });

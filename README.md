@@ -4,6 +4,13 @@ Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphon
 
 **Jouer :** https://orkham.github.io/brumelande/
 
+## V0.27 : version de présentation du premier chapitre
+
+- **[Ouvrir la version de présentation](https://orkham.github.io/brumelande/?presentation=1)** : un écran d’accueil reprend le décor approuvé, présente le village et donne un premier objectif. **Jouer** ouvre la même aventure, depuis le village.
+- Le lien de présentation utilise trois emplacements et des reprises séparés sur ce navigateur. Il ne lit ni n’écrase les sauvegardes de l’aventure normale. Le lien ordinaire ouvre toujours le village directement.
+- Quand la Doyenne reçoit la Pierre de source et que la progression est sauvegardée, une carte marque la fin du chapitre. **Retour au village** permet de continuer à jouer, avec la fontaine restaurée.
+- Aucun changement des contrôles, du combat, des récompenses, des cartes ni du format de sauvegarde. Sur téléphone, joue en paysage.
+
 ## V0.26 : du village à la forêt sans coupure
 
 - Le village reprend le décor du prototype validé : maisons, fontaine et pont de bois. Suis le sentier qui longe la fontaine et traverse le pont vers la **Lisière**. Tu peux revenir avec le même joystick. La caméra suit le héros jusqu’au Sous-bois : seules les entrées de la Clairière, de l’Arène et des donjons gardent leur transition.
