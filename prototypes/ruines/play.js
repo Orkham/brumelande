@@ -13,8 +13,31 @@
   belvedere:'Avance jusqu’au bord du belvédère.',
   opened:'La grille est levée. Le belvédère est à l’est.'
  };
- const pauseInput=()=>{stick=null;attackPointer=null;keys.clear();heldSince=null;heldFor=0;queuedA=false;queuedD=false;['--ox','--oy','--kx','--ky'].forEach(k=>joy.style.removeProperty(k));};
+ const attack=$('attack');
+ const stickStyles=['--ox','--oy','--kx','--ky'];
  const running=()=>active&&intro.hidden&&result.hidden&&!map.open&&!document.hidden&&!portrait.matches;
+ // Safari may reject capture if a system gesture has already interrupted this pointer.
+ // Window-level handlers still see movement/release inside the browser when capture fails.
+ const capture=(element,id)=>{try{element.setPointerCapture?.(id);}catch{/* Use the window handlers. */}};
+ const release=(element,id)=>{try{if(element.hasPointerCapture?.(id))element.releasePointerCapture(id);}catch{/* Already gone. */}};
+ const clearStick=()=>{
+  const id=stick?.id;
+  stick=null;
+  stickStyles.forEach(k=>joy.style.removeProperty(k));
+  if(id!==undefined)release(joy,id);
+ };
+ const clearAttack=(fire=false)=>{
+  const id=attackPointer;
+  attackPointer=null;
+  if(fire)endAttack();else heldSince=null;
+  if(id!==null)release(attack,id);
+ };
+ const pauseInput=()=>{clearStick();clearAttack();keys.clear();heldFor=0;queuedA=false;queuedD=false;};
+ for(const event of ['selectstart','contextmenu','dragstart']){
+  main.addEventListener(event,e=>{
+   if(running()&&e.target?.closest?.('#world,#hud,#hint,#touch')&&e.cancelable)e.preventDefault();
+  },true);
+ }
  const announce=key=>{
   if(!notices[key])return;
   hint.textContent=notices[key];hint.hidden=false;hintEnd=state.clock+4.8;
@@ -81,27 +104,30 @@
   joy.style.setProperty('--kx',(stick.ox-stick.rect.left+stick.dx*range)+'px');joy.style.setProperty('--ky',(stick.oy-stick.rect.top+stick.dy*range)+'px');
  }
  joy.onpointerdown=e=>{
-  if(!running()||stick||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();
+  if(!running()||stick||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
   const rect=joy.getBoundingClientRect();
   stick={id:e.pointerId,ox:e.clientX,oy:e.clientY,rect,dx:0,dy:0};
-  joy.setPointerCapture(e.pointerId);
+  capture(joy,e.pointerId);
   joy.style.setProperty('--ox',(e.clientX-rect.left)+'px');joy.style.setProperty('--oy',(e.clientY-rect.top)+'px');joystick(e);
  };
- joy.onpointermove=e=>{if(stick?.id===e.pointerId)joystick(e);};
- joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=e=>{
-  if(stick?.id!==e.pointerId)return;stick=null;['--ox','--oy','--kx','--ky'].forEach(k=>joy.style.removeProperty(k));
- };
+ window.addEventListener('pointermove',e=>{if(running()&&stick?.id===e.pointerId)joystick(e);},{passive:true});
+ const stopStick=e=>{if(stick?.id===e.pointerId)clearStick();};
+ const stopAttack=e=>{if(attackPointer===e.pointerId)clearAttack();};
+ joy.onlostpointercapture=stopStick;
  $('dodge').onpointerdown=e=>{if(running()&&e.button===0){e.preventDefault();queuedD=true;}};
  $('dodge').onclick=e=>{if(running()&&e.detail===0)queuedD=true;};
- const attack=$('attack');
  attack.onpointerdown=e=>{
   if(!running()||attackPointer!==null||e.button!==0)return;e.preventDefault();
-  attackPointer=e.pointerId;attack.setPointerCapture(e.pointerId);beginAttack();
+  attackPointer=e.pointerId;capture(attack,e.pointerId);beginAttack();
  };
- attack.onpointerup=e=>{if(attackPointer!==e.pointerId)return;attackPointer=null;endAttack();};
- attack.onpointercancel=attack.onlostpointercapture=e=>{if(attackPointer===e.pointerId){attackPointer=null;heldSince=null;}};
+ attack.onlostpointercapture=stopAttack;
  attack.onclick=e=>{if(running()&&e.detail===0){heldFor=0;queuedA=true;}};
- window.addEventListener('blur',pauseInput);document.addEventListener('visibilitychange',pauseInput);
+ window.addEventListener('pointerup',e=>{stopStick(e);if(attackPointer===e.pointerId)clearAttack(running());});
+ window.addEventListener('pointercancel',e=>{stopStick(e);stopAttack(e);});
+ window.addEventListener('blur',pauseInput);
+ window.addEventListener('pagehide',pauseInput);
+ document.addEventListener('visibilitychange',pauseInput);
  if(portrait.addEventListener)portrait.addEventListener('change',pauseInput);else if(portrait.addListener)portrait.addListener(pauseInput);
  const press=(...names)=>names.some(k=>keys.has(k))?1:0;
  const draw=()=>{

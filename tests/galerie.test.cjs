@@ -35,9 +35,9 @@ function canvasHarness(){
 test('La Galerie peinte réutilise la simulation, la caméra et les entrées de la maquette',()=>{
  const html=read('index.html');
  const scripts=Array.from(html.matchAll(/<script defer src="([^"]+)"><\/script>/g),w=>w[1]);
- assert.deepEqual(scripts,['../ruines/ruins.js','galerie.js','art.js','../ruines/play.js']);
+ assert.deepEqual(scripts,['../ruines/ruins.js','galerie.js','art.js','../ruines/play.js?v=joystick-ios-1']);
  for(const src of [...scripts, ...Array.from(html.matchAll(/<(?:img|link) [^>]*(?:src|href)="([^"]+)"/g),w=>w[1])]){
-  assert.ok(fs.existsSync(path.resolve(folder,src)),src);
+  assert.ok(fs.existsSync(path.resolve(folder,src.split('?',1)[0])),src);
  }
  assert.equal(fs.existsSync(path.join(folder,'ruins.js')),false);
  assert.equal(fs.existsSync(path.join(folder,'sw.js')),false);

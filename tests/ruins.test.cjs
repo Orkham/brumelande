@@ -80,6 +80,6 @@ test('Le prototype est statique, sans service worker, stockage ni requête tierc
  for(const file of ['index.html','ruins.js','art.js','play.js','style.css']){
   const src=fs.readFileSync(path.join(d,file),'utf8');
   assert.doesNotMatch(src,/\b(localStorage|sessionStorage|indexedDB|serviceWorker|XMLHttpRequest)\b|\bfetch\s*\(/);
-  if(file==='index.html'){for(const item of src.matchAll(/\b(?:src|href)="([^"]+)"/g))assert.ok(fs.existsSync(path.join(d,item[1])));}
+  if(file==='index.html'){for(const item of src.matchAll(/\b(?:src|href)="([^"]+)"/g))assert.ok(fs.existsSync(path.join(d,item[1].split('?',1)[0])));}
  }
 });

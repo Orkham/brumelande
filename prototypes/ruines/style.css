@@ -22,6 +22,8 @@ meter::-webkit-meter-bar{background:#253141;border:0;border-radius:2px}
 .primary{padding:0 17px;background:#edd193;color:#201d21;border-color:#f5dea9}
 .primary:active,.quiet:active{filter:brightness(.85)}
 #hint{position:absolute;left:50%;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(54vw,540px);margin:0;padding:7px 10px;background:#111b26ee;border:1px solid #78694c;border-radius:6px;color:#ffefcf;font-size:clamp(12px,1.8vw,15px);text-align:center;pointer-events:none;line-height:1.17}
+/* Keep iOS text selection and its long-press menu off the controls, not off the plan. */
+#world,#hud,#hint,#touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #touch{position:absolute;inset:0;pointer-events:none}
 #joy{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:clamp(112px,28vw,205px);height:clamp(98px,39vh,185px);pointer-events:auto;touch-action:none}
 #joy i,#joy b{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);left:var(--ox,42%);top:var(--oy,57%);}
