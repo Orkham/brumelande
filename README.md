@@ -1,5 +1,24 @@
 # Les Chroniques de Brumelande
 
+## V0.28.1 · Ivoire & Brume
+
+Le premier chapitre conserve ses cartes, combats et sauvegardes. Le village
+illustré est affiché avec un échantillonnage plus doux ; la Lisière, le Sous-bois
+et la Clairière reçoivent de nouveaux feuillages et sentiers. L’Arène, les Ruines,
+la Grotte des racines et le Sanctuaire des eaux ont chacun leur décor peint,
+avec des silhouettes distinctes, des repères doux et des passages visibles.
+Les sprites de personnages restent volontairement rétro.
+
+- [Démo du premier chapitre](https://orkham.github.io/brumelande/?presentation=1&v=ivoire-brume).
+- [Même démo avec les anciens décors](https://orkham.github.io/brumelande/?presentation=1&rendu=classique).
+- [Maquette séparée des Ruines, cinq zones peintes](https://orkham.github.io/brumelande/prototypes/galerie-peinte/?v=ivoire-brume).
+- Rendu limité à 1280 × 720 pour l’écran du jeu. Les décors sont calculés à leur
+  premier affichage, mis en cache et restent intégrés à la page hors ligne.
+- Le joystick du jeu principal ignore la sélection de texte et s’arrête au
+  relâchement ou à l’annulation du doigt, même hors de la zone tactile.
+
+
+
 Petit Action-RPG familial jouable dans un navigateur sur ordinateur et smartphone.
 
 **Jouer :** https://orkham.github.io/brumelande/

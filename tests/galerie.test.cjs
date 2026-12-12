@@ -35,7 +35,7 @@ function canvasHarness(){
 test('La Galerie peinte réutilise la simulation, la caméra et les entrées de la maquette',()=>{
  const html=read('index.html');
  const scripts=Array.from(html.matchAll(/<script defer src="([^"]+)"><\/script>/g),w=>w[1]);
- assert.deepEqual(scripts,['../ruines/ruins.js','galerie.js','art.js','../ruines/play.js?v=joystick-ios-1']);
+ assert.deepEqual(scripts,['../ruines/ruins.js','galerie.js?v=ivoire-2','art.js?v=ivoire-2','../ruines/play.js?v=joystick-ios-1']);
  for(const src of [...scripts, ...Array.from(html.matchAll(/<(?:img|link) [^>]*(?:src|href)="([^"]+)"/g),w=>w[1])]){
   assert.ok(fs.existsSync(path.resolve(folder,src.split('?',1)[0])),src);
  }
@@ -68,7 +68,7 @@ test('Les calques à 3× ne déplacent ni le héros ni les collisions et gardent
  window.RuinsArt.render(canvas(1152,648).getContext('2d'),s,true);
  assert.equal(JSON.stringify(s),before);
  assert.ok(seen.some(a=>a[0]==='scale'&&a[1]===3&&a[2]===3));
- assert.ok(seen.some(a=>a[0]==='drawImage'&&a[2]===cam.x&&a[3]===cam.y&&a[4]===Ruins.VW&&a[5]===Ruins.VH));
+ assert.ok(seen.some(a=>a[0]==='drawImage'&&a[2]===cam.x*2&&a[3]===cam.y*2&&a[4]===Ruins.VW*2&&a[5]===Ruins.VH*2));
 });
 
 test('Les pictos n’ajoutent aucun bouton et les boutons de combat gardent leurs noms',()=>{
@@ -88,5 +88,17 @@ test('Les pictos principaux dépassent 3:1 même sur un fond de scène blanc',()
  for(const [icon,back] of [['c1dfd2','16272bee'],['f5e7c8','463c2eea'],['a7d6a8','16272bee'],['c3c4b8','242d2deb']]){
   assert.ok(actual.includes('#'+icon)&&actual.includes('#'+back));
   assert.ok((Y(rgb(icon))+.05)/(Y(onWhite(back))+.05)>3);
+ }
+});
+
+test('Le même calque peint suit la caméra dans les cinq zones des Ruines',()=>{
+ const {window,seen,canvas}=canvasHarness();
+ for(const pt of Object.values(Ruins.checkpoints)){
+  const s=Ruins.make();[s.player.x,s.player.y]=pt.map(x=>x*Ruins.T);
+  const cam=Ruins.camera(s.player.x,s.player.y),before=JSON.stringify(s);
+  seen.length=0;window.RuinsArt.render(canvas(1152,648).getContext('2d'),s,true);
+  const cut=seen.find(a=>a[0]==='drawImage'&&a[1].width===Ruins.W*Ruins.T*2);
+  assert.deepEqual(cut.slice(2),[cam.x*2,cam.y*2,768,432,0,0,384,216]);
+  assert.equal(JSON.stringify(s),before);
  }
 });

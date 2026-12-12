@@ -30,7 +30,9 @@ function boot(storage = new Map(), SpriteImage, motionMedia, startInVillage = fa
     if(!elements.has(id))elements.set(id,makeNode(id));
     return elements.get(id);
   }
-  const graphics = new Proxy({drawImage: (...args)=>drawCalls.push(args)}, {
+  const mockGradient=()=>({addColorStop(){}});
+  const graphics = new Proxy({drawImage: (...args)=>drawCalls.push(args),
+    createRadialGradient:mockGradient,createLinearGradient:mockGradient}, {
     get(target, key) {
       if (key in target) return target[key];
       return () => {};
@@ -587,14 +589,13 @@ test('Le décor précède le héros et garde le même système de coordonnées d
   }
   const {run,worldDraws}=boot(new Map(),Artwork);
   run('draw()');
-  assert.equal(worldDraws().length,3);
-  assert.deepEqual(worldDraws()[0].slice(1),[0,40]);
-  assert.deepEqual(worldDraws()[1].slice(1),[0,40]);
-  assert.equal(worldDraws()[2].length,9);
+  assert.equal(worldDraws().length,2);
+  assert.deepEqual(worldDraws()[0].slice(1),[0,40,640,320]);
+  assert.equal(worldDraws()[1].length,9);
   run('enterDungeon(347);draw()');
-  assert.deepEqual(worldDraws()[3].slice(1),[0,40]);
-  assert.deepEqual(worldDraws()[4].slice(1),[0,40]);
-  assert.equal(worldDraws()[5].length,9);
+  assert.deepEqual(worldDraws()[2].slice(1),[0,40,640,320]);
+  assert.notEqual(worldDraws()[0][0],worldDraws()[2][0]);
+  assert.equal(worldDraws()[3].length,9);
   assert.equal(run('dungeon.index'),0);
 });
 
@@ -620,7 +621,7 @@ test('Un échec de décodage du décor rend la scène de secours et ne change pa
       this.naturalHeight=this.naturalWidth===0?0:224;
     }
   }
-  const {run,worldDraws}=boot(new Map(),BrokenBackdrop);
+  const {run,worldDraws}=boot(new Map(),BrokenBackdrop,undefined,false,'?rendu=classique');
   assert.equal(run('ruinsArtReady()'),false);
   assert.doesNotThrow(()=>run('draw()'));
   assert.equal(worldDraws().length,2);
@@ -681,7 +682,7 @@ test('Le gardien utilise une seule pose de boss, dans la même couche que les au
   }
   const {run,worldDraws}=boot(new Map(),Artwork);
   run('enterDungeon(347);dungeon.index=dungeon.rooms.length-1;es=createRoomEnemies(dungeonRoom());draw()');
-  assert.equal(worldDraws().length,4,'décor et détails, gardien et héros');
+  assert.equal(worldDraws().length,3,'décor peint, gardien et héros');
   assert.equal(worldDraws().filter(a=>a[0].naturalWidth===222).length,1);
   const boss=worldDraws().find(a=>a[0].naturalWidth===222);
   assert.ok(boss);
@@ -1785,16 +1786,16 @@ test('En forêt, le sac fonctionne, les murs restent fermés et aucun combat ne 
 test('La Lisière et le Sous-bois partagent un décor en cache, la Clairière garde le sien', () => {
  const {run,drawCalls}=boot(new Map(),undefined,undefined,true);
  run('enterForest();draw();draw()');
- const world=drawCalls.find(d=>d[0]?.width===960&&d[0].height===960)?.[0];
+ const world=drawCalls.find(d=>d[0]?.width===1920&&d[0].height===1920)?.[0];
  assert.ok(world);
  crossForestDivide(run);
  run('draw()');
- assert.equal(run('forestBackdrops.size'),1);
- assert.deepEqual(drawCalls.filter(d=>d[0]===world).at(-1).slice(1),[0,0]);
+ assert.equal(run('paintedWoodland.size'),1);
+ assert.deepEqual(drawCalls.filter(d=>d[0]===world).at(-1).slice(1),[0,0,960,960]);
  stepInto(run,'forestPassages().find(d=>d.to===2)',true);
  run('draw()');
- assert.equal(run('forestBackdrops.size'),2);
- assert.equal(run('forestBackdrops.get(2).width'),640);
+ assert.equal(run('paintedWoodland.size'),2);
+ assert.equal(run('paintedWoodland.get(2).width'),1280);
 });
 
 test('La caméra suit les deux axes en pixels entiers, sans sortir du décor',()=>{
@@ -2216,10 +2217,10 @@ test('Le décor de la grotte est propre à chaque salle et le donjon des ruines 
  const {run,element}=boot(caveSave('claimed'),undefined,undefined,true);
  walkIntoRootCave(run);
  run('draw();draw()');
- assert.equal(run('rootCaveBackdrops.size'),1);
+ assert.equal(run('artBacking.has("cave:entrance:")&&artBacking.size'),1);
  cavePass(run,'dungeonRoom().next');
  run('draw();draw()');
- assert.equal(run('rootCaveBackdrops.size'),2);
+ assert.equal(run('artBacking.has("cave:entrance:")&&artBacking.size'),2);
  cavePass(run,'dungeonRoom().back');cavePass(run,'null');
  walkHomeFromClearing(run);
  stepInto(run,'villagePassages.find(d=>d.scene==="dungeon")',true);
@@ -2521,9 +2522,9 @@ test('En cas de défaite, le retour se fait au nord sans perdre le coffre, l’�
 test('Les salles du Sanctuaire chargent des décors distincts et les zones précédentes gardent leurs propres règles', () => {
  const {run}=boot(waterSave(),undefined,undefined,true);
  enterWaterByFoot(run);run('draw();draw()');
- assert.equal(run('waterBackdrops.size'),1);
+ assert.equal(run('artBacking.has("water:entrance:")&&artBacking.size'),1);
  cavePass(run,'dungeonRoom().next');run('draw()');
- assert.equal(run('waterBackdrops.size'),2);
+ assert.equal(run('artBacking.has("water:entrance:")&&artBacking.size'),2);
  assert.equal(run('rootCaveBackdrops.size'),0);
  cavePass(run,'dungeonRoom().back');cavePass(run,'null');
  stepInto(run,'villagePassages.find(d=>d.scene==="dungeon")',true);
@@ -2896,7 +2897,7 @@ test('Un échec de sauvegarde laisse la sortie et la remise de la Pierre réessa
 test('La fontaine restaurée est animée et reste lisible avec les mouvements réduits',()=>{
  const game=boot(waterSave(),undefined,()=>({matches:false}),true);
  function stamp(run,when){
-  return run('JSON.stringify((()=>{const marks=[];g.fillRect=(...args)=>marks.push([g.fillStyle,...args]);v2.clock='+when+';drawVillageFountain();return marks})())');
+  return run('JSON.stringify((()=>{const marks=[];g.ellipse=(...args)=>marks.push(args);v2.clock='+when+';drawVillageFountain();return marks})())');
  }
  const dry=stamp(game.run,0);
  game.run('fountainQuest="flowing"');
@@ -3042,10 +3043,10 @@ test('Le transfert rejette l’XP invalide ou incompatible avant toute écriture
 test('Le village réutilise le fond intégré, sans allouer un calque par image, et les calques des donjons restent distincts',()=>{
  const {run}=familyGame(new Map());
  run('draw();draw()');
- assert.equal(run('sceneDetailCache.size'),0);
+ assert.equal(run('artBacking.size'),0);
  run('enterArena();draw();enterDungeon(27);draw();enterVillage();draw()');
- assert.equal(run('sceneDetailCache.size'),2);
- assert.equal(run('sceneDetailCache.get("arena")===sceneDetailCache.get("ruins-entrance")'),false);
+ assert.equal(run('artBacking.size'),2);
+ assert.equal(run('artBacking.get("arena:arena:")===artBacking.get("ruins:entrance:")'),false);
 });
 
 test('Les textures régionales sont déterministes, différentes et sans mutation du monde ni de la sauvegarde',()=>{
@@ -3090,9 +3091,9 @@ test('Les passages et le coffre sont au sol, les personnages devant et les libel
  const order=run(`JSON.stringify((()=>{
    enterDungeon(27);loadDungeonRoom(dungeon.rooms.findIndex(r=>r.type==='treasure'));
    const trace=[];
-   drawSceneDetails=()=>trace.push('sol');
+   artBlit=()=>{trace.push('sol');return true;};
    drawPassageThreshold=()=>trace.push('passage');
-   drawDungeonChest=()=>trace.push('coffre');
+   artChest=()=>trace.push('coffre');
    knight=()=>trace.push('héros');
    drawPassageLabel=()=>trace.push('libellé');
    draw();return trace;
@@ -3261,7 +3262,7 @@ test('En entrant dans une salle-repère, son nom s’affiche et son décor est d
  const {run,drawCalls,element}=familyGame(waterSave());
  run('enterWaterSanctuary(27);dungeonTravel(dungeonRoom().next);draw()');
  assert.match(element('dungeonInfo').textContent,/Balcon des eaux/);
- const backdrop=run('landmarkArt.get("balcony")');
+ const backdrop=run('artBacking.get("water:combat:balcony")');
  assert.ok(drawCalls.some(d=>d[0]===backdrop));
  assert.equal(run('dungeon.cleared'),false);
  assert.ok(run('es.length')>=1);
@@ -3884,4 +3885,64 @@ test('La fin de chapitre ne s’affiche pas si la sauvegarde échoue',()=>{
  assert.equal(run('chapterScreenOpen||!questOpen||fountainQuest!=="stone"'),false);
  assert.match(element('fountainQuestStatus').textContent,/Impossible de sauvegarder/);
  assert.equal(ctx.document.activeElement.id,'fountainQuestStatus');
+});
+
+test('Le rendu Retina plafonne à 1280×720 sans changer la caméra ni le format classique',()=>{
+ const {run,ctx,element}=boot(new Map(),undefined,undefined,true);
+ ctx.innerWidth=852;ctx.innerHeight=393;ctx.devicePixelRatio=3;
+ const cam=run('JSON.stringify(overworldCamera(p.x,p.y))');
+ run('alignGameSurface()');
+ assert.deepEqual([element('c').width,element('c').height],[1280,720]);
+ assert.equal(run('JSON.stringify(overworldCamera(p.x,p.y))'),cam);
+ ctx.innerWidth=640;ctx.innerHeight=360;ctx.devicePixelRatio=1;run('alignGameSurface()');
+ assert.deepEqual([element('c').width,element('c').height],[640,360]);
+ const classic=boot(new Map(),undefined,undefined,true,'?rendu=classique');
+ classic.run('draw();alignGameSurface()');
+ assert.equal(classic.run('paintedArt'),false);
+ assert.equal(classic.run('paintedWoodland.size+artBacking.size'),0);
+});
+
+test('Chaque donjon a un décor peint autonome pour les quatre types de salles, avec un cache de deux',()=>{
+ const {run}=boot(new Map(),undefined,undefined,true);
+ const traces=JSON.parse(run(`JSON.stringify((()=>{
+  const results=[];
+  for(const region of ['ruins','cave','water']){
+   for(const type of ['entrance','combat','treasure','boss']){
+    g.fillRect=()=>{};const plate=artDungeon(region,type,'');
+    if(artDungeon(region,type,'')!==plate)throw Error('cache');
+    results.push([plate.width,plate.height,artBacking.size]);
+   }
+  }
+  return results;
+ })())`));
+ assert.equal(traces.length,12);
+ assert.ok(traces.every(([w,h,n])=>w===1280&&h===640&&n<=2));
+});
+
+test('Le passage du mode classique au mode peint conserve la même partie locale',()=>{
+ const saves=waterSave({fountainQuest:'flowing'});
+ const before=[...saves];
+ const painted=familyGame(saves);
+ const classic=boot(saves,undefined,undefined,true,'?rendu=classique');
+ assert.equal(painted.run('createSaveTransfer()'),classic.run('createSaveTransfer()'));
+ painted.run('draw();enterForest();draw()');
+ classic.run('draw();enterForest();draw()');
+ assert.equal(painted.run('JSON.stringify([p.x,p.y,forestState.index])'),classic.run('JSON.stringify([p.x,p.y,forestState.index])'));
+ assert.deepEqual([...saves],before);
+});
+
+test('Le joystick principal survit à un échec de capture et ignore l’autre doigt',()=>{
+ const {run,element}=boot(new Map(),undefined,undefined,true);
+ const joy=element('joy');
+ joy.setPointerCapture=()=>{throw Error('annulation système');};
+ let prevented=false;
+ joy.onpointerdown({button:0,pointerId:4,clientX:50,clientY:50,currentTarget:joy,preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);
+ assert.equal(run('joyPointer'),4);
+ run('joyFollow({pointerId:6,clientX:100,clientY:30});joyEventStop({pointerId:6})');
+ assert.equal(run('jx'),0);
+ run('joyFollow({pointerId:4,clientX:150,clientY:50})');
+ assert.equal(run('jx'),1);
+ run('joyEventStop({pointerId:4})');
+ assert.equal(run('jx===0&&jy===0&&joyPointer===null'),true);
 });

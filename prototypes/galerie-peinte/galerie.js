@@ -206,7 +206,81 @@ window.GalleryPaint=(()=>{
    ellipse(g,x-.25,y-1.7,1.4,2.7,'#fff2bb');g.restore();
   }
  }
+ // One cached plate for the entire route. Clip the flagstones to walkable cells,
+ // while keeping the walls and view outside the plan decorative.
+ const whole=document.createElement('canvas'),worldScale=2;
+ whole.width=Ruins.W*T*worldScale;whole.height=Ruins.H*T*worldScale;
+ function buildRoute(){
+  const g=whole.getContext('2d');
+  const w=Ruins.W*T,h=Ruins.H*T;
+  g.setTransform(worldScale,0,0,worldScale,0,0);
+  g.lineJoin=g.lineCap='round';
+  rect(g,0,0,w,h,gradient(g,0,0,w,h,[[0,'#1c3238'],[.58,'#273b46'],[1,'#243142']]));
+  for(let i=0;i<34;i++){
+   const x=unit(i,2)*w,y=unit(i,6)*h;
+   rect(g,x-90,y-50,180,100,glow(g,x,y,76,i%2?'#78938328':'#56738a42'));
+  }
+  // The Belvedere looks out over distant pillars; these shapes are beyond
+  // the platform and can't be mistaken for an extra passage.
+  rect(g,885,214,75,210,gradient(g,888,229,960,407,[[0,'#38556600'],[.47,'#5e829367'],[1,'#1d3344']]));
+  for(const [u,v,height] of [[918,307,76],[946,362,97],[944,285,45]]){
+   fill(g,[[u-3,v],[u-3,v-height],[u+2,v-height-4],[u+4,v-height],[u+4,v]],'#95a9aa52');
+   stroke(g,[[u-5,v-height],[u+6,v-height]],'#adc1b675',1.8);
+  }
+  rect(g,884,278,75,101,glow(g,931,321,58,'#b4c3b24d'));
+  for(const [a,b,c,d] of [...rooms.map(r=>r.box),...Ruins.passages]){
+   const X=a*T,Y=b*T,W=(c-a+1)*T,H=(d-b+1)*T;
+   rect(g,X-2,Y-13,W+4,H+23,'#253438');
+   rect(g,X-1,Y-12,W+2,H+17,gradient(g,X,Y-12,X,Y+8,[[0,'#526765'],[.61,'#3d5155'],[1,'#293941']]));
+   for(let j=0;j<W;j+=24){
+    const t=Math.min(23,W-j);
+    rect(g,X+j,Y-9,t,7,gradient(g,0,Y-9,0,Y-2,[[0,'#77857b'],[1,'#485d62']]));
+   }
+  }
+  g.save();g.beginPath();
+  for(const [a,b,c,d] of [...rooms.map(r=>r.box),...Ruins.passages])g.rect(a*T,b*T,(c-a+1)*T,(d-b+1)*T);
+  g.clip();
+  rect(g,0,0,w,h,'#4e6266');
+  for(let y=72,row=0;y<448;row++){
+   const H=13+7*unit(row,25);
+   for(let x=28-27*unit(row,47),col=0;x<926;col++){
+    const W=22+25*unit(row,col+22);
+    paving(g,x,y,W-.74,H-.72,row*63+col);
+    x+=W;
+   }
+   y+=H;
+  }
+  for(const [x,y,tint] of [[121,323,'#eed0a061'],[500,318,'#e1bc8954'],[624,317,'#a5bac139'],[848,320,'#95c3db63'],[464,111,'#91d5c259']]){
+   rect(g,x-95,y-95,190,190,glow(g,x,y,95,tint));
+  }
+  for(const [x,y,n] of [[64,284,11],[81,375,12],[220,306,4],[525,237,19],[684,243,21],[864,372,16],[336,89,29],[658,127,13]])moss(g,x,y,n,12);
+  for(const [x,y] of [[625,319],[850,320]]){
+   for(const [r,shade,line] of [[29,'#253d4a90',2.2],[26,'#d9c29f83',1.25],[19,'#cfbca959',.8]]){
+    g.beginPath();g.ellipse(x,y,r,r*.49,0,0,7);g.strokeStyle=shade;g.lineWidth=line;g.stroke();
+   }
+   fill(g,[[x-12,y],[x,y-8],[x+12,y],[x,y+8]],'#dbc09778');
+  }
+  g.restore();
+  // The blue basin maps to the obstacle, so it never looks walkable.
+  const [a,b,c,d]=Ruins.obstacles[0],x=a*T,y=b*T,bw=(c-a+1)*T,bh=(d-b+1)*T;
+  rect(g,x,y,bw,bh,gradient(g,x,y,x+bw,y+bh,[[0,'#829c96'],[1,'#496670']]));
+  rect(g,x+3,y+3,bw-6,bh-6,gradient(g,x,y,x+bw,y+bh,[[0,'#1f535e'],[1,'#43878a']]));
+  for(let i=0;i<28;i++){
+   const u=x+6+unit(i,67)*(bw-21),v=y+5+unit(i,37)*(bh-12);
+   stroke(g,[[u,v],[u+4,v-.65],[u+8+unit(i,2)*5,v]],i%4?'#a2e3ca60':'#b9ebd594',.6);
+  }
+  for(const [u,v,n] of [[53,272,38],[71,366,43],[165,378,18],[705,401,42],[892,376,25],[847,251,29]]){
+   moss(g,u,v,n,18);
+   for(let i=0;i<5;i++)leaf(g,u+(i-2)*4,v,(i-2)*.34-1.6,6+i*1.1,2.4,i+n);
+  }
+ }
+ function paintRoute(g,cam){
+  g.imageSmoothingEnabled=true;
+  g.drawImage(whole,cam.x*worldScale,cam.y*worldScale,Ruins.VW*worldScale,Ruins.VH*worldScale,0,0,Ruins.VW,Ruins.VH);
+  g.imageSmoothingEnabled=false;
+ }
+ buildRoute();
  build();
- return {paint,pillar,lights,isPillar:(x,y)=>newPillars.some(([a,b])=>Math.abs(x-(a+.5)*T)<.01&&Math.abs(y-(b+.65)*T)<.01),
+ return {paint,paintRoute,pillar,lights,isPillar:(x,y)=>newPillars.some(([a,b])=>Math.abs(x-(a+.5)*T)<.01&&Math.abs(y-(b+.65)*T)<.01),
  isLamp:(x,y)=>lamps.some(([a,b])=>a===x&&b===y)};
 })();

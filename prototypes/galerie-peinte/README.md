@@ -1,9 +1,18 @@
-# Brumelande : la Galerie peinte
+# Brumelande · Galerie peinte — Ivoire & Brume
 
-Essai jouable « Ivoire & Brume » : même trajet et même combat que dans la [maquette des Ruines](../ruines/). Aucun système ajouté ni sauvegarde lue ou écrite. La V0.27 reste indépendante.
+Ce trajet d’essai donne aux cinq zones des Ruines un rendu moins pixelisé :
+le Seuil éclairé à la lanterne, les dalles et la rosace de la Mosaïque, le
+bassin à reflets de la Citerne, les piliers de la Sentinelle et les silhouettes
+dans la brume du Belvédère. Les héros et ennemis gardent leurs sprites rétro.
 
-La finition peinte s’applique seulement à la Galerie de la Mosaïque et à ses seuils immédiats. La rosace et les piliers gardent leurs positions ; le sol et les murs ne pilotent pas le déplacement. Une texture d’ardoise originale et des couches dessinées en coordonnées du jeu évitent un décor d’un seul tenant qui pourrait contredire les collisions. Le héros et la sentinelle conservent leurs sprites.
+Le contraste guide la marche : sol clair, murs et arrière-plan plus sombres,
+ouvertures alignées sur la carte réelle. Le jeu et le plan interactif
+réutilisent exactement la simulation et les commandes de la maquette
+d’origine. Ni carte, ni dégâts, ni récompenses, ni sauvegardes ne sont modifiés.
 
-Les pictogrammes de l’essai concernent uniquement les commandes présentes : vie, charge automatique, plan, attaque, esquive et rotation. Les libellés, cibles tactiles et gestes restent en place. La planche complète destinée au jeu n’est pas intégrée ici.
+- [Galerie peinte](https://orkham.github.io/brumelande/prototypes/galerie-peinte/?v=ivoire-brume)
+- [Même parcours, ancien rendu](https://orkham.github.io/brumelande/prototypes/ruines/)
 
-Le moteur, la caméra, le parcours et les événements de la maquette reposent sur les mêmes fichiers `../ruines/ruins.js` et `../ruines/play.js`. Les autres donjons, les statistiques et les compétences ne sont pas modifiés.
+Le calque peint est mis en cache à 2× sur la carte ; la Mosaïque conserve son
+calque détaillé à 3×. Les piliers dessinés partagent les mêmes coordonnées
+que les piliers bloquants.

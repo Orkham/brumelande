@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.27"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="brumelande-version" content="0.28.1"><meta name="theme-color" content="#172321"><meta name="apple-mobile-web-app-title" content="Brumelande"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/brumelande-192.png"><link rel="icon" href="./icons/brumelande-192.png"><title>Brumelande</title><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172321;color:#f5e6bf;font: bold 14px monospace;overflow:hidden}canvas{width:100vw;height:100dvh;object-fit:contain;image-rendering:pixelated;display:block}button{color:#fff1cf;background:#443b2dcc;border:2px solid #b6a175;border-radius:12px;padding:10px;font:inherit}#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}#joy{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:100px;height:100px;border:2px solid #b7c8b080;background:#17232166;border-radius:50%;display:grid;place-items:center}#knob{width:40px;height:40px;border-radius:50%;background:#c2d0b799;pointer-events:none}#actions{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;align-items:end;gap:12px}#attack{width:80px;height:80px;border-radius:50%;background:#805231cc}#dodge{width:62px;height:62px;border-radius:50%}#portrait{display:none;position:fixed;inset:0;background:#172321;place-content:center;text-align:center;padding:30px;z-index:5}@media(orientation:portrait){#portrait{display:grid}} #dungeonPanel{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 44px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;z-index:3;font-size:11px}#dungeonInfo{padding:7px 9px;border-radius:7px;background:#142320df;border:1px solid #728271;color:#efdeab;max-width:210px}#door{display:none}#village{font-size:11px;padding:8px}#dungeon{font-size:11px;padding:8px;background:#315948cc}@media(max-width:680px){#dungeonPanel{top:max(46px,calc(env(safe-area-inset-top) + 40px));gap:4px}#dungeonInfo{max-width:125px;font-size:9px;padding:6px}#dungeon,#village{font-size:9px;padding:7px}}#inventory{position:fixed;inset:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:4;background:#182a27f5;border:2px solid #b6a175;border-radius:12px;padding:12px;overflow:auto;touch-action:pan-y}#inventory[hidden]{display:none}#inventory *{touch-action:pan-y}#items button{display:block;width:100%;text-align:left;margin:6px 0;font-size:12px}#lootNotice{color:#f2d579;font-size:11px}#bag{font-size:11px;padding:8px}/* V0.5.4 — grimoire et chrome du jeu. */
 :root{--ui-ink:#111f23;--ui-panel:#192d2e;--ui-gold:#d9aa65;--ui-light:#fff1cf;--ui-muted:#b1c2ba}
 button{color:var(--ui-light)}
 button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
@@ -182,6 +182,9 @@ body.quiet.exploration-menu #dungeonPanel{top:max(60px,calc(env(safe-area-inset-
  background-image:linear-gradient(0deg,#12231ff5 0%,#172c247f 53%,#12231f20 100%),var(--chapter-art,none)}
  #chapterScreen[data-scene="ending"]{background-image:linear-gradient(0deg,#12231ff5 0%,#172c247f 53%,#12231f20 100%),var(--chapter-art,none)}
 }
+/* Ivoire & Brume: keep typography and silhouettes sharp on Retina. */
+body.art-ivoire #c{image-rendering:auto}
+#c,#joy,#actions{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style><canvas id="c" width="640" height="360" tabindex="-1"></canvas><div id="top"><button id="bag" aria-haspopup="dialog" aria-controls="inventory" aria-expanded="false">Sac</button><button id="villageMenu" type="button" aria-label="Plus de commandes" aria-expanded="false" aria-controls="dungeonPanel" hidden>⋯</button><button id="swap">Épée</button><button id="pause">Ⅱ</button><button id="sound" type="button" aria-label="Son du jeu" aria-pressed="false">♪̸</button><button id="full">⛶</button><button id="restart">↻</button></div><div id="joy"><div id="knob"></div></div><div id="sceneFade" aria-hidden="true"></div><div id="actions"><button id="potion" type="button" aria-keyshortcuts="H" hidden disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18"><path fill="#d5aa64" d="M6 1h6v3H6z"/><path fill="#d3ead5" d="M6 4h6v4h2v2h2v5h-2v2H4v-2H2v-5h2V8h2z"/><path fill="#73b76d" d="M5 10h8v2h2v3H3v-3h2z"/><path fill="#ecf8db" d="M5 10h2v3H5z"/></svg><span id="potionLabel">Potion ×1</span></button><span id="potionStatus" role="status"></span><button id="dodge">Esquive</button><button id="attack" title="Appuie pour frapper, maintiens pour charger. Coup automatique à 100 % si un ennemi est à portée."><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M20 3l-2 7-8 8-4-4 8-8 6-3Z" fill="#fcf1d0" stroke="#38271d" stroke-width="1.5"/><path d="M7 14l4 4M8 17l-4 4" stroke="#d8a456" stroke-width="2.5" stroke-linecap="round"/></svg><span>Attaque</span><span class="attack-auto-label">Auto à 100 %</span></button></div><div id="portrait">BRUMELANDE<br><br>Tourne ton téléphone en mode paysage.</div><div id="dungeonPanel"><button id="dungeon" hidden>Donjon</button><button id="village" style="display:none">Village</button><button id="merchantButton" type="button" aria-haspopup="dialog" aria-controls="market" aria-expanded="false" hidden>Marchand</button><button id="forgeButton" type="button" aria-haspopup="dialog" aria-controls="forge" aria-expanded="false" hidden>Forgeron</button><button id="questButton" type="button" aria-haspopup="dialog" aria-controls="quest" aria-expanded="false" hidden>Doyenne</button><button id="savesButton" type="button" aria-haspopup="dialog" aria-controls="saves" aria-expanded="false" hidden>Parties · 1</button><span id="villageGold" hidden></span><span id="dungeonInfo" tabindex="-1">Arène d'entraînement</span></div><div id="dungeonNav" hidden><button id="door" type="button">Continuer</button><p id="passageHint" role="status" hidden></p></div><aside id="mapPanel" aria-label="Carte du donjon" hidden><button id="mapToggle" type="button" aria-expanded="true" aria-controls="mapTiles">Carte</button><div id="mapTiles" role="img"></div></aside><div id="villageGuide" hidden>Traverse un passage : ← Arène · ↓ Donjon · Forêt par le pont →</div><div id="forestGuide" role="status" hidden></div><section id="inventory" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · ÉQUIPEMENT</div><h2 id="bagTitle">Sac d’aventurier</h2></div><button id="closeBag" type="button">Fermer</button></header><div class="bag-scroll" id="bagScroll"><div class="equippedBox" id="heroProgress"><span class="bag-section-label">Progression du héros</span><p id="xpReadout"></p><progress id="xpMeter" aria-label="Expérience vers le niveau suivant" value="0" max="24"></progress><p id="xpNext"></p></div><div class="equippedBox" id="journal"><span class="bag-section-label">Carnet d’aventure</span><p id="journalGoal"></p><p id="journalWhere"></p></div><div class="equippedBox"><span class="bag-section-label">Arme équipée</span><p id="equipped" tabindex="-1" aria-live="polite"></p><p id="combatHelp"></p><p id="saveStatus"></p></div><p id="bagHint"></p><div id="items" aria-label="Armes disponibles"></div></div></section><section id="market" role="dialog" aria-modal="true" aria-labelledby="marketTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="marketTitle">Marchand du village</h2></div><span id="marketGold" aria-label="Or disponible"></span><button id="closeMarket" type="button">Fermer</button></header><div id="marketScroll"><p id="marketStatus" tabindex="-1" aria-live="polite"></p><div class="market-shelves"><section class="market-shelf"><h3>Acheter</h3><div id="marketStock"></div></section><section class="market-shelf"><h3>Revendre</h3><div id="marketSales"></div></section></div></div></section><section id="forge" role="dialog" aria-modal="true" aria-labelledby="forgeTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="forgeTitle">Forgeron du village</h2></div><span id="forgeGold" aria-label="Or disponible"></span><button id="closeForge" type="button">Fermer</button></header><div id="forgeScroll"><p id="forgeStatus" tabindex="-1" aria-live="polite"></p><div class="market-row"><div class="market-detail"><strong class="market-name" id="forgeWeapon"></strong><span class="market-stats" id="forgePreview"></span></div><button id="forgeUpgrade" class="market-choice" type="button">Améliorer</button></div></div></section><section id="quest" role="dialog" aria-modal="true" aria-labelledby="questTitle" hidden><header class="bag-head"><div><div class="bag-brand" aria-hidden="true">BRUMELANDE · VILLAGE</div><h2 id="questTitle">La doyenne</h2></div><button id="closeQuest" type="button">Fermer</button></header><div id="questScroll"><article id="questCard"><canvas id="elderPortrait" width="64" height="64" role="img" aria-label="Portrait de la Doyenne"></canvas><div id="questText"><h3>Le gardien des ruines</h3><p id="questGoal"></p><p id="questStatus" tabindex="-1" role="status"></p><button id="questAction" type="button" class="market-choice"></button><section id="forestQuestCard" aria-labelledby="forestQuestTitle"><h3 id="forestQuestTitle">Le gardien de la forêt</h3><p id="forestQuestGoal"></p><p id="forestQuestStatus" tabindex="-1" role="status"></p><button id="forestQuestAction" type="button" class="market-choice"></button></section><p id="waterQuestHint" hidden></p><section id="fountainQuestCard" aria-labelledby="fountainQuestTitle" hidden><h3 id="fountainQuestTitle">La Fontaine des sources</h3><p id="fountainQuestGoal"></p><p id="fountainQuestStatus" role="status" tabindex="-1"></p><button id="fountainQuestAction" type="button" class="market-choice" hidden>Donner la Pierre de source</button></section></div></article></div></section><section id="saves" role="dialog" aria-modal="true" aria-labelledby="savesTitle" aria-describedby="savesHelp" hidden><div id="savesCard"><header class="bag-head"><h2 id="savesTitle">Les parties de Brumelande</h2><button id="closeSaves" type="button">Fermer</button></header><div id="savesBody"><p id="savesHelp">Chaque partie garde son propre or, ses armes et ses quêtes dans ce navigateur.</p><div id="resumePanel" hidden><button id="resumeCamp" type="button" aria-describedby="resumeHelp" hidden>Reprendre l’expédition</button><p id="resumeHelp">Tu repars de la dernière salle sûre. Un combat interrompu recommence.</p></div><div id="savesChoices"><button class="save-choice" id="saveSlot1" type="button"><strong>Partie 1</strong><span id="saveDetail1"></span></button><button class="save-choice" id="saveSlot2" type="button"><strong>Partie 2</strong><span id="saveDetail2"></span></button><button class="save-choice" id="saveSlot3" type="button"><strong>Partie 3</strong><span id="saveDetail3"></span></button></div><div id="saveOptions"><button id="easierMode" aria-pressed="false" aria-label="Mode Doux" type="button">Mode Doux : non</button><span id="modeHint">Dégâts ennemis réduits et attaques annoncées plus longtemps.</span></div><details id="saveTools"><summary>Installation et transfert des parties</summary><p id="offlineStatus" role="status">Hors ligne : préparation…</p><p>Sur iPhone : ouvre le jeu dans Safari puis utilise Partager → Sur l’écran d’accueil (et « Ouvrir comme app web » si proposé). Ouvre ensuite l’icône une première fois avec Internet.</p><p>Pour garder tes parties dans l’app, exporte-les ici depuis le navigateur, puis importe le fichier depuis l’icône. Aucune partie existante n’est écrasée.</p><div id="saveToolsButtons"><button id="installGame" type="button" hidden>Installer</button><button id="exportSaves" type="button">Exporter les parties</button><button id="importSaves" type="button">Importer un fichier</button><input id="saveFile" type="file" accept=".json,application/json" hidden></div></details><p id="savesStatus" role="status"></p></div></div></section>
 <p id="firstCombatHint" role="status" hidden></p><div id="levelStatus" role="status"></div>
 <section id="chapterScreen" role="dialog" aria-modal="true" aria-labelledby="chapterTitle" aria-describedby="chapterSummary" hidden>
@@ -256,7 +259,7 @@ function allowGamePaint(budget,elapsed,mode,key=''){
 }
 function stillFrameKey(){
  // Redraw even if paused when a decoded asset, viewport or visible status changes.
- return [innerWidth,innerHeight,paused,ended,bagOpen,p.x,p.y,p.hp,charge,weapon,experience,!!activeLevelNotice(),
+ return [innerWidth,innerHeight,typeof devicePixelRatio==='number'?devicePixelRatio:1,paused,ended,bagOpen,p.x,p.y,p.hp,charge,weapon,experience,!!activeLevelNotice(),
    dungeon.active,dungeon.active?dungeon.index:-1,forestState.active,forestState.index,fountainQuest,bridgeOpen,
    heroAtlas?.naturalWidth||0,ruinsBackdrop?.naturalWidth||0,foeAtlas?.naturalWidth||0,villageState.active,villageBackdrop?.naturalWidth||0,gentleEffects()].join('|');
 }
@@ -396,7 +399,7 @@ function loop(t){
   mode=paused||ended||bagOpen?'still':'active';
  }
  soundTick(mode);
- if(allowGamePaint(renderBudget,elapsed,mode,mode==='still'?stillFrameKey():''))draw();
+ if(allowGamePaint(renderBudget,elapsed,mode,mode==='still'?stillFrameKey():'')){alignGameSurface();draw();}
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -419,18 +422,35 @@ function joyStart(e){
   if(chapterScreenOpen||joyPointer!==null||e.button!==0||innerHeight>innerWidth)return;
   const b=joystick.getBoundingClientRect();
   if(!joyInReach(e,b))return;
-  e.currentTarget.setPointerCapture(e.pointerId);
+  e.preventDefault?.();
   joyPointer=e.pointerId;
+  try {e.currentTarget.setPointerCapture(e.pointerId);} catch { /* Window listeners keep the active finger. */ }
   joyMove(e,b);
 }
 function joyStop(e){
   if(e&&e.pointerId!==joyPointer)return;
   joyPointer=null;jx=jy=0;joyKnob.style.transform='none';
 }
+const joyFollow=e=>{if(e.pointerId===joyPointer)joyMove(e);};
+const joyEventStop=e=>{if(e.pointerId===joyPointer)joyStop(e);};
+const playerSurfaceEvents=['selectstart','contextmenu','dragstart'];
 for(const target of [joystick,joyCanvas]){
   target.onpointerdown=joyStart;
-  target.onpointermove=e=>{if(e.pointerId===joyPointer)joyMove(e)};
-  target.onpointerup=target.onpointercancel=target.onlostpointercapture=joyStop;
+  target.onpointermove=e=>{if(!e.bubbles)joyFollow(e);};
+  target.onpointerup=target.onpointercancel=e=>{if(!e.bubbles)joyEventStop(e);};
+  target.onlostpointercapture=joyEventStop;
+}
+for(const target of [joystick,joyCanvas,$('actions')]){
+  for(const name of playerSurfaceEvents)target.addEventListener?.(name,e=>e.preventDefault());
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('pointermove',joyFollow);
+  window.addEventListener('pointerup',joyEventStop);
+  window.addEventListener('pointercancel',joyEventStop);
+  window.addEventListener('blur',()=>joyStop());
+  window.addEventListener('pagehide',()=>joyStop());
+  window.addEventListener('resize',()=>{if(innerHeight>innerWidth)joyStop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)joyStop();});
 }
 $('attack').onpointerdown=e=>{$('attack').setPointerCapture(e.pointerId);held=true;hold=0};$('attack').onpointerup=()=>{attack();held=false;hold=0};$('attack').onpointercancel=$('attack').onlostpointercapture=()=>{held=false;hold=0};$('dodge').onpointerdown=dodge;$('swap').onclick=()=>{weapon=1-weapon;$('swap').textContent=ws[weapon].n};$('restart').onclick=reset;$('pause').onclick=()=>paused=!paused;$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Sur iPhone : ouvre le jeu dans Safari puis ajoute-le à l’écran d’accueil.')}catch{alert('Plein écran indisponible dans ce navigateur.')}};onkeydown=e=>{if(chapterScreenOpen||bagOpen||marketOpen||forgeOpen||questOpen||savesOpen)return;if(e.key==='h'||e.key==='H'){if(!e.repeat)drinkPotion();return;}keys[e.key]=true;if(e.key===' '&&!e.repeat){held=true;hold=0}if(e.key==='Shift')dodge()};onkeyup=e=>{if(chapterScreenOpen||bagOpen||marketOpen||forgeOpen||questOpen||savesOpen)return;keys[e.key]=false;if(e.key===' '){attack();held=false;hold=0}};document.addEventListener('visibilitychange',()=>{if(document.hidden){paused=true;held=false;joyStop();keys={}}});
 
@@ -921,7 +941,10 @@ draw=function(){
  g.save();
  if(!gentleEffects()&&v2.shake>0)g.translate(Math.round(Math.sin(v2.clock*80)*v2.shake),Math.round(Math.cos(v2.clock*63)*v2.shake/2));
  const roomType=dungeon.active?dungeonRoom().type:'arena';
- if(!(inWaterSanctuary()?paintWaterBackdrop(roomType):inRootCave()?paintRootCaveBackdrop(roomType):paintRuinsBackdrop(roomType,gentleEffects()?0:v2.clock))){
+ const room=dungeon.active?dungeonRoom():null;
+ const region=room?dungeon.region:'arena';
+ const painted=paintedArt&&artBlit(artDungeon(region,roomType,room?.landmark??''),0,40,640,320);
+ if(!painted&&!(inWaterSanctuary()?paintWaterBackdrop(roomType):inRootCave()?paintRootCaveBackdrop(roomType):paintRuinsBackdrop(roomType,gentleEffects()?0:v2.clock))){
   px(0,0,640,360,'#192923');
   for(let y=48;y<344;y+=16)for(let x=16;x<624;x+=16)tile(x,y);
   for(let x=0;x<640;x+=24){px(x,40,23,16,'#5b6b60');px(x,40,23,4,'#899989');px(x+12,48,2,8,'#35493e');px(x,344,23,16,'#46564e');px(x,344,23,3,'#879182')}
@@ -931,13 +954,12 @@ draw=function(){
   rocks(113,131);rocks(507,266);rocks(238,297);
   torch(39,81);torch(601,81);torch(39,292);torch(601,292);
  }
- const room=dungeon.active?dungeonRoom():null;
- if(!retreatDungeon())drawSceneDetails(room?(room.landmark==='mosaic'?'ruins-landmark':'ruins-'+roomType):'arena');
+ if(!painted&&!retreatDungeon())drawSceneDetails(room?(room.landmark==='mosaic'?'ruins-landmark':'ruins-'+roomType):'arena');
  if(room){
-  if(room.landmark)drawDungeonLandmark(room.landmark);
+  if(!painted&&room.landmark)drawDungeonLandmark(room.landmark);
   drawPassages(dungeon.passages,dungeonPassageOpen,'thresholds');
   drawRuinsShortcutLatch(room);
-  if(room.type==='treasure')drawDungeonChest(room.opened);
+  if(room.type==='treasure'){if(painted)artChest(room.opened);else drawDungeonChest(room.opened);}
  }
  for(const e of es)if(e.waterBoss)drawWaterCharge(e);
  for(const a of [...es.map(e=>({e,y:e.y})),{player:true,y:p.y}].sort((a,b)=>a.y-b.y)){
@@ -1641,6 +1663,7 @@ function drawPassages(passages,isOpen,mode='both'){
  }
 }
 function drawPassageThreshold(d,open){
+ if(paintedArt){artPassage(d,open);return;}
  const passageWidth=d.width??dungeonPassageWidth,half=passageWidth/2;
  g.save();g.translate(d.x,d.y);g.rotate(d.angle);
  if(open){
@@ -2438,11 +2461,13 @@ function exitRootCave(message=''){
 function drawForest(){
  if(inForestMap()){drawOverworld();return;}
  const key=forestGuardianRoom;
- if(!forestBackdrops.has(key))forestBackdrops.set(key,makeForestBackdrop(key));
- const bg=forestBackdrops.get(key);
  g.save();g.imageSmoothingEnabled=false;
- if(bg)g.drawImage(bg,0,40);
- else px(0,0,640,360,forestColors[forestGuardianRoom].grass[0]);
+ if(!(paintedArt&&artBlit(artForest(key),0,40,640,320))){
+  if(!forestBackdrops.has(key))forestBackdrops.set(key,makeForestBackdrop(key));
+  const bg=forestBackdrops.get(key);
+  if(bg)g.drawImage(bg,0,40);
+  else px(0,0,640,360,forestColors[forestGuardianRoom].grass[0]);
+ }
  if(bridgeVisible())drawForestBridge();
  for(const d of forestPassages()){
   if(d.scene==='bridge'){drawPassages([d],true);continue;}
@@ -2728,8 +2753,14 @@ function drawVillageFountain(){
   if(tile)g.drawImage(tile,150,253);
  }
  if(wet){
-  px(206,289+(band%6),2,7,'#bbf1dc');
-  px(185+band*2,311-Math.floor(band/2),5,1,'#bbf1dc');
+  if(paintedArt){
+   artDisc(g,206.5,292+band%6,.7,3.8,'#c9f3e7b5');
+   g.beginPath();g.ellipse(194+band,310-band*.28,9+band*.4,2.4,0,.26,Math.PI*.61);
+   g.lineWidth=.85;g.strokeStyle='#c9f3e7c4';g.stroke();
+  }else{
+   px(206,289+(band%6),2,7,'#bbf1dc');
+   px(185+band*2,311-Math.floor(band/2),5,1,'#bbf1dc');
+  }
  }
 }
 function woodlandJoin(){
@@ -2767,8 +2798,10 @@ function drawQuietHud(){
  px(31,24,68,5,'#182629');px(32,25,Math.floor(66*xp.into/xp.needed),3,'#e5bf77');
 }
 function drawVillageMapLayer(){
- if(villageArtReady())g.drawImage(villageBackdrop,0,0);
- else fallbackVillage();
+ if(villageArtReady()){
+  g.save();g.imageSmoothingEnabled=paintedArt;g.drawImage(villageBackdrop,0,0);g.restore();
+  if(paintedArt)artVillageFinish();
+ }else fallbackVillage();
  const gates=openVillagePassages().filter(d=>d.scene!=='forest');
  // Signs and thresholds identify the other outings without covering the approved main trail.
  for(const gate of gates)drawVillageThreshold(gate);
@@ -2785,12 +2818,16 @@ function drawOverworld(){
  g.save();g.imageSmoothingEnabled=false;g.translate(-camera.x,-camera.y);
  if(camera.x<villageMap.width)drawVillageMapLayer();
  if(camera.x+640>villageMap.width){
-  if(!forestBackdrops.has('map'))forestBackdrops.set('map',makeForestBackdrop('map'));
-  const bg=forestBackdrops.get('map');
   g.save();g.translate(villageMap.width,villageMap.forestOffsetY);
-  if(bg)g.drawImage(bg,0,0);
-  else px(0,0,forestMap.width,forestMap.height,forestColors[0].grass[0]);
-  if(camera.x<villageMap.width+148&&villageArtReady()){const join=woodlandJoin();if(join)g.drawImage(join,0,-villageMap.forestOffsetY);}
+  if(!(paintedArt&&artBlit(artForest('map'),0,0,forestMap.width,forestMap.height))){
+   if(!forestBackdrops.has('map'))forestBackdrops.set('map',makeForestBackdrop('map'));
+   const bg=forestBackdrops.get('map');
+   if(bg)g.drawImage(bg,0,0);
+   else px(0,0,forestMap.width,forestMap.height,forestColors[0].grass[0]);
+  }
+  if(camera.x<villageMap.width+148&&villageArtReady()){const join=woodlandJoin();if(join){
+   g.save();g.imageSmoothingEnabled=paintedArt;g.drawImage(join,0,-villageMap.forestOffsetY);g.restore();
+  }}
   for(const sign of forestTrailSigns)drawPassageLabel({...sign,labelX:sign.x,labelY:sign.y-23});
   drawPassages([forestMapExits[1]],true);
   g.restore();
@@ -3579,6 +3616,399 @@ $('chapterScreen').onkeydown=event=>{
  if(event.key==='Tab'){event.preventDefault();$('chapterButton').focus?.();}
  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeChapterScreen();}
 };
+/* V0.28 · Ivoire & Brume. All coordinates remain in gameplay units.
+   Only the backing surface and the paint layer know about the extra pixels. */
+const paintedArt=new URLSearchParams(location.search).get('rendu')!=='classique';
+const paintedScale=2;
+const artBacking=new Map(),paintedRoomCacheSize=2;
+const wash=(c,x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);};
+function artGradient(c,x,y,u,v,start,finish){
+ const a=c.createLinearGradient(x,y,u,v);a.addColorStop(0,start);a.addColorStop(1,finish);return a;
+}
+function artDisc(c,x,y,rx,ry,fill){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();
+}
+function artPath(c,pts,fill,edge,width=1){
+ c.beginPath();for(let i=0;i<pts.length;i++)i?c.lineTo(...pts[i]):c.moveTo(...pts[i]);
+ if(fill){c.closePath();c.fillStyle=fill;c.fill();}
+ if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke();}
+}
+function artVeil(c,x,y,rx,ry,tint){
+ c.save();c.translate(x,y);c.scale(1,ry/rx);
+ const light=c.createRadialGradient(0,0,0,0,0,rx);
+ light.addColorStop(0,tint);light.addColorStop(1,'#0000');
+ wash(c,-rx,-rx,2*rx,2*rx,light);c.restore();
+}
+function artRand(seed){
+ return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+}
+function artSurface(w,h,paint){
+ const canvas=document.createElement('canvas');
+ canvas.width=w*paintedScale;canvas.height=h*paintedScale;
+ const c=canvas.getContext('2d');if(!c)return null;
+ c.setTransform(paintedScale,0,0,paintedScale,0,0);
+ c.lineJoin=c.lineCap='round';
+ paint(c);return canvas;
+}
+function artRoomSurface(key,paint){
+ if(!artBacking.has(key)){
+  // Two room plates at most; revisit regenerates the same deterministic painting.
+  if(artBacking.size>=paintedRoomCacheSize)artBacking.delete(artBacking.keys().next().value);
+  artBacking.set(key,artSurface(640,320,paint));
+ }
+ return artBacking.get(key);
+}
+function artBlit(plate,x,y,w,h){
+ if(!plate)return false;
+ g.save();g.imageSmoothingEnabled=true;g.drawImage(plate,x,y,w,h);g.restore();return true;
+}
+function alignGameSurface(){
+ if(!paintedArt)return;
+ const scale=Math.min(2,Math.max(1,Math.min(innerWidth/640,innerHeight/360)*
+   (typeof devicePixelRatio==='number'?devicePixelRatio:1)));
+ const w=Math.round(640*scale),h=Math.round(360*scale),canvas=$('c');
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ g.setTransform(w/640,0,0,h/360,0,0);
+}
+function artPebble(c,x,y,s,rim,side){
+ artDisc(c,x+.6*s,y+.75*s,1.05*s,.44*s,'#17252361');
+ artPath(c,[[x-s,y+.22*s],[x-.73*s,y-.39*s],[x+.28*s,y-.55*s],[x+.85*s,y-.16*s],[x+.94*s,y+.42*s],[x-.45*s,y+.63*s]],
+  artGradient(c,x,y-.6*s,x,y+.5*s,rim,side));
+ artPath(c,[[x-.71*s,y-.18*s],[x-.54*s,y-.33*s],[x+.22*s,y-.42*s]],'#0000','#f2e7c541',.65);
+}
+function artSprig(c,x,y,s,tone,bloom,seed){
+ const rand=artRand(seed);
+ c.save();c.translate(x,y);c.scale(s,s);
+ for(let i=0;i<5;i++){
+  const u=(i-2)*4.3,v=-6-rand()*8;
+  c.beginPath();c.moveTo(0,1);c.quadraticCurveTo(u*.45,v*.7,u,v);
+  c.strokeStyle=tone;c.lineWidth=.85;c.stroke();
+  c.beginPath();c.moveTo(u*.42,v*.46);c.quadraticCurveTo(u*.62-3,v-3,u,v);
+  c.quadraticCurveTo(u+3,v+4,u*.42,v*.46);c.fillStyle=tone;c.fill();
+  if(bloom&&i%2===0){
+   artDisc(c,u,v,1.55,1.3,bloom);artDisc(c,u+.14,v+.17,.52,.52,'#d7aa69');
+  }
+ }
+ c.restore();
+}
+function artStones(c,theme,seed){
+ const rand=artRand(seed);
+ wash(c,0,0,640,320,theme[0]);
+ for(let y=-9,row=0;y<320;row++){
+  const h=14+rand()*10;
+  for(let x=-15-rand()*35,col=0;x<640;col++){
+   const w=30+rand()*34,inset=2+rand()*3;
+   const pts=[[x+inset,y+1],[x+w-5,y+.2],[x+w-1,y+3],[x+w-2,y+h-3],
+     [x+w-5,y+h-1],[x+2,y+h-.6],[x+.5,y+h-4],[x+.4,y+3.4]];
+   artPath(c,pts,artGradient(c,x,y,x+w,y+h,theme[1+Math.floor(rand()*3)],theme[1+Math.floor(rand()*3)]));
+   artPath(c,[pts[7],pts[0],pts[1]],null,'#ece0b72c',.66);
+   if(rand()<.43){
+    const u=x+6+rand()*(w-17),v=y+5+rand()*(h-9);
+    artPath(c,[[u-3,v],[u,v-1],[u+2,v+1],[u+6,v+.4]],null,'#101f2528',.67);
+   }
+   x+=w;
+  }
+  y+=h;
+ }
+}
+function artWall(c,tone){
+ const top=artGradient(c,0,0,0,33,'#172732',tone);
+ wash(c,0,0,640,26,top);
+ for(let i=0,x=-7;x<640;i++){
+  const w=29+(i*19)%28;
+  artPath(c,[[x,4],[x+w-1,4],[x+w-2,19],[x+2,21]],top,'#18272966',.8);
+  artPath(c,[[x+2,6],[x+w-3,6]],null,'#c7c3a140',.65);
+  x+=w;
+ }
+ wash(c,0,21,640,14,artGradient(c,0,21,0,35,'#1322297a','#13222900'));
+ wash(c,0,304,640,16,artGradient(c,0,304,0,320,'#14252700','#142527d9'));
+ for(const x of [0,625]){
+  wash(c,x,0,15,320,artGradient(c,x,0,x+15,0,x?'#182a2c00':'#182a2cdd',x?'#182a2cdd':'#182a2c00'));
+ }
+}
+function artEmblem(c,x,y,scale,water=false){
+ c.save();c.translate(x,y);c.scale(scale,scale*.66);
+ for(const [r,stroke,width] of [[43,'#182d324f',3],[40,'#dbc18991',1.25],[35,'#dbc1895c',.75],[27,'#dbc18936',.65]]){
+  c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+ }
+ if(water){
+  c.beginPath();c.moveTo(0,-29);c.bezierCurveTo(6,-15,21,0,13,13);c.bezierCurveTo(5,27,-26,12,-10,-10);
+  c.lineTo(0,-29);c.fillStyle='#9ad0c99c';c.fill();
+ }else for(let i=0;i<8;i++){
+  c.rotate(Math.PI/4);const length=i%2?25:36;
+  artPath(c,[[0,0],[-5,-7],[0,-length],[5,-7]],i%2?'#c4b18393':'#e0c58f91');
+  artPath(c,[[0,0],[0,-length]],null,'#f3d9a09e',.6);
+ }
+ c.restore();
+}
+const paintedStone={
+ arena:['#333f3c','#626e61','#6e7968','#697265'],
+ ruins:['#303c43','#525f63','#606b6a','#697374'],
+ water:['#29434a','#4c686e','#506f75','#5f7c7d'],
+ cave:['#3b3d40','#555851','#5a5d53','#616057']
+};
+const sanctuaryPools={
+ entrance:[[36,84,108,62],[413,205,185,69],[186,8,98,39]],
+ combat:[[12,188,171,68],[419,48,193,93],[234,117,129,51]],
+ treasure:[[14,56,152,125],[416,43,211,113],[217,206,173,79]],
+ boss:[[19,50,151,72],[487,48,123,86],[23,229,144,61],[474,210,151,88]]
+};
+function artPool(c,x,y,w,h,seed){
+ const basin=(ix,iy,sx,sy,fill)=>{
+  c.save();c.translate(x+ix,y+iy);c.scale(w*sx,h*sy);
+  c.beginPath();c.moveTo(.06,.32);c.bezierCurveTo(.12,.12,.34,.02,.57,.032);
+  c.bezierCurveTo(.87,.014,.99,.14,.97,.56);c.bezierCurveTo(.98,.87,.82,1,.46,.98);
+  c.bezierCurveTo(.11,1,-.01,.83,.03,.57);c.quadraticCurveTo(.035,.38,.06,.32);
+  c.fillStyle=fill;c.fill();c.restore();
+ };
+ basin(-5,-4,1.06,1.12,'#233c44');
+ basin(-2,-2,1.024,1.045,'#849b91');
+ basin(2,2,.97,.98,'#3b5f67');
+ basin(6,5,.916,.895,artGradient(c,x,y,x+w*.4,y+h,'#284f64','#477f82'));
+ const rnd=artRand(seed);
+ for(let i=0;i<12;i++){
+  const u=x+w*(.19+rnd()*.55),v=y+h*(.24+rnd()*.54);
+  c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+5,v-1.6,u+10+rnd()*14,v);
+  c.strokeStyle=i%3?'#a1d9cb57':'#a3d8d1a0';c.lineWidth=.48+rnd()*.5;c.stroke();
+ }
+ for(const i of [0,1,2])artSprig(c,x+10+i*8,y+h*(.66+i*.068),.57,'#668b75',null,seed+i);
+}
+function artRoot(c,x,t,seed){
+ const dir=seed%2?1:-1;
+ c.save();c.translate(x,0);c.scale(dir,1);
+ c.beginPath();c.moveTo(-10,1);c.bezierCurveTo(-9,t*.37,8,t*.56,27,t*.62);
+ c.quadraticCurveTo(52,t*.76,54,t);c.quadraticCurveTo(37,t*.79,21,t*.76);
+ c.bezierCurveTo(-3,t*.66,-21,t*.5,-26,1);c.closePath();
+ c.fillStyle=artGradient(c,-16,0,41,t,'#513a30','#735740');c.fill();
+ c.beginPath();c.moveTo(-15,3);c.bezierCurveTo(-14,t*.4,5,t*.63,26,t*.68);
+ c.quadraticCurveTo(46,t*.79,52,t*.96);c.lineWidth=1.3;c.strokeStyle='#c3976d8a';c.stroke();
+ c.beginPath();c.moveTo(2,t*.53);c.bezierCurveTo(27,t*.48,22,t*.28,42,t*.35);
+ c.lineWidth=2;c.strokeStyle='#745743';c.stroke();c.restore();
+}
+function artLamp(c,x,y,cool=false){
+ const tint=cool?'#b4e1d45a':'#ecc27c5b';
+ artVeil(c,x,y+5,37,22,tint);
+ artDisc(c,x,y+4,6,2.4,'#282d2990');
+ wash(c,x-1.6,y-2,3.2,7,'#645a47');
+ artDisc(c,x,y-2.6,4.2,2.8,'#d6ae77');
+ artDisc(c,x,y-5.3,1.65,3.6,cool?'#c4f1d8':'#ffe6ad');
+}
+function artSlate(c,seed){
+ const rnd=artRand(seed);
+ wash(c,0,0,640,320,artGradient(c,110,24,552,302,'#504c43','#384349'));
+ for(let i=0;i<30;i++){
+  const x=rnd()*680-20,y=rnd()*330,len=22+rnd()*94,wet=i%3===0;
+  artVeil(c,x,y,len*.53,len*.21,wet?'#86ac9b3b':'#c3a3822c');
+  for(let j=0;j<3;j++){
+   c.beginPath();c.moveTo(x-len*.38,y+j*2);c.quadraticCurveTo(x,y-5+j*3,x+len*.6,y+len*.14+j*3);
+   c.strokeStyle=j%2?'#b8b69536':'#25343b5f';c.lineWidth=j%2?1:1.55;c.stroke();
+  }
+ }
+ for(const [x,y,k] of [[37,76,15],[134,75,11],[502,65,21],[591,120,14],[52,246,18],[129,272,11],[508,251,13],[597,288,18]]){
+  artPebble(c,x,y,k,'#939382','#465764');artPebble(c,x+k*.85,y+4,k*.42,'#79867a','#4a5e60');
+ }
+ for(const y of [0,320]){
+  const d=y?-1:1;
+  for(let x=-18;x<661;x+=17){
+   const u=11+rnd()*9,v=7+rnd()*8;
+   artPath(c,[[x,y],[x+23,y],[x+22,y+d*v],[x+13,y+d*(u+6)],[x+2,y+d*u]],
+    artGradient(c,x,y,x,y+d*(u+6),'#283337','#525653'));
+  }
+  wash(c,0,y?292:0,640,28,artGradient(c,0,y?292:0,0,y?320:28,y?'#18282e00':'#18282e88',y?'#18282e88':'#18282e00'));
+ }
+}
+function artArena(c,seed){
+ wash(c,0,0,640,320,artGradient(c,30,30,600,300,'#777961','#575f50'));
+ const rnd=artRand(seed);
+ for(let i=0;i<80;i++){
+  const x=rnd()*640,y=rnd()*320;
+  artDisc(c,x,y,2+rnd()*6,.33+rnd()*.65,'#d7c59d25');
+  if(i%11===0)artVeil(c,x,y,42,19,'#ebe2aa22');
+ }
+ c.save();
+ c.beginPath();c.rect(0,0,640,40);c.rect(0,279,640,41);c.rect(0,40,49,239);c.rect(591,40,49,239);c.clip();
+ artStones(c,paintedStone.arena,seed);c.restore();
+ for(const y of [40,279])artPath(c,[[14,y],[626,y]],null,'#b4ae8852',.9);
+ for(const x of [49,591])artPath(c,[[x,40],[x,279]],null,'#b4ae8852',.9);
+ for(const x of [117,523])for(const y of [77,242]){
+  artPath(c,[[x-9,y],[x-3,y],[x-3,y-3]],null,'#d0c29380',1.25);
+  artPath(c,[[x+3,y-3],[x+3,y],[x+9,y]],null,'#d0c29380',1.25);
+ }
+}
+function artDungeon(region,type,landmark){
+ const seed=region.charCodeAt(0)*187+type.length*331+(type==='combat'?37:0);
+ const rnd=artRand(seed),theme=paintedStone[region];
+ return artRoomSurface([region,type,landmark].join(':'),c=>{
+  if(region==='cave')artSlate(c,seed);
+  else if(region==='arena')artArena(c,seed);
+  else artStones(c,theme,seed);
+  artVeil(c,328,168,361,240,region==='water'?'#9ccfc427':'#e5d39a1e');
+  if(region==='water'){
+   for(const [i,[x,y,w,h]] of sanctuaryPools[type].entries())artPool(c,x,y,w,h,seed+i*31);
+  }
+  if(region==='cave'){
+   for(const x of [45,144,234,396,497,579])artRoot(c,x,(type==='boss'?73:53)+rnd()*24,x);
+   for(const [x,y] of [[45,91],[119,251],[196,235],[426,252],[557,121],[592,267]]){
+    artVeil(c,x,y,29,17,'#94d4ac3a');
+    for(let i=0;i<4;i++){
+     const u=x+(i-1.5)*5,v=y+(i%2)*2,h=4+rnd()*6;
+     artPath(c,[[u,v],[u+.6,v-h]],null,'#a5c9a7',1);
+     artDisc(c,u+.5,v-h,2.9,1.55,'#8dc6af');
+    }
+   }
+  }
+  if(region==='arena'||region==='ruins'||landmark==='balcony'||(region==='water'&&type==='boss')){
+   artEmblem(c,320,landmark==='mosaic'?154:region==='arena'?146:128,
+      landmark==='mosaic'||region==='arena'?1.46:1.04,region==='water');
+  }
+  if(landmark==='roots'){
+   artPath(c,[[206,115],[240,102],[272,123],[290,121],[316,148],[343,122],[368,125],[398,105],[434,118]],
+     null,'#3a343480',7);
+   artPath(c,[[206,115],[240,102],[272,123],[290,121],[316,148],[343,122],[368,125],[398,105],[434,118]],
+     null,'#c1a17b92',1.6);
+  }
+  if(landmark==='balcony'){
+   for(let i=0;i<3;i++)artPath(c,[[242+i*3,98+i*4],[400-i*3,98+i*4]],null,'#c9dfce79',1.1);
+  }
+  if(region!=='cave')artWall(c,theme[1]);
+  if(region==='ruins'){
+   for(const [x,y,i] of [[64,30,1],[202,32,2],[431,30,3],[568,31,4],[101,283,5],[529,282,6]]){
+    artVeil(c,x,y,20,10,'#7c89594d');artSprig(c,x,y,.53,'#758963',null,seed+i);
+    artPath(c,[[x-9,y+6],[x-4,y+6],[x,y+8],[x+12,y+7]],null,'#33494e7f',.7);
+   }
+  }
+  for(const [i,[x,y]] of [[43,47],[590,47],[53,265],[590,268]].entries()){
+   artLamp(c,x,y,region==='water');
+   if(region!=='arena'){
+    artPebble(c,x+(i%2?-17:18),y+9,4.9,'#92977d','#546765');
+    artSprig(c,x+(i%2?-22:22),y+9,.7,region==='water'?'#76988a':'#7f9265',null,seed+i);
+   }
+  }
+ });
+}
+function artForestCanopy(c,x,y,k,deep,seed){
+ const rnd=artRand(seed);
+ c.save();c.translate(x,y);c.scale(k,k);
+ artDisc(c,0,3,22,7,'#1c322a79');
+ artPath(c,[[-8,2],[-5,-12],[-4,-52],[6,-53],[5,-15],[8,1],[4,2],[0,-4],[-3,1]],
+  artGradient(c,-8,0,7,0,'#806446','#3e392e'));
+ artPath(c,[[-4,-10],[-2,-21],[-2,-38]],null,'#d1a27477',.9);
+ const tones=deep?['#224038','#345547','#436651','#537752','#709265']:['#2a4b3b','#3e6248','#527955','#668756','#88a56a'];
+ for(const [u,v,w,h,ci] of [[0,-52,34,26,0],[-17,-61,24,20,1],[14,-64,24,22,1],[1,-75,29,23,2],
+  [-19,-73,17,14,2],[15,-76,18,16,3],[-1,-87,17,11,4]]){
+  const sr=artGradient(c,u-w,v-h,u+w*.56,v+h,tones[Math.min(4,ci+1)],tones[ci]);
+  c.beginPath();
+  const phases=Array.from({length:10},(_,i)=>[i*Math.PI/5,.82+rnd()*.23]);
+  for(let i=0;i<phases.length;i++){
+   const [a,z]=phases[i],[b,t]=phases[(i+1)%phases.length];
+   const xx=u+Math.cos(a)*w*z, yy=v+Math.sin(a)*h*z;
+   const ex=u+Math.cos(b)*w*t,ey=v+Math.sin(b)*h*t;
+   if(i===0)c.moveTo((xx+ex)/2,(yy+ey)/2);
+   else c.quadraticCurveTo(xx,yy,(xx+ex)/2,(yy+ey)/2);
+  }
+  const [a,z]=phases[0],[b,t]=phases[1];
+  c.quadraticCurveTo(u+w*z,v,u+(Math.cos(a)*z+Math.cos(b)*t)*w/2,v+(Math.sin(a)*z+Math.sin(b)*t)*h/2);
+  c.fillStyle=sr;c.fill();
+ }
+ for(let i=0;i<15;i++){
+  const x1=(rnd()-.5)*47,y1=-51-rnd()*35;
+  c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(x1+2,y1-2,x1+5,y1-1);
+  c.strokeStyle=y1<-74?'#adc38263':'#162f3059';c.lineWidth=.7;c.stroke();
+ }
+ c.restore();
+}
+function artForestTrail(c,route,stroke,width){
+ c.beginPath();c.moveTo(...route[0]);for(const pt of route.slice(1))c.lineTo(...pt);
+ c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+}
+const paintedWoodland=new Map();
+function artForest(index){
+ if(paintedWoodland.has(index))return paintedWoodland.get(index);
+ const map=index==='map',w=map?960:640,h=map?960:320,dy=map?0:40;
+ const room=map?forestMap:forestRooms[index],rand=artRand(room.seed+22);
+ const plate=artSurface(w,h,c=>{
+  wash(c,0,0,w,h,artGradient(c,0,0,w*.3,h,'#547459',map?'#294b40':'#3e5b47'));
+  if(map){
+   const route=forestMap.route;
+   for(const [width,col] of [[147,'#81906146'],[137,'#697454'],[115,'#737d58']]){
+    artForestTrail(c,route.slice(2),col,width);
+    // Keep the walk out of the village narrow, widening after the first bend.
+    const tip=width*.11,mid=width*.27,wide=width*.49;
+    artPath(c,[[0,118-tip],[51,130-mid],[123,152-wide],[142,157-wide],
+      [142,157+wide],[123,152+wide],[51,130+mid],[0,118+tip]],col);
+   }
+   artVeil(c,150,146,194,108,'#b3a87330');
+   artVeil(c,490,485,214,177,'#182f3644');
+   artVeil(c,565,582,96,60,'#d6ca7b42');
+  }else{
+   artVeil(c,335,168,206,130,'#acaa708a');
+   artVeil(c,343,152,138,88,'#ead2a336');
+   artForestTrail(c,[[0,151],[67,146],[152,158],[260,146],[351,165]],'#8f956458',89);
+   artForestTrail(c,[[400,165],[493,153],[640,153]],'#7d85564f',70);
+  }
+  for(let i=0;i<(map?490:180);i++){
+   const x=rand()*w,y=rand()*h;
+   const trail=map?forestTrail(x,y):room.path(x,y+dy);
+   artDisc(c,x,y,1+rand()*4,.4+rand(),trail?'#d7c89936':'#9faf6b39');
+   if(!trail&&i%5===0)artSprig(c,x,y,.36+rand()*.32,'#92a870',i%3?null:'#e2cc9c',i+room.seed);
+  }
+  const verge=map?[[115,225],[345,371],[502,475],[272,598],[567,579],[653,789],[820,575]]:
+     [[221,110],[242,208],[277,233],[375,225],[444,181],[428,104]];
+  for(const [i,[x,y]] of verge.entries()){
+   artPebble(c,x,y,5+rand()*6,'#a7ac8e','#5b796b');artSprig(c,x+11,y+4,.72,'#829969','#e1c98a',i);
+  }
+  for(const [i,[x,y,k]] of room.trees.entries())artForestCanopy(c,x,y-dy,k,map&&y>430,i+room.seed);
+ });
+ paintedWoodland.set(index,plate);return plate;
+}
+function artPassage(d,open){
+ const half=(d.width??dungeonPassageWidth)*.5;
+ const accent=d.detour?'#e7b77d':'#e5d6a5';
+ g.save();g.translate(d.x,d.y);g.rotate(d.angle);
+ if(open){
+  artVeil(g,0,14,half+8,26,'#d0c38b54');
+  artPath(g,[[-half,-8],[half,-8],[half-2,17],[-half+2,17]],artGradient(g,0,-8,0,17,'#18302f','#536b59'));
+  artPath(g,[[-half+3,13],[half-3,13]],null,accent,1.6);
+  for(const s of [-1,1]){
+   const x=s*(half-1);
+   artPath(g,[[x-3,17],[x-3,-7],[x+3,-8],[x+3,17]],
+      artGradient(g,x-4,0,x+4,0,'#aba98c','#60746b'));
+   artDisc(g,x,-3,2.1,2.15,accent);
+  }
+  artPath(g,[[-5,2],[0,-3.5],[5,2],[1.35,2],[1.35,8],[-1.35,8],[-1.35,2]],accent);
+ }else{
+  wash(g,-half,-8,2*half,25,'#263833');
+  for(let x=-half+4;x<half;x+=8)artPath(g,[[x,-6],[x,15]],null,'#738377',2.4);
+  for(const y of [-6,13])artPath(g,[[-half,y],[half,y]],null,'#b2a689',1.6);
+  artDisc(g,0,4,4.4,4.4,'#b39164');artPath(g,[[0,3],[0,6]],null,'#453a2f',1.2);
+ }
+ g.restore();
+}
+function artChest(open){
+ g.save();g.translate(320,141);artDisc(g,2,8,23,6,'#1d282c84');
+ artPath(g,[[-19,-10],[19,-10],[20,5],[16,8],[-17,8],[-20,4]],
+    artGradient(g,0,-9,0,8,'#aa7b51','#573f37'),'#3a3532',1);
+ if(open){
+  artPath(g,[[-19,-10],[-14,-21],[17,-20],[19,-9]],'#80614a','#c5a474',1);
+  artPath(g,[[-16,-12],[15,-13],[17,-7],[-16,-7]],'#302b29');
+ }else{
+  g.beginPath();g.moveTo(-20,-8);g.quadraticCurveTo(-17,-18,-9,-18);g.lineTo(10,-18);
+  g.quadraticCurveTo(17,-18,20,-8);g.closePath();g.fillStyle='#9c7450';g.fill();
+ }
+ for(const x of [-14,14])artPath(g,[[x,-15],[x,6]],null,'#c1ac89',2.1);
+ if(!open){artDisc(g,0,-6,3.8,4,'#d6b77f');artPath(g,[[0,-7],[0,-4]],null,'#4e4236',1.1);}
+ g.restore();
+}
+function artVillageFinish(){
+ // Small accents beside, rather than across, the approved route.
+ for(const [i,[x,y]] of [[147,361],[278,383],[409,359],[531,280],[703,233],[758,176]].entries()){
+  if(villageTerrain(x,y)==='sol'){
+   artSprig(g,x,y,.52,'#c0c183','#e6ce9f',22+i);
+  }
+ }
+}
+
+document.body.classList.toggle('art-ivoire',paintedArt);
 enterVillage('',false);
 if(presentationMode)showChapterScreen('cover');
 setupInstallation();
